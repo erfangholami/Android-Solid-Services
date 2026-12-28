@@ -3,12 +3,16 @@ package com.erfangholami.solidservices.sharing
 import com.erfangholami.solidservices.core.access.ShareMode
 import com.erfangholami.solidservices.core.access.ShareReceiver
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.resources.SolidResourceManager
+import com.erfangholami.solidservices.resources.implementation.access.AccessBackend
+import com.erfangholami.solidservices.resources.implementation.access.AcpBackend
 import com.erfangholami.solidservices.resources.implementation.access.ReceiverAccess
 import com.erfangholami.solidservices.resources.implementation.access.WacBackend
 import com.erfangholami.solidservices.sharing.implementation.SharingManagerImplementation
 import kotlinx.coroutines.runBlocking
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -55,5 +59,20 @@ class SharingEngineTest {
         assertTrue(result is SolidResult.Failure)
         val bobShare = receiversOnResource().singleOrNull { it.receiver == bob }
         assertNotNull(bobShare, "a mode-change index failure must NOT revoke live access")
+    }
+
+    @Test
+    fun `a private resource has no other people with WAC and with ACP`() = runBlocking<Unit> {
+        mapOf<String, (SolidResourceManager) -> AccessBackend>(".acl" to ::WacBackend, ".acr" to ::AcpBackend).forEach { (rules, backendFor) ->
+            val pod = InMemorySharingPod(alice, podRoot, rules)
+            val backend = backendFor(pod)
+            backend.grant(alice, resource, ShareMode.READ, bob, isContainer = false)
+            backend.grant(alice, resource, ShareMode.WRITE, ShareReceiver.Public, isContainer = false)
+            assertEquals(2, backend.listAccess(alice, resource).size, rules)
+
+            SharingManagerImplementation.getInstance(pod).makePrivate(alice, resource).getOrThrow()
+
+            assertEquals(emptyList(), backend.listAccess(alice, resource), rules)
+        }
     }
 }

@@ -22,6 +22,7 @@ import com.erfangholami.solidservices.core.util.encodeIri
 import com.erfangholami.solidservices.core.vocab.DC
 import com.erfangholami.solidservices.core.vocab.PIM
 import com.erfangholami.solidservices.core.vocab.XSD
+import com.erfangholami.solidservices.http.implementation.FreshReads
 import com.erfangholami.solidservices.notifications.NotificationTransport
 import com.erfangholami.solidservices.rdf.RdfQuad
 import com.erfangholami.solidservices.resources.SolidResourceManager
@@ -36,6 +37,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -69,8 +71,9 @@ class SolidServerTest {
         suspend fun Person.typeOf(uri: String): String? =
             resources.read(webId, uri, resourceClass<SolidNonRDFResource>()).getOrThrow().getContentType().substringBefore(';')
 
-        suspend fun Person.codeOfReading(uri: String): SolidErrorCode? =
+        suspend fun Person.codeOfReading(uri: String): SolidErrorCode? = withContext(FreshReads) {
             (resources.read(webId, uri, resourceClass<SolidRDFResource>()) as? SolidResult.Failure)?.error?.code
+        }
 
         suspend fun Person.codeOfWriting(uri: String): SolidErrorCode? {
             val patch = N3Patch.build { insertLiteral(encodeIri(uri), DC.TITLE, Uuid.random().toString()) }
@@ -267,6 +270,57 @@ class SolidServerTest {
         assertEquals(SolidErrorCode.FORBIDDEN, bob.codeOfReading(outside))
         val later = alice.put("album/later.ttl", "text/turtle", "<> <${DC.TITLE}> \"Later\" .")
         assertEquals(null, bob.codeOfReading(later))
+    }
+
+    @Test
+    fun `a rule of a different app for two people ends for one of them`() = onEachServer {
+        val server = SolidTestServer(url)
+        val carol = server.person("carol")
+        val carolsAccess = SolidResourceManager.getInstance(server.accounts)
+        suspend fun carolReads(uri: String) = withContext(FreshReads) {
+            carolsAccess.read(carol.webId, uri, resourceClass<SolidRDFResource>()).getOrNull() != null
+        }
+
+        val sharing = SharingManager.getInstance(resources)
+        val note = alice.put("team.ttl", "text/turtle", "<> <${DC.TITLE}> \"Team\" .")
+        val rules = resources.head(alice.webId, note).getOrThrow().aclUri!!
+        val document = if (rules.endsWith(".acr")) {
+            """
+            <#root> a acp:AccessControlResource ; acp:resource <$note> ; acp:accessControl <#rules> .
+            <#rules> a acp:AccessControl ; acp:apply <#owner>, <#team> .
+            <#owner> a acp:Policy ; acp:allow acl:Read, acl:Write, acl:Control ; acp:anyOf [ a acp:Matcher ; acp:agent <${alice.webId}> ] .
+            <#team> a acp:Policy ; acp:allow acl:Read ; acp:anyOf [ a acp:Matcher ; acp:agent <${bob.webId}>, <${carol.webId}> ] .
+            """
+        } else {
+            """
+            <#owner> a acl:Authorization ; acl:accessTo <$note> ; acl:agent <${alice.webId}> ; acl:mode acl:Read, acl:Write, acl:Control .
+            <#team> a acl:Authorization ; acl:accessTo <$note> ; acl:agent <${bob.webId}>, <${carol.webId}> ; acl:mode acl:Read .
+            """
+        }
+        val prefixes = "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n@prefix acp: <http://www.w3.org/ns/solid/acp#> .\n"
+        resources.putRaw(alice.webId, rules, "text/turtle", (prefixes + document.trimIndent()).encodeToByteArray()).getOrThrow()
+        assertEquals(null, bob.codeOfReading(note))
+        assertTrue(carolReads(note))
+        assertEquals(
+            setOf(bob.webId, carol.webId),
+            sharing.getGivenSharesForResource(alice.webId, note).getOrThrow().map { (it.receiver as ShareReceiver.WebIdReceiver).webId }.toSet(),
+        )
+
+        sharing.revokeShare(alice.webId, note, ShareReceiver.WebIdReceiver(bob.webId)).getOrThrow()
+
+        assertEquals(SolidErrorCode.FORBIDDEN, bob.codeOfReading(note))
+        assertTrue(carolReads(note))
+
+        sharing.createShare(alice.webId, note, ShareMode.WRITE, ShareReceiver.WebIdReceiver(bob.webId), notifyReceiver = false).getOrThrow()
+
+        assertEquals(null, bob.codeOfWriting(note))
+        assertTrue(carolReads(note))
+
+        sharing.makePrivate(alice.webId, note).getOrThrow()
+
+        assertEquals(SolidErrorCode.FORBIDDEN, bob.codeOfReading(note))
+        assertEquals(false, carolReads(note))
+        assertEquals(null, alice.codeOfWriting(note))
     }
 
     @Test

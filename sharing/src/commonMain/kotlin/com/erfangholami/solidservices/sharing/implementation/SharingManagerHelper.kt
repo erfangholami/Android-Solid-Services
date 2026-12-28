@@ -213,17 +213,11 @@ internal class SharingManagerHelper(
             wacBackend
         }
         backend.ensureOwnerOnly(webId, resourceUri, isContainer)
+        backend.listAccess(webId, resourceUri).forEach { backend.revoke(webId, resourceUri, it.receiver, isContainer) }
     }
 
     suspend fun reclaimOwnerControl(webId: String, resourceUri: String) {
-        val metadata = when (val head = rm.head(webId, resourceUri)) {
-            is SolidResult.Success -> head.value
-            is SolidResult.Failure -> error(
-                "Cannot read $resourceUri to repair owner access (${head.error.message}). " +
-                        "If 401/403, the owner can no longer reach this resource's ACL through " +
-                        "the app; clear the lockout via the pod provider's tooling.",
-            )
-        }
+        val metadata = rm.head(webId, resourceUri).getOrThrow()
         pickBackend(metadata, resourceUri, wacBackend, acpBackend)
             .reclaimOwnerControl(webId, resourceUri, metadata.isContainer())
     }

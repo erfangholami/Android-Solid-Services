@@ -13,6 +13,7 @@ import com.erfangholami.solidservices.testing.LocalServer
 import com.erfangholami.solidservices.testing.LocalServer.Reply
 import com.erfangholami.solidservices.testing.LocalServer.Request
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -467,5 +468,25 @@ class SolidHttpClientTest {
         client.patchRaw(webId, server.url("/r"), n3PatchBody).assertFailsWith(403)
 
         assertEquals(1, server.requestCount, "a denial is not a media-type negotiation")
+    }
+
+    @Test
+    fun `a fresh read asks the server although the cache has an answer`() = runBlocking<Unit> {
+        SolidHttpClient.cacheEnabled = true
+        val rules = server.url("/note.acl")
+        server.enqueue(200, "ETag" to "\"v1\"", body = "old")
+        server.enqueue(304)
+        server.enqueue(200, "ETag" to "\"v2\"", body = "new")
+        suspend fun read() = client.get(webId, rules, resourceClass<SolidNonRDFResource>()).getOrThrow().getEntity().readBytes().decodeToString()
+
+        assertEquals(listOf("old", "old"), listOf(read(), read()))
+        assertEquals(1, server.requestCount)
+
+        assertEquals("old", withContext(FreshReads) { read() })
+        assertEquals("new", withContext(FreshReads) { read() })
+        assertEquals("new", read())
+        assertEquals(3, server.requestCount)
+        server.takeRequest()
+        assertEquals("\"v1\"", server.takeRequest().header("If-None-Match"))
     }
 }

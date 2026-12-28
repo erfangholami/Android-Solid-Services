@@ -7,6 +7,7 @@ import com.erfangholami.solidservices.core.rdf.N3Patch
 import com.erfangholami.solidservices.core.resource.Resource
 import com.erfangholami.solidservices.core.resource.ResourceClass
 import com.erfangholami.solidservices.core.resource.SolidMetadata
+import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.resource.type
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
@@ -19,6 +20,7 @@ import com.erfangholami.solidservices.testing.readNTriples
 internal class InMemorySharingPod(
     private val ownerWebId: String,
     private val podRoot: String,
+    private val rulesSuffix: String = ".acl",
 ) : SolidResourceManager {
 
     private class Doc(val body: ByteArray, val etag: String)
@@ -30,7 +32,7 @@ internal class InMemorySharingPod(
 
     private val givenIndexUri = "${podRoot}solidshare/shares/given_shares.ttl"
 
-    private fun isAcl(s: String) = s.endsWith(".acl")
+    private fun isAcl(s: String) = s.endsWith(rulesSuffix)
 
     override suspend fun head(webId: String, uri: String): SolidResult<SolidMetadata> {
         val s = uri.toString()
@@ -38,7 +40,7 @@ internal class InMemorySharingPod(
             acls[s]?.let { SolidResult.Success(SolidMetadata.EMPTY.copy(etag = it.etag)) }
                 ?: SolidResult.Failure(SolidError.fromHttp(404, "no ACL at $s"))
         } else {
-            SolidResult.Success(SolidMetadata.EMPTY.copy(aclUri = "$s.acl"))
+            SolidResult.Success(SolidMetadata.EMPTY.copy(aclUri = "$s$rulesSuffix"))
         }
     }
 
@@ -64,6 +66,11 @@ internal class InMemorySharingPod(
                 SolidResult.Success(
                     SolidACLResource(resource, quads, SolidHeaders(mapOf("ETag" to listOf(doc.etag)))) as T,
                 )
+            }
+
+            clazz.type == SolidRDFResource::class && isAcl(s) -> {
+                val doc = acls[s] ?: return SolidResult.Failure(SolidError.fromHttp(404, "no ACR: $s"))
+                SolidResult.Success(SolidRDFResource(s, "application/n-triples", readNTriples(doc.body.decodeToString(), s), SolidHeaders(mapOf("ETag" to listOf(doc.etag)))) as T)
             }
 
             clazz.type == GivenSharesIndexRDF::class ->

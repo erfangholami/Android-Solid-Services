@@ -247,7 +247,10 @@ public class SolidSharingClient private constructor(context: Context) {
     ): List<CatalogEntry> =
         catalogList { service, cb -> service.getOwnerCatalog(viewerWebId, ownerWebId, cb) }
 
-    /** Strips every share from [resourceUri], leaving it owner-only. */
+    /**
+     * Makes [resourceUri] private: all other people lose their access. On a pod with ACP, a person who has access
+     * to a container above keeps it.
+     */
     public suspend fun makePrivate(webId: String, resourceUri: String): Unit =
         unit { service, cb -> service.makePrivate(webId, resourceUri, cb) }
 

@@ -32,6 +32,7 @@ import com.erfangholami.solidservices.rdf.RdfDocumentSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 
@@ -62,7 +63,7 @@ public class SolidHttpClient(
     public suspend fun <T : Resource> get(webId: String, uri: String, clazz: ResourceClass<T>): SolidResult<T> =
         at(uri) { address ->
             val accept = acceptFor(clazz)
-            val response = readCached(webId, "GET", address, accept, ttlFor(address, clazz)) { conditions ->
+            val response = readCached(webId, "GET", address, accept, ttlFor(clazz)) { conditions ->
                 sendAuthenticated("GET", webId, address, accept = accept, headers = conditions)
             }
             if (response.isSuccessful()) SolidResult.Success(parse(response, clazz)) else response.failure()
@@ -72,14 +73,14 @@ public class SolidHttpClient(
         at(uri) { address ->
             val accept = acceptFor(clazz)
             val principal = SolidResponseCache.PUBLIC_PRINCIPAL
-            val response = readCached(principal, "GET", address, accept, ttlFor(address, clazz)) { conditions ->
+            val response = readCached(principal, "GET", address, accept, ttlFor(clazz)) { conditions ->
                 sendAnonymous("GET", address, accept, conditions)
             }
             if (response.isSuccessful()) SolidResult.Success(parse(response, clazz)) else response.failure()
         }
 
     public suspend fun head(webId: String, uri: String): SolidResult<SolidMetadata> = at(uri) { address ->
-        val response = readCached(webId, "HEAD", address, accept = null, ttlFor(address)) { conditions ->
+        val response = readCached(webId, "HEAD", address, accept = null, TTL_DATA_MS) { conditions ->
             sendAuthenticated("HEAD", webId, address, headers = conditions)
         }
         response.metadata()
@@ -87,7 +88,7 @@ public class SolidHttpClient(
 
     public suspend fun headPublic(uri: String): SolidResult<SolidMetadata> = at(uri) { address ->
         val principal = SolidResponseCache.PUBLIC_PRINCIPAL
-        val response = readCached(principal, "HEAD", address, accept = null, ttlFor(address)) { conditions ->
+        val response = readCached(principal, "HEAD", address, accept = null, TTL_DATA_MS) { conditions ->
             sendAnonymous("HEAD", address, accept = null, conditions)
         }
         response.metadata()
@@ -360,14 +361,11 @@ public class SolidHttpClient(
         fetch: suspend (conditionalHeaders: Map<String, String>) -> SolidRawResponse,
     ): SolidRawResponse {
         if (!cacheEnabled) return fetch(emptyMap())
-        return cache.cachedRead(SolidResponseCache.Key(principal, method, uri, accept.orEmpty()), ttlMillis, uri, fetch)
+        val timeToLive = if (currentCoroutineContext()[FreshReads] == null) ttlMillis else 0L
+        return cache.cachedRead(SolidResponseCache.Key(principal, method, uri, accept.orEmpty()), timeToLive, uri, fetch)
     }
 
-    private fun ttlFor(uri: String, clazz: ResourceClass<*>? = null): Long {
-        val path = Iri.parse(uri).path
-        val isStable = clazz?.type == WebId::class || path.endsWith(".acl") || path.endsWith(".acr")
-        return if (isStable) TTL_STABLE_MS else TTL_DATA_MS
-    }
+    private fun ttlFor(clazz: ResourceClass<*>): Long = if (clazz.type == WebId::class) TTL_PROFILE_MS else TTL_DATA_MS
 
     private inline fun <T> SolidRawResponse.written(uri: String, value: () -> T): SolidResult<T> {
         val changesTheCache = isSuccessful() || statusCode == HTTP_PRECONDITION_FAILED
@@ -431,7 +429,7 @@ public class SolidHttpClient(
 
         private const val TTL_DATA_MS = 5_000L
 
-        private const val TTL_STABLE_MS = 60_000L
+        private const val TTL_PROFILE_MS = 60_000L
 
         private const val TAG = "SolidHttp"
 

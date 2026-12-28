@@ -127,13 +127,12 @@ public interface SharingManager {
     ): SolidResult<Unit>
 
     /**
-     * Resets [resourceUri]'s ACL/ACR to **owner-only** — dropping every other
-     * agent's access so only [webId] can reach it. Use to make a resource
-     * private, e.g. a freshly duplicated copy that must not inherit the
-     * original's shares. On WAC this writes a single owner Read/Write/Control
-     * rule (with `acl:default` for containers, so members inherit owner-only);
-     * on ACP an equivalent owner-only policy. Requires the caller to hold
-     * Control on the resource.
+     * Makes [resourceUri] private, for example a new copy that must not have the shares of the original.
+     * All other people lose their access, and [webId] gets Read, Write and Control. For a container, this
+     * is also valid for its members. The caller must have the mode Control for the resource.
+     *
+     * On a pod with ACP, a policy of a container above also counts for this resource. A person who has
+     * access to that container thus keeps it. Use [revokeShare] with the container there.
      */
     public suspend fun makePrivate(
         webId: String,

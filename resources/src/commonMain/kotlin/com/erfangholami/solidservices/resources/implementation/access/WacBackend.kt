@@ -5,13 +5,11 @@ import com.erfangholami.solidservices.core.access.AclAuthorization
 import com.erfangholami.solidservices.core.access.ShareMode
 import com.erfangholami.solidservices.core.access.ShareReceiver
 import com.erfangholami.solidservices.core.access.SolidACLResource
-import com.erfangholami.solidservices.core.http.HTTPAcceptType
-import com.erfangholami.solidservices.core.rdf.SolidRdf
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
-import com.erfangholami.solidservices.core.result.SolidResultException
 import com.erfangholami.solidservices.core.util.IriUtils
+import com.erfangholami.solidservices.core.util.getETag
 import com.erfangholami.solidservices.core.vocab.ACL
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.read
@@ -23,19 +21,7 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
     private companion object {
         const val MAX_ANCESTOR_WALK = 32
 
-        const val MAX_ACL_WRITE_ATTEMPTS = 3
-    }
-
-    private suspend fun withStaleAclRetry(block: suspend () -> Unit) {
-        var attempt = 0
-        while (true) {
-            try {
-                block()
-                return
-            } catch (e: SolidResultException) {
-                if (e.error !is SolidError.StaleAcl || ++attempt >= MAX_ACL_WRITE_ATTEMPTS) throw e
-            }
-        }
+        val OWNER_MODES = setOf(ACL.READ, ACL.WRITE, ACL.CONTROL)
     }
 
     override suspend fun grant(
@@ -45,44 +31,16 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
         receiver: ShareReceiver,
         isContainer: Boolean,
         includeImpliedModes: Boolean,
-    ): Unit = withStaleAclRetry {
-        val read = readAcl(webId, resourceUri)
-
-        val baseAuths = baseAuthorizations(webId, resourceUri, read, isContainer)
-
-        val dropSubjects = baseAuths
-            .filter { ruleMatches(it, resourceUri, receiver) || isOwnerSelfRule(it, webId) }
-            .map { it.subject }
-            .toSet()
-
-        val grantRule = AclAuthorization(
-            subject = "${read.aclUri}#share-${Uuid.random()}",
+    ): Unit = change(webId, resourceUri, isContainer, receiver) { aclUri ->
+        AclAuthorization(
+            subject = "$aclUri#share-${Uuid.random()}",
             accessTo = listOf(resourceUri),
             default = if (isContainer) listOf(resourceUri) else emptyList(),
-            modes = if (includeImpliedModes) {
-                mode.impliedAclModes()
-            } else {
-                setOf(mode.toAclPredicate())
-            },
-            agents = (receiver as? ShareReceiver.WebIdReceiver)?.let {
-                listOf(it.webId)
-            } ?: emptyList(),
-            agentClasses = if (receiver is ShareReceiver.Public) {
-                listOf(ShareReceiver.Public.toRdfSubject())
-            } else emptyList(),
-            agentGroups = (receiver as? ShareReceiver.GroupReceiver)?.let {
-                listOf(it.groupUri)
-            } ?: emptyList(),
+            modes = if (includeImpliedModes) mode.impliedAclModes() else setOf(mode.toAclPredicate()),
+            agents = listOfNotNull((receiver as? ShareReceiver.WebIdReceiver)?.webId),
+            agentClasses = if (receiver is ShareReceiver.Public) listOf(receiver.toRdfSubject()) else emptyList(),
+            agentGroups = listOfNotNull((receiver as? ShareReceiver.GroupReceiver)?.groupUri),
         )
-
-        val rebuilt = rebuildAcl(
-            read, baseAuths, dropSubjects,
-            newAuths = listOf(
-                ownerSelfAuth(webId, read.aclUri, resourceUri, isContainer),
-                grantRule,
-            ),
-        )
-        writeAcl(webId, read.aclUri, rebuilt, ifMatch = read.etag)
     }
 
     override suspend fun revoke(
@@ -90,21 +48,7 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
         resourceUri: String,
         receiver: ShareReceiver,
         isContainer: Boolean,
-    ): Unit = withStaleAclRetry {
-        val read = readAcl(webId, resourceUri)
-        val baseAuths = baseAuthorizations(webId, resourceUri, read, isContainer)
-        val matched = baseAuths.filter { ruleMatches(it, resourceUri, receiver) }
-        val dropSubjects = (
-                matched.map { it.subject } +
-                        baseAuths.filter { isOwnerSelfRule(it, webId) }.map { it.subject }
-                ).toSet()
-        val rebuilt = rebuildAcl(
-            read, baseAuths, dropSubjects,
-            newAuths = matched.flatMap { narrowAuthorization(it, resourceUri, receiver) } +
-                    ownerSelfAuth(webId, read.aclUri, resourceUri, isContainer),
-        )
-        writeAcl(webId, read.aclUri, rebuilt, ifMatch = read.etag)
-    }
+    ): Unit = change(webId, resourceUri, isContainer, receiver)
 
     override suspend fun listAccess(
         webId: String,
@@ -112,15 +56,16 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
     ): List<ReceiverAccess> {
         val read = readAcl(webId, resourceUri)
         val access = mutableListOf<ReceiverAccess>()
-        val authorizations = baseAuthorizations(
-            webId, resourceUri, read, isContainer = resourceUri.endsWith("/"),
-        )
-        authorizations.forEach { auth ->
+        val rules = if (read.exists) {
+            read.acl.getAuthorizations()
+        } else {
+            inheritedRules(webId, resourceUri, read.aclUri, isContainer = resourceUri.endsWith("/"))
+        }
+        rules.forEach { auth ->
             val applies =
                 auth.accessTo.any { IriUtils.sameIri(it, resourceUri) } ||
                         auth.default.any { IriUtils.sameIri(it, resourceUri) }
             if (!applies) return@forEach
-            if (isOwnerSelfRule(auth, webId)) return@forEach
 
             val mode = ShareMode.strongest(auth.modes) ?: return@forEach
 
@@ -145,39 +90,50 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
         webId: String,
         targetUri: String,
         isContainer: Boolean,
-    ) {
+    ): Unit = changeRules {
         val read = readAcl(webId, targetUri)
-        val auths = read.acl.getAuthorizations()
-        val alreadyOwnerOnly = auths.isNotEmpty() && auths.all { isOwnerSelfRule(it, webId) }
-        if (alreadyOwnerOnly) return
-
-        val rebuilt = SolidACLResource(read.aclUri)
-        rebuilt.addAuthorization(ownerSelfAuth(webId, read.aclUri, targetUri, isContainer))
-        writeAcl(webId, read.aclUri, rebuilt, ifMatch = read.etag)
+        val rules = read.acl.getAuthorizations()
+        if (rules.isEmpty() || !rules.all { isOwnerRule(it, webId) }) {
+            val rebuilt = SolidACLResource(read.aclUri)
+            rebuilt.addAuthorization(ownerRule(webId, read.aclUri, targetUri, isContainer))
+            rm.writeRules(webId, read.aclUri, rebuilt.getAllQuads(), ifMatch = read.etag)
+        }
     }
 
     override suspend fun reclaimOwnerControl(
         webId: String,
         targetUri: String,
         isContainer: Boolean,
-    ): Unit = withStaleAclRetry {
-        val read = readAcl(webId, targetUri)
-        val baseAuths = baseAuthorizations(webId, targetUri, read, isContainer)
-        val dropSubjects = baseAuths
-            .filter { isOwnerSelfRule(it, webId) }
-            .map { it.subject }
-            .toSet()
+    ): Unit = change(webId, targetUri, isContainer)
+
+    private suspend fun change(
+        webId: String,
+        resourceUri: String,
+        isContainer: Boolean,
+        receiver: ShareReceiver? = null,
+        newRule: ((aclUri: String) -> AclAuthorization)? = null,
+    ): Unit = changeRules {
+        val read = readAcl(webId, resourceUri)
+        val rules = if (read.exists) read.acl.getAuthorizations() else inheritedRules(webId, resourceUri, read.aclUri, isContainer)
+        val ofOwner = rules.filter { isOwnerRule(it, webId) }
+        val ofReceiver = if (receiver == null) emptyList() else (rules - ofOwner.toSet()).filter { ruleMatches(it, resourceUri, receiver) }
+
         val rebuilt = rebuildAcl(
-            read, baseAuths, dropSubjects,
-            newAuths = listOf(ownerSelfAuth(webId, read.aclUri, targetUri, isContainer)),
+            read, rules,
+            dropSubjects = (ofOwner + ofReceiver).map { it.subject }.toSet(),
+            newAuths = ofOwner.flatMap { narrowAuthorization(it, resourceUri, ShareReceiver.WebIdReceiver(webId)) } +
+                    ofReceiver.flatMap { narrowAuthorization(it, resourceUri, checkNotNull(receiver)) } +
+                    ownerRule(webId, read.aclUri, resourceUri, isContainer) +
+                    listOfNotNull(newRule?.invoke(read.aclUri)),
         )
-        writeAcl(webId, read.aclUri, rebuilt, ifMatch = read.etag)
+        rm.writeRules(webId, read.aclUri, rebuilt.getAllQuads(), ifMatch = read.etag)
     }
 
     private data class AclRead(
         val aclUri: String,
         val acl: SolidACLResource,
         val etag: String?,
+        val exists: Boolean,
     )
 
     private fun rebuildAcl(
@@ -188,7 +144,7 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
     ): SolidACLResource {
         val preserved = read.acl.getAllQuads().filterNot { it.subject in dropSubjects }
         val rebuilt = SolidACLResource(read.aclUri, preserved, null)
-        if (read.etag == null) {
+        if (!read.exists) {
             baseAuths
                 .filterNot { it.subject in dropSubjects }
                 .forEach { rebuilt.addAuthorization(it) }
@@ -197,65 +153,45 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
         return rebuilt
     }
 
-    private suspend fun baseAuthorizations(
-        webId: String,
-        resourceUri: String,
-        read: AclRead,
-        isContainer: Boolean,
-    ): List<AclAuthorization> {
-        if (read.etag != null) return read.acl.getAuthorizations()
-        return inheritedDefaultAuthorizations(webId, resourceUri, read.aclUri, isContainer)
-    }
-
-    private suspend fun inheritedDefaultAuthorizations(
+    private suspend fun inheritedRules(
         webId: String,
         resourceUri: String,
         aclUri: String,
         isContainer: Boolean,
     ): List<AclAuthorization> {
-        var ancestor = parentContainerOf(resourceUri)
-        var guard = 0
-        while (ancestor != null && guard++ < MAX_ANCESTOR_WALK) {
-            val defaults = runCatching { containerDefaultAuthorizations(webId, ancestor) }
-                .getOrDefault(emptyList())
-            if (defaults.isNotEmpty()) {
-                return defaults.mapIndexed { i, auth ->
-                    AclAuthorization(
-                        subject = "$aclUri#inherited-$i",
-                        accessTo = listOf(resourceUri),
-                        default = if (isContainer) listOf(resourceUri) else emptyList(),
-                        modes = auth.modes,
-                        agents = auth.agents,
-                        agentClasses = auth.agentClasses,
-                        agentGroups = auth.agentGroups,
-                        origins = auth.origins,
-                    )
-                }
+        var container = parentContainerOf(resourceUri)
+        repeat(MAX_ANCESTOR_WALK) {
+            val current = container ?: return emptyList()
+            val acl = aclOfContainer(webId, current)
+            if (acl != null) {
+                return acl.getAuthorizations()
+                    .filter { rule -> rule.default.any { IriUtils.sameIri(it, current) } }
+                    .mapIndexed { i, rule ->
+                        rule.copy(
+                            subject = "$aclUri#inherited-$i",
+                            accessTo = listOf(resourceUri),
+                            default = if (isContainer) listOf(resourceUri) else emptyList(),
+                        )
+                    }
             }
-            val next = parentContainerOf(ancestor)
-            if (next == ancestor) break
-            ancestor = next
+            container = parentContainerOf(current)
         }
         return emptyList()
     }
 
-    private suspend fun containerDefaultAuthorizations(
-        webId: String,
-        container: String,
-    ): List<AclAuthorization> {
-        val metadata = rm.head(webId, container).getOrThrow()
-        val aclUri = metadata.aclUri ?: return emptyList()
-        return when (val existing = rm.head(webId, aclUri)) {
-            is SolidResult.Success -> {
-                val acl = rm.read<SolidACLResource>(webId, aclUri).getOrThrow()
-                acl.getAuthorizations().filter { it.default.isNotEmpty() }
-            }
-
-            is SolidResult.Failure ->
-                if (existing.error.isMissing()) emptyList()
-                else error("ACL read for $aclUri failed: ${existing.error.message}")
+    private suspend fun aclOfContainer(webId: String, container: String): SolidACLResource? {
+        val metadata = when (val head = rm.head(webId, container)) {
+            is SolidResult.Success -> head.value
+            is SolidResult.Failure -> if (head.error.retryable) throw head.error.asException() else return null
         }
+        return metadata.aclUri?.let { aclOrNull(webId, it) }
     }
+
+    private suspend fun aclOrNull(webId: String, aclUri: String): SolidACLResource? =
+        when (val read = rm.read<SolidACLResource>(webId, aclUri)) {
+            is SolidResult.Success -> read.value
+            is SolidResult.Failure -> if (read.error.code == SolidErrorCode.NOT_FOUND) null else throw read.error.asException()
+        }
 
     private fun parentContainerOf(uri: String): String? {
         val trimmed = if (uri.endsWith("/")) uri.dropLast(1) else uri
@@ -266,69 +202,30 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
     }
 
     private suspend fun readAcl(webId: String, resourceUri: String): AclRead {
-        val metadata = rm.head(webId, resourceUri).getOrThrow()
-        val aclUri = metadata.aclUri
-            ?: error("Resource $resourceUri does not advertise an acl link")
-        return when (val existing = rm.head(webId, aclUri)) {
-            is SolidResult.Success -> {
-                val acl = rm.read<SolidACLResource>(webId, aclUri).getOrThrow()
-                AclRead(aclUri, acl, existing.value.etag)
-            }
-
-            is SolidResult.Failure ->
-                if (existing.error.isMissing()) {
-                    AclRead(aclUri, SolidACLResource(aclUri), etag = null)
-                } else {
-                    error("ACL read for $aclUri failed: ${existing.error.message}")
-                }
-        }
+        val aclUri = rm.head(webId, resourceUri).getOrThrow().aclUri
+            ?: throw SolidError.UnsupportedAuthBackend(resourceUri, backend = "WAC").asException()
+        val acl = aclOrNull(webId, aclUri)
+            ?: return AclRead(aclUri, SolidACLResource(aclUri), etag = null, exists = false)
+        return AclRead(aclUri, acl, acl.getHeaders().getETag(), exists = true)
     }
 
-    private fun SolidError.isMissing(): Boolean =
-        code == SolidErrorCode.NOT_FOUND
-
-    private suspend fun writeAcl(
-        webId: String,
-        aclUri: String,
-        acl: SolidACLResource,
-        ifMatch: String?,
-    ) {
-        val body = SolidRdf.formats.write(acl.getAllQuads(), HTTPAcceptType.N_TRIPLES).encodeToByteArray()
-        val result = rm.putRaw(
-            webId = webId,
-            uri = aclUri,
-            contentType = HTTPAcceptType.N_TRIPLES,
-            body = body,
-            ifMatch = ifMatch,
-            linkHeader = null,
-        )
-        when (result) {
-            is SolidResult.Success -> Unit
-            is SolidResult.Failure -> {
-                if (result.error.code == SolidErrorCode.PRECONDITION_FAILED) {
-                    throw SolidError.StaleAcl(aclUri).asException()
-                }
-                error("ACL write failed: ${result.error.message}")
-            }
-        }
-    }
-
-    private fun ownerSelfAuth(
+    private fun ownerRule(
         webId: String,
         aclUri: String,
         targetUri: String,
         isContainer: Boolean,
     ): AclAuthorization = AclAuthorization(
-        subject = "${aclUri}#owner",
+        subject = "$aclUri#owner",
         accessTo = listOf(targetUri),
         default = if (isContainer) listOf(targetUri) else emptyList(),
-        modes = setOf(ACL.READ, ACL.WRITE, ACL.CONTROL),
+        modes = OWNER_MODES,
         agents = listOf(webId),
     )
 
-    private fun isOwnerSelfRule(auth: AclAuthorization, webId: String): Boolean =
-        auth.agents.any { IriUtils.sameIri(it, webId) } &&
-                auth.modes.containsAll(setOf(ACL.READ, ACL.WRITE, ACL.CONTROL))
+    private fun isOwnerRule(auth: AclAuthorization, webId: String): Boolean =
+        auth.agents.isNotEmpty() && auth.agents.all { IriUtils.sameIri(it, webId) } &&
+                auth.agentClasses.isEmpty() && auth.agentGroups.isEmpty() && auth.origins.isEmpty() &&
+                auth.modes.containsAll(OWNER_MODES)
 
     private fun narrowAuthorization(
         auth: AclAuthorization,
