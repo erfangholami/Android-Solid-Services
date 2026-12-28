@@ -10,10 +10,13 @@ buildscript {
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
+    alias(libs.plugins.jetbrains.kotlin.multiplatform) apply false
     alias(libs.plugins.jetbrains.kotlin.parcelize) apply false
     alias(libs.plugins.jetbrains.kotlin.serialization) apply false
     alias(libs.plugins.jetbrains.kotlin.compose.compiler) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+    alias(libs.plugins.android.lint) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
     alias(libs.plugins.diffplug.spotless) apply false
     alias(libs.plugins.detekt) apply false
@@ -22,7 +25,7 @@ plugins {
 
 // The version is derived from git, so releasing is tagging — nothing is edited by hand.
 // On the exact tag `v0.8.0` this yields 0.8.0; between tags the name carries the distance and
-// commit (`0.8.0-3-g1a2b3c4`, `-dirty` when the tree is). The Maven coordinates of the four
+// commit (`0.8.0-3-g1a2b3c4`, `-dirty` when the tree is). The Maven coordinates of all
 // libraries read the same value, so every version site agrees by construction.
 // `-PassVersion=X.Y.Z` overrides the derivation for builders without a git checkout, and is
 // how an unreleased version is published to mavenLocal.
@@ -57,10 +60,14 @@ val assVersionCode: Int = (
 extra["assVersionName"] = assVersionName
 extra["assVersionCode"] = assVersionCode
 
-// API reference for the four published libraries, aggregated into one site.
+// API reference for the published libraries, aggregated into one site.
 //   ./gradlew dokkaGeneratePublicationHtml   -> build/dokka/html
 dependencies {
+    dokka(project(":rdf-core"))
+    dokka(project(":rdf-turtle"))
+    dokka(project(":rdf-jsonld"))
     dokka(project(":Shared"))
+    dokka(project(":ipc"))
     dokka(project(":api"))
     dokka(project(":client"))
     dokka(project(":host"))
@@ -97,7 +104,7 @@ tasks.register("docsIncludes") {
 
     val includesDir = layout.projectDirectory.dir("docs/_includes")
     val version = docsVersion
-    val generated = listOf("dependency-client.md", "dependency-api.md", "version.md")
+    val generated = listOf("dependency-client.md", "dependency-api.md", "dependency-api-kmp.md", "version.md")
 
     inputs.property("version", version)
     // The generated files, not the directory: `abbreviations.md` is hand-written and lives here
@@ -119,15 +126,33 @@ tasks.register("docsIncludes") {
 
         dir.resolve("dependency-client.md").writeText(dependencyBlock("client"))
         dir.resolve("dependency-api.md").writeText(dependencyBlock("api"))
+        dir.resolve("dependency-api-kmp.md").writeText(
+            """
+            ```kotlin title="build.gradle.kts"
+            kotlin {
+                iosArm64()
+                iosSimulatorArm64()
+
+                sourceSets {
+                    commonMain.dependencies {
+                        implementation("com.erfangholami.androidsolidservices:api:$version")
+                    }
+                }
+            }
+            ```
+            """.trimIndent() + "\n",
+        )
         dir.resolve("version.md").writeText(version)
     }
 }
 
-// No public-API guard is configured. binary-compatibility-validator was removed because it
-// registers no tasks under AGP 9: it hooks on the standalone Kotlin Android plugin, which AGP
-// replaces with KotlinBaseApiPlugin and refuses to let you apply. KGP's own ABI validation is
-// blocked by the same gap — finalizeAndroidVariant() needs a KotlinTarget that AGP-driven
-// Kotlin never registers, so its dumps come out empty.
+// The Kotlin Multiplatform modules have a guard for their public API: `checkKotlinAbi` compares it
+// with the dumps in <module>/api, and `updateKotlinAbi` records an intentional change.
+// The Android library modules (ipc, api, client, host) have none. binary-compatibility-validator
+// registers no tasks under AGP 9: it hooks on the standalone Kotlin Android plugin, which AGP replaces
+// with KotlinBaseApiPlugin and refuses to let you apply. KGP's own ABI validation is blocked by the
+// same gap — finalizeAndroidVariant() needs a KotlinTarget that AGP-driven Kotlin never registers, so
+// its dumps come out empty.
 
 val ktlintVersion = libs.versions.ktlint.get()
 val detektConfigFile = rootProject.files("config/detekt/detekt.yml")
@@ -158,6 +183,24 @@ allprojects {
         basePath = rootProject.projectDir.absolutePath
         // Pre-existing findings are recorded per module so only new ones fail the build.
         baseline = file("detekt-baseline.xml")
+    }
+
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        // The iOS library carries this name inside its file. Without a group, it is the name of the
+        // root project, which has blanks.
+        group = "com.erfangholami.androidsolidservices"
+
+        // Detekt knows only the source directories of a JVM or Android project.
+        extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+            source.setFrom(fileTree("src") { include("**/*.kt") })
+        }
+
+        // `./gradlew test` would skip these modules without a word: their test tasks have other names.
+        tasks.register("test") {
+            description = "Runs the unit tests on the JVM."
+            group = "verification"
+            dependsOn(tasks.named { it == "jvmTest" || it == "testAndroidHostTest" })
+        }
     }
 
     tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

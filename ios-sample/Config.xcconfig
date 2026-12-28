@@ -1,0 +1,9 @@
+// An iPhone runs only an app that a team signs. Make the file Local.xcconfig next to this file, and put your
+// team into it:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//
+// Git ignores Local.xcconfig.
+#include? "Local.xcconfig"
+
+SAMPLE_BUNDLE_IDENTIFIER = com.erfangholami.androidsolidservices.sample

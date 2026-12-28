@@ -19,3 +19,6 @@ local.properties
 # The local Python environment for the docs site. CI installs from docs-requirements.txt.
 /.venv/
 
+# The iOS sample: what Xcode keeps for one user, and the team that signs the app.
+xcuserdata/
+/ios-sample/Local.xcconfig

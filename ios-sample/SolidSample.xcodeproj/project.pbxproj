@@ -1,0 +1,417 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		A5501D000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A5501D000000000000000002 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5501D000000000000000003;
+			remoteInfo = SolidSample;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A5501D000000000000000004 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		A5501D000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5501D000000000000000006 /* SolidSample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SolidSample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5501D000000000000000007 /* SolidSampleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SolidSampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5501D000000000000000102 /* KotlinTests.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KotlinTests.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A5501D000000000000000008 /* SolidSample */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SolidSample;
+			sourceTree = "<group>";
+		};
+		A5501D000000000000000009 /* SolidSampleUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SolidSampleUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A5501D00000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5501D00000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A5501D00000000000000000C = {
+			isa = PBXGroup;
+			children = (
+				A5501D000000000000000004 /* Config.xcconfig */,
+				A5501D000000000000000005 /* Info.plist */,
+				A5501D000000000000000008 /* SolidSample */,
+				A5501D000000000000000009 /* SolidSampleUITests */,
+				A5501D00000000000000000D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A5501D00000000000000000D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A5501D000000000000000006 /* SolidSample.app */,
+				A5501D000000000000000007 /* SolidSampleUITests.xctest */,
+				A5501D000000000000000102 /* KotlinTests.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A5501D000000000000000003 /* SolidSample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5501D00000000000000000E /* Build configuration list for PBXNativeTarget "SolidSample" */;
+			buildPhases = (
+				A5501D00000000000000000F /* Compile Kotlin */,
+				A5501D000000000000000010 /* Sources */,
+				A5501D00000000000000000A /* Frameworks */,
+				A5501D000000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5501D000000000000000008 /* SolidSample */,
+			);
+			name = SolidSample;
+			productName = SolidSample;
+			productReference = A5501D000000000000000006 /* SolidSample.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A5501D000000000000000012 /* SolidSampleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5501D000000000000000013 /* Build configuration list for PBXNativeTarget "SolidSampleUITests" */;
+			buildPhases = (
+				A5501D000000000000000014 /* Sources */,
+				A5501D00000000000000000B /* Frameworks */,
+				A5501D000000000000000015 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A5501D000000000000000016 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A5501D000000000000000009 /* SolidSampleUITests */,
+			);
+			name = SolidSampleUITests;
+			productName = SolidSampleUITests;
+			productReference = A5501D000000000000000007 /* SolidSampleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A5501D000000000000000101 /* KotlinTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5501D000000000000000104 /* Build configuration list for PBXNativeTarget "KotlinTests" */;
+			buildPhases = (
+				A5501D000000000000000103 /* Copy the Kotlin tests */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KotlinTests;
+			productName = KotlinTests;
+			productReference = A5501D000000000000000102 /* KotlinTests.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A5501D000000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					A5501D000000000000000012 = {
+						TestTargetID = A5501D000000000000000003;
+					};
+				};
+			};
+			buildConfigurationList = A5501D000000000000000017 /* Build configuration list for PBXProject "SolidSample" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A5501D00000000000000000C;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A5501D00000000000000000D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A5501D000000000000000003 /* SolidSample */,
+				A5501D000000000000000012 /* SolidSampleUITests */,
+				A5501D000000000000000101 /* KotlinTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A5501D000000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5501D000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A5501D00000000000000000F /* Compile Kotlin */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Compile Kotlin";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"$SRCROOT/gradle.sh\" :ios-sample:embedAndSignAppleFrameworkForXcode\n";
+		};
+		A5501D000000000000000103 /* Copy the Kotlin tests */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy the Kotlin tests";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n# The tests are a complete program, thus they are the program of this app.\ncase \"$PLATFORM_NAME\" in\n  iphoneos) sh \"$SRCROOT/gradle.sh\" :api:linkDebugTestIosArm64; tests=iosArm64 ;;\n  *) sh \"$SRCROOT/gradle.sh\" :api:linkDebugTestIosSimulatorArm64; tests=iosSimulatorArm64 ;;\nesac\nmkdir -p \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH\"\ncp \"$SRCROOT/../api/build/bin/$tests/debugTest/test.kexe\" \"$TARGET_BUILD_DIR/$EXECUTABLE_PATH\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A5501D000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5501D000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A5501D000000000000000016 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5501D000000000000000003 /* SolidSample */;
+			targetProxy = A5501D000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A5501D000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5501D000000000000000004 /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A5501D000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5501D000000000000000004 /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A5501D00000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Solid sample";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A5501D00000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Solid sample";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A5501D00000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = SolidSample;
+			};
+			name = Debug;
+		};
+		A5501D00000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = SolidSample;
+			};
+			name = Release;
+		};
+		A5501D000000000000000105 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER).kotlintests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A5501D000000000000000106 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAMPLE_BUNDLE_IDENTIFIER).kotlintests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A5501D000000000000000017 /* Build configuration list for PBXProject "SolidSample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5501D000000000000000018 /* Debug */,
+				A5501D000000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A5501D00000000000000000E /* Build configuration list for PBXNativeTarget "SolidSample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5501D00000000000000001A /* Debug */,
+				A5501D00000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A5501D000000000000000013 /* Build configuration list for PBXNativeTarget "SolidSampleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5501D00000000000000001C /* Debug */,
+				A5501D00000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A5501D000000000000000104 /* Build configuration list for PBXNativeTarget "KotlinTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5501D000000000000000105 /* Debug */,
+				A5501D000000000000000106 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A5501D000000000000000002 /* Project object */;
+}

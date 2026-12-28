@@ -381,12 +381,12 @@ document's `schema:issuedBy` node. Rows without a title are skipped on read.
 `SolidTicketsDataModule` (`api/.../datamodule/tickets/SolidTicketsDataModule.kt:18`) is the
 facade, obtained via `getInstance(authenticator)` or `getInstance(resourceManager)`; its single
 role interface is `tickets: TicketStore`. The engine behind it is
-`TicketEngine` (`api/.../tickets/implementation/TicketEngine.kt:13`), a thin adapter that wraps
+`TicketEngine` (`api/.../tickets/implementation/TicketEngine.kt:12`), a thin adapter that wraps
 every helper call in `solidCatching` so each verb returns a `SolidResult`.
 
 #### `TicketStore` verbs
 
-`api/.../datamodule/tickets/TicketStore.kt:49`
+`api/.../datamodule/tickets/TicketStore.kt`
 
 | Verb | What it does |
 |---|---|
@@ -398,7 +398,7 @@ every helper call in `solidCatching` so each verb returns a `SolidResult`.
 | `delete(ownerWebId, ticketUri)` | Removes the ticket: its index row and its whole `{uuid}/` container. Returns the removed ticket. |
 | `getArtifact(ownerWebId, artifactUri)` | Downloads a stored binary — the artifact or any image — as `TicketArtifact(uri, contentType, bytes)`. |
 
-The models are in `Shared/.../shared/model/tickets/Ticket.kt`: `NewTicket` (`:422`) is the
+The models are in `Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/tickets/Ticket.kt`: `NewTicket` (`:422`) is the
 complete writable state, `Ticket` (`:473`) adds the server-managed fields (`uri`, `artifactUri`,
 `artifactVerified`, `images`, timestamps, `etag`), `TicketSummary`/`TicketList` are the index
 rows, and `NewTicketImages` (`:374`) carries the binary image slots on create. Unknown stored
@@ -433,7 +433,7 @@ ticket as a data identity while staying type-open:
 #### Creating a ticket with an artifact and images
 
 `SolidTicketsDataModuleHelper.createTicket`
-(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:108`) is the toolkit's
+(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:83`) is the toolkit's
 canonical create, with the ticket-specific cargo:
 
 1. `ensureIndex` returns the index to write to, bootstrapping container, index and registration
@@ -444,24 +444,24 @@ canonical create, with the ticket-specific cargo:
 4. The artifact, when given, is stored as `{uuid}/artifact{ext}` via the toolkit's
    `putAttachment` (extension derived from the content type, so a pkpass lands as
    `artifact.pkpass`), and each non-null image slot as `{uuid}/{role}.png` with content type
-   `image/png` (`SolidTicketsDataModuleHelper.kt:268`). The returned URIs go into the document
+   `image/png` (`SolidTicketsDataModuleHelper.kt:239`). The returned URIs go into the document
    **before** it is written — the document is never published pointing at files that do not
    exist.
 5. The document is created, and `updateIndex` adds the row under compare-and-set.
 
 #### Updating and reindexing
 
-`update` runs a `casUpdate` on the document (`SolidTicketsDataModuleHelper.kt:159`): re-read,
+`update` runs a `casUpdate` on the document (`SolidTicketsDataModuleHelper.kt:134`): re-read,
 apply `setTicketData`, write with `If-Match`, retry on conflict. `setTicketData` has replace
 semantics — every fragment node and optional property is rebuilt from the snapshot, and anything
 absent is gone. Only the type triple, `dcterms:created`, `solidshare:artifact`,
 `solidshare:artifactVerified` and the image links survive, because they belong to the resource
 lifecycle rather than the ticket's editable content (`TicketRDF.kt:184`); a document that never
 had `dcterms:created` gets one backfilled. The fresh document then goes through `reindex`
-(`SolidTicketsDataModuleHelper.kt:247`), which replaces the cached row — or adds it if the index
+(`SolidTicketsDataModuleHelper.kt:218`), which replaces the cached row — or adds it if the index
 had somehow lost it.
 
-`putArtifact` (`SolidTicketsDataModuleHelper.kt:179`) reuses the ticket's existing artifact URI
+`putArtifact` (`SolidTicketsDataModuleHelper.kt:154`) reuses the ticket's existing artifact URI
 so the file is overwritten in place and no link moves; a ticket that never had an artifact gets
 one at `{uuid}/artifact{ext}`. Provided
 image roles are re-uploaded and merged link-wise — roles absent from the call keep their stored
@@ -476,7 +476,7 @@ tolerant container delete — then drops its index row under compare-and-set.
 #### Reading a ticket out of a shared container
 
 A receiver holds only "somebody granted me this container". `findInContainer`
-(`TicketEngine.kt:25` over `SolidTicketsDataModuleHelper.findTicketInContainer:97`) delegates to
+(`TicketEngine.kt:24` over `SolidTicketsDataModuleHelper.findTicketInContainer:97`) delegates to
 the toolkit's `findEntity`: the membership is listed, a member named `ticket` is read typed, and
 otherwise each member document is scanned for a subject typed `schema:Ticket` — a container
 whose writer named the document differently still resolves, from a foreign pod, with no guessed
@@ -493,14 +493,14 @@ than fetched again.
   consumer offers no public link; `putArtifact` mints a URI and creates the link;
   `getArtifact` on a dangling link fails with `NOT_FOUND` like any read.
   derives the artifact name from the document name; stored image roles are skipped for it
-  (`SolidTicketsDataModuleHelper.kt:198`) — there is no per-ticket container to put them in, and
+  (`SolidTicketsDataModuleHelper.kt:170`) — there is no per-ticket container to put them in, and
   scattering role-named files through the shared collection was rejected.
 - **Delete is tolerant end to end.** If the document cannot be read first, the container (or
   document) is still removed and the index row still cleared; the returned `Ticket` is then an
-  empty-titled shell rather than a failure (`SolidTicketsDataModuleHelper.kt:236`).
+  empty-titled shell rather than a failure (`SolidTicketsDataModuleHelper.kt:207`).
 - **Index reconciliation is continuous, not a repair job.** `reindex` re-adds a row that went
   missing; `list` swallows a broken or missing index document and simply reads the others
-  (`SolidTicketsDataModuleHelper.kt:84`); removing a row that is not there is a no-write. All
+  (`SolidTicketsDataModuleHelper.kt`); removing a row that is not there is a no-write. All
   index rewrites ride the toolkit's compare-and-set, so two devices reindexing concurrently do
   not lose rows.
 - Everything else — bootstrap create races, the 404 rule, storage discovery failure — is the
@@ -513,7 +513,7 @@ than fetched again.
 
 
 What the module contributes to the toolkit is exactly its `CollectionSpec`
-(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:56`), and nothing more:
+(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:45`), and nothing more:
 
 | Field | Tickets value |
 |---|---|
@@ -538,7 +538,7 @@ toolkit and is documented in [Data modules](../project/adding-a-data-module.md).
 <summary>Tests</summary>
 
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketEngineTest.kt`
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketEngineTest.kt`
 runs `TicketEngine` against the shared `inMemoryPod` fixture and pins the ticket-specific
 decisions: create puts the document, `artifact.pkpass` and only the provided `{role}.png` files
 in one fresh `{uuid}/` container, caches the index row and registers the index in the private

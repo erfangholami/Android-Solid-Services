@@ -16,6 +16,9 @@ On the `client` path you write no authentication code at all — the host app, S
 login and asks the user what your app may do. On the `api` path you run the OIDC flow yourself and
 the library handles DPoP, nonces and refresh.
 
+An iOS app always takes the `api` path. The recipes below show the sign-in on Android; the page
+[Use it on iOS](../start/ios.md) shows it on iOS. The rest of this page applies to both platforms.
+
 ## What you can build
 
 - Sign-in that reuses a session the user already has, with no second password prompt.
@@ -102,6 +105,9 @@ the library handles DPoP, nonces and refresh.
     ```
 
     1. Optional but strongly recommended — see the warning below.
+
+    On iOS, one function does all of this: [`signIn`](../start/ios.md#sign-a-user-in) opens the browser
+    and gives the WebID.
 
     !!! danger "Dynamic registration expires"
         Omit `clientId` and the library registers a client dynamically with the provider. Inrupt
@@ -198,12 +204,16 @@ authenticator.expiredProfilesFlow.collect { expired ->
     ```kotlin
     val (intent, error) = authenticator.getTerminationSessionIntent(
         webId = webId,
-        logoutRedirectUrl = "com.example.yourapp:/logout",
+        logoutRedirectUrl = "com.example.yourapp:/callback",   // (1)!
     )
     if (intent != null) logout.launch(intent)
 
     authenticator.removeProfile(webId)     // drops the local session too
     ```
+
+    1. Use the redirect address of the sign-in: the provider accepts only an address that it knows. With a
+       Client ID Document, the address must also be in its
+       [`post_logout_redirect_uris`](../reference/client-id-document.md).
 
 ## How it flows
 
@@ -282,8 +292,8 @@ The profile document is fetched with `readPublic` — an unauthenticated read �
 somebody else. That is not an optimisation: several identity providers answer an *authenticated*
 read of a third party's profile with 401, so an authenticated fetch is strictly worse.
 
-Everything else lives on the device: tokens, the DPoP key pair in the Android Keystore, the
-account list, and each session's error state. The library never publishes a device's key or its
+Everything else lives on the device: tokens, the DPoP key pair, the account list, and each session's
+error state. The keys are in the Android Keystore, or in the Secure Enclave and the Keychain of iOS. The library never publishes a device's key or its
 session state to the pod.
 
 </details>
@@ -292,17 +302,22 @@ session state to the pod.
 <summary>Public surface</summary>
 
 
-`Authenticator` (`api/src/main/java/com/erfangholami/androidsolidservices/api/auth/Authenticator.kt`)
-is the whole surface. It initialises **asynchronously**, which shapes how it must be called.
+There are two interfaces. `SolidAccounts`
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/auth/SolidAccounts.kt`) has all that
+needs no browser, and it is the same on both platforms. `Authenticator` extends it on each platform and adds
+the sign-in. Both initialise **asynchronously**, which shapes how you must call them.
 
 | Member | Notes |
 |---|---|
-| `activeWebIdFlow`, `activeAccountFlow` | The current identity |
+| `activeWebIdFlow`, `activeProfileFlow` | The current identity |
 | `loggedInProfilesFlow`, `expiredProfilesFlow` | The two lists an account switcher needs |
 | `getActiveWebId()` | **Suspending**, and it awaits initialisation. This is the one to call first. |
 | `isUserAuthorized()` | Synchronous, and only accurate *after* initialisation has completed |
-| `createAuthenticationIntentWithOidcIssuer(clientName, issuer, redirectUri)` | Suspending; returns the browser intent plus an optional error |
-| `submitAuthorizationResponse(intent)` | Completes the code exchange, returns the WebID |
+| `createAuthenticationIntent(webId, oidcIssuer, appName, redirectUri, clientId)` | Android. Suspending; returns the browser intent plus an optional error |
+| `submitAuthorizationResponse(intent)` | Android. Completes the code exchange, returns the WebID |
+| `getTerminationSessionIntent(webId, logoutRedirectUrl)` | Android. The page that ends the session at the provider |
+| `signIn(webId, oidcIssuer, appName, redirectUri, clientId)` | iOS. Opens the browser, waits for the user, returns the WebID |
+| `terminateSession(webId, logoutRedirectUrl)` | iOS. Opens the page that ends the session at the provider |
 | `setActiveWebId`, `removeProfile`, `removeAllProfiles` | Switching and sign-out |
 | `hasValidToken(webId, forceRefresh)` | From [SolidSession]: ensures a usable token, reports availability |
 | `authHeaders(webId, method, uri)` | From [SolidSession]: the token plus a DPoP proof bound to this request |
@@ -320,35 +335,36 @@ Await `getActiveWebId()` first.
 
 #### First login
 
-1. The consumer calls `createAuthenticationIntentWithOidcIssuer`. The library resolves the
-   issuer's OIDC discovery document, registers or reuses the client, generates a DPoP key pair in
-   the Keystore, and builds an AppAuth authorization request.
-2. The consumer launches the returned intent. The user authenticates at their provider.
-3. The provider redirects to the registered redirect URI, which must land on AppAuth's
-   `RedirectUriReceiverActivity`.
-4. `submitAuthorizationResponse` exchanges the code for tokens, with a DPoP proof on the token
-   request (`DPoPTokenRequester`).
+`SignIn` does these steps in the same way on both platforms. The platform only opens the browser.
+
+1. `SignIn.begin` reads the discovery document of the issuer. If the app has no `clientId`, it registers
+   the app at the provider. It then builds the address of the authorization page, with a PKCE challenge.
+2. The platform opens this address. Android uses an AppAuth intent, and iOS uses
+   `ASWebAuthenticationSession`. The user authenticates at their provider.
+3. The provider sends the user to the redirect URI. On Android, this address must land on AppAuth's
+   `RedirectUriReceiverActivity`. On iOS, the browser sheet waits for it.
+4. `SignIn.finish` exchanges the code for tokens (`OidcClient`). It makes a DPoP key for the account, and
+   the token request has a proof with this key.
 5. `IdTokenVerifier` validates the ID token against the issuer's JWKS — signature, issuer,
-   audience, expiry — and extracts the WebID.
-6. The WebID's profile is fetched, and the account is stored with its tokens and key alias.
+   audience, expiry, nonce — and extracts the WebID.
+6. The library reads the profile of the WebID, and it checks that the profile names this issuer. It then
+   stores the account with its tokens and the name of its key.
 
 The redirect URI must appear **verbatim** in the hosted Client ID Document's `redirect_uris`.
 Providers compare it as a string, and a trailing-slash difference is a rejected login.
 
 #### The session seam
 
-`Authenticator` extends the public `SolidSession`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/auth/SolidSession.kt`): three
-AppAuth-free methods — `hasValidToken`, `authHeaders`, `updateDPoPNonce` — that are everything
-the transport layer knows about identity. `SolidHttpClient`, the notification transport and the
-WebSocket client each take a `SolidSession`, never the authenticator; the internal
-`asSession()` downcast that used to bind them to the one true singleton is gone, and a test
-fakes the whole of auth in three methods.
+`SolidAccounts` extends the public `SolidSession`
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/auth/SolidSession.kt`): three
+methods — `hasValidToken`, `authHeaders`, `updateDPoPNonce` — that are everything the transport layer
+knows about identity. `SolidHttpClient`, the notification transport and the WebSocket client each take a
+`SolidSession`, never the authenticator. A test thus fakes the whole of auth in three methods.
 
 #### Attaching credentials to a request
 
-Every authenticated request goes through `SolidHttpClient.sendWithAuthRetry`
-(`api/src/main/java/.../api/transport/SolidHttpClient.kt:713`):
+Every authenticated request goes through `HttpExchange.authenticated`
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/HttpExchange.kt`):
 
 1. Build the headers: the access token, plus a DPoP proof signed over this method and URI with
    the origin's current nonce.
@@ -359,6 +375,11 @@ Every authenticated request goes through `SolidHttpClient.sendWithAuthRetry`
 5. Otherwise classify the challenge and decide — see below.
 
 The loop runs at most `MAX_AUTH_ATTEMPTS` (3) times.
+
+A proof names the address of its request, and servers do not agree on its form. The Community Solid Server
+compares it with an address in which each special character of a name has an escape. Other servers compare
+it with the address of the request. For a name with such a character, the library tries the second form
+after a 401, and it remembers for each server which form works.
 
 #### Refresh
 
@@ -371,9 +392,11 @@ WebID share one `Deferred`, and cancelling a caller cancels only its await — t
 completes and persists regardless. This is structural, not conventional: the old design ran the
 rotation on the caller's cancellable coroutine and survived only by remembering `NonCancellable`
 at the right places; a UI flow tearing down mid-POST once lost a rotated refresh token that way,
-re-sent the spent one, and cost the whole grant family. `TokenRefreshOwnScopeTest` pins all
+re-sent the spent one, and cost the whole grant family. `TokenRefreshCoordinatorTest` pins all
 three properties: caller cancellation does not lose the rotation, N callers spend the token
 once, and a just-completed result is coalesced instead of re-fetched.
+
+A sign-in and a sign-out wait for an active refresh of the same account, and they win over its result.
 
 What a session *is* at any moment is decided in exactly one place: `SessionState`
 (`Active | NeedsReauth(reason) | Revoked`), deliberately blind to whether the login ever
@@ -399,7 +422,8 @@ produced a burst; the burst hit provider rate limits; and on providers that revo
 refresh-token family when a token appears to be replayed, the whole session died — from an
 operation that was never supposed to touch the identity provider at all.
 
-`AuthChallenge` (`api/src/main/java/.../api/transport/AuthChallenge.kt`) classifies
+`AuthChallenge`
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/AuthChallenge.kt`) classifies
 the `WWW-Authenticate` header into four cases:
 
 | Case | Recognised by | What happens |
@@ -440,7 +464,7 @@ yet synced.
 
 #### Keystore and store failures
 
-The DPoP key lives in the Android Keystore, which can drop keys — after certain device state
+The first two paragraphs are about Android. The DPoP key lives in the Android Keystore, which can drop keys — after certain device state
 changes, the key a session was bound to is simply gone. The library treats a decrypt failure of
 the profile store as transient and strike-counted rather than as corruption, because wiping on the
 first failure turned a recoverable hiccup into a forced re-login for every account.
@@ -448,8 +472,12 @@ first failure turned a recoverable hiccup into a forced re-login for every accou
 When corruption is finally conceded, the store is **quarantined, never wiped**: the unreadable
 file is copied aside as `profiles.json.quarantined.<timestamp>` before an empty store replaces
 it, the event is reported as `store_quarantined`, and the user is asked to sign in again — with
-the original bytes preserved for recovery instead of destroyed
-(`UserRepositoryImplementation.kt`, pinned by `ProfileStoreQuarantineTest`).
+the original bytes preserved for recovery instead of destroyed (`DataStoreSessionStore`, pinned by
+`DataStoreSessionStoreTest`). The report never shows text of the file.
+
+On iOS, each account is a secret of its own in the Keychain (`KeychainSessionStore`). An account that the
+library cannot read does not stop the others, and it stays in the Keychain. The library reports it, and the
+user signs in again.
 
 Account reads are **store-first by construction**: `ProfileManager` persists every mutation and
 publishes it to its in-memory state inside one write lock, and every flow and synchronous getter
@@ -466,9 +494,11 @@ account is gone rather than patched.
 - **`Telemetry`** is the seam for observability: a consumer installs a sink, and the library
   reports auth events into it without depending on any analytics SDK. This is how the app's
   Firebase reporting works without the library knowing Firebase exists.
-- **`Authenticator` is an interface**, with `getInstance(...)` factories. Consumers depend on the
-  interface; the app wraps it once more in its own `AuthRepository` so a library-side change to
-  the auth surface has exactly one adaptation point.
+- **`SolidAccounts` and `Authenticator` are interfaces**, with `getInstance(...)` factories. Consumers
+  depend on the interface; the app wraps it once more in its own `AuthRepository` so a library-side change
+  to the auth surface has exactly one adaptation point.
+- **Three internal ports hold the platform code**: `ProofKeyStore` (the keys), `SessionStore` (the
+  accounts) and, on iOS, `SignInBrowser` (the page of the provider). A new platform needs only these.
 
 </details>
 
@@ -476,8 +506,8 @@ account is gone rather than patched.
 <summary>Tests</summary>
 
 
-`api/src/test/java/.../api/transport/AuthChallengeTest.kt` is the file to read
-before changing refresh behaviour, because it encodes decisions rather than mechanics:
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/transport/AuthChallengeTest.kt` is the
+file to read before changing refresh behaviour, because it encodes decisions rather than mechanics:
 
 - a nonce challenge is not an expiry;
 - a nonce challenge that also names a bad token still refreshes;
@@ -489,7 +519,10 @@ before changing refresh behaviour, because it encodes decisions rather than mech
 - a missing header is `Unspecified`, not an error;
 - an unparseable identity is treated as its own origin.
 
-`TokenRefreshCoordinatorTest` covers the serialization and terminal-failure behaviour.
+`TokenRefreshCoordinatorTest` covers the serialization and terminal-failure behaviour. `SignInTest` runs
+each step of the sign-in against `FakeProvider`, an OpenID provider inside the test. All of these tests run
+on the JVM and on iOS. `StoredSessionGoldenTest` proves that an update of the library keeps the sessions of
+version 0.8.1 on Android.
 
 </details>
 
@@ -501,6 +534,10 @@ before changing refresh behaviour, because it encodes decisions rather than mech
   [Solid-OIDC Primer](https://solidproject.org/TR/oidc-primer) — the mechanism implemented.
 - [RFC 9449 — DPoP](https://datatracker.ietf.org/doc/html/rfc9449) — proof-of-possession. The
   library implements the nonce flow, including the `use_dpop_nonce` retry described above.
+- [RFC 7636 — PKCE](https://datatracker.ietf.org/doc/html/rfc7636) and
+  [RFC 7591 — client registration](https://datatracker.ietf.org/doc/html/rfc7591) — the first login.
+- [RFC 9207 — issuer in the redirect](https://datatracker.ietf.org/doc/html/rfc9207) — the check that the
+  redirect comes from the provider that the app asked.
 - [RFC 6749 — OAuth 2.0](https://datatracker.ietf.org/doc/html/rfc6749) and
   [RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750) — the `WWW-Authenticate` error codes
   `AuthChallenge` parses.

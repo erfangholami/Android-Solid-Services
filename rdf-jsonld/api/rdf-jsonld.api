@@ -1,0 +1,18 @@
+public final class com/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection : java/lang/Enum {
+	public static final field COMPOUND_LITERAL Lcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;
+	public static final field I18N_DATATYPE Lcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;
+	public static final field OMIT Lcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;
+	public static fun values ()[Lcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/jsonld/JsonLdFormat : com/erfangholami/androidsolidservices/rdf/RdfFormat {
+	public fun <init> ()V
+	public fun <init> (ZLcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;)V
+	public synthetic fun <init> (ZLcom/erfangholami/androidsolidservices/rdf/jsonld/JsonLdDirection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getMediaTypes ()Ljava/util/List;
+	public fun getReader ()Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
+	public fun getWriter ()Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+}
+

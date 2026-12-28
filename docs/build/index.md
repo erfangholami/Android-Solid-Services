@@ -11,6 +11,9 @@ the pod-level detail folded away at the bottom for when something surprises you.
 Every page shows its code under **Client** and **API** tabs. Pick one and the whole site follows —
 see [Client or API?](../start/client-or-api.md) if you have not chosen yet.
 
+The code in the **API** tabs also works in an app for iOS. Only the sign-in is different there: see
+[Use it on iOS](../start/ios.md).
+
 <div class="grid cards" markdown>
 
 -   :material-login-variant: **[Sign in & accounts](auth.md)**

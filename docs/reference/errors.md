@@ -91,7 +91,8 @@ SolidException
 | Exception | Cause | Fix |
 |---|---|---|
 | `NotSupportedClassException` | the class passed to `read`/`create` extends neither base type | extend `RDFResource` or `NonRDFResource` |
-| `UnsupportedRdfContentTypeException` | the server answered Turtle | reads negotiate for JSON-LD or N-Triples; see the notes under [Resources](../build/resources.md) |
+| `RdfSyntaxException` | the text of an RDF document is not correct | the message names the line and the column; `api` returns it as `SolidError.Malformed` |
+| `UnsupportedRdfFormatException` | the server answered an RDF syntax with no reader, for example RDF/XML | [add a syntax](../project/architecture.md#replace-or-add-a-syntax) |
 | `UnknownException` | anything unclassified | check the message — it carries the server's response |
 
 ## Server-specific behaviour

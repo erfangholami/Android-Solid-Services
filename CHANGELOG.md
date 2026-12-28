@@ -2,6 +2,178 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+The library moves to Kotlin Multiplatform (`KMP_MIGRATION.md`). The RDF part is now three small modules
+in pure Kotlin, and `shared` and `api` are multiplatform libraries for Android and iOS. The sign-in is
+code of the library, and it works on both platforms. The library now asks a server for Turtle first.
+**This version also corrects places where the library sent credentials to a wrong server**; see
+"Security". It has all corrections of 0.8.2.
+
+There is no wire change: an app with `client` 0.8.x works with a host on this version, and the other way
+round. The users of an app stay signed in after the update.
+
+### Security
+
+- **`readStream` sends credentials only to the server of the resource.** After a redirect, it sent the
+  access token and a DPoP proof also to another server.
+- **The WebSocket client sends credentials only to the server of the subscription service.** Before, a
+  service could name another server, and that server got them.
+- **A container list no longer leads the library out of the container.** A server writes this list, and it
+  can name each address. The recursive delete, the copy, the scan for shares and the `HEAD` requests of
+  `listContainer` now stay inside the container. A container that lists itself no longer causes a loop.
+- **The report about a damaged session file shows no text of this file.** The message of the exception
+  could hold a part of the file, and the file holds tokens. An app gives this report to its telemetry.
+
+Each app that uses `api` 0.8.2 or older has these faults, also a host app.
+
+### Migrating from 0.8
+
+1. Change the version number. Gradle gets the new artifacts `rdf-core`, `rdf-turtle`, `rdf-jsonld` and
+   `ipc` on its own. A build tool that reads only the POM needs `shared-android` in place of `shared`, and
+   `api-android` in place of `api`.
+2. If you call `RDFResource.parseJsonLd`, remove the argument `i18nDirection`. The reader always keeps
+   the text direction. The function does not use the network: a document with an unknown remote
+   context throws `RdfDocumentRequiredException`. `SolidResourceManager` loads such a context itself.
+3. If you read `getEntity()` of an RDF resource, look at `getContentType()` first. Both now follow the
+   syntax that the server sent. `WebId.writeToString` still writes JSON-LD.
+4. If your R8 configuration has rules for Titanium, `jakarta.json` or JJWT, remove them.
+5. If you use `SolidHostContract` or `IpcEnvelope` without `client` or `host`, add the artifact `ipc`.
+   Their packages stay the same.
+6. If you call `IriUtils.toUriOrNull`, use `Iri.parse` from `rdf-core`, or `java.net.URI` in your own
+   code.
+7. If a class of yours extends a resource model and calls its constructor with a `Parcel`, read the
+   parent with its `CREATOR` and copy the values. The parcel constructors are gone.
+8. If you call `getInstance` of a manager with the parameter name `auth`, change the name to `session`.
+   You still pass your `Authenticator`.
+9. If you call `encodeUri` or `encodeUriString`, use `encodeIri`. It takes and returns a `String`.
+10. If your crash reports have a filter for `net.openid.appauth.AuthorizationException`, add
+    `OidcException`. The problems of a sign-in and of a refresh now have this class. The attributes of a
+    report stay the same.
+
+### Breaking changes
+
+- `api` has no `BuildConfig` class any more.
+- **The managers take a `SolidSession` in place of an `Authenticator`.** `Authenticator` is a
+  `SolidSession`, thus a normal call compiles without a change. An app that is not compiled again fails.
+- **`encodeUri` and `encodeUriString` are gone.** `encodeIri` does the same without `java.net.URI`.
+- **`StreamingResource` is an `AutoCloseable`** and not a `java.io.Closeable`.
+- **A malformed address gives `SolidError.Malformed`.** Before, some functions threw an
+  `IllegalArgumentException`.
+- **`RDFResource.parseJsonLd` lost its parameter `i18nDirection`.**
+- **`RDFResource.getEntity()` writes the syntax of `getContentType()`.** Before, it wrote JSON-LD for
+  each content type. A resource that you make yourself still has the type `application/ld+json`.
+- **An RDF document that is not correct is a `SolidError.Malformed`.** Before, it was
+  `SolidError.Unknown`. The message names the line and the column, and never shows data of the document.
+- **The AIDL files, `SolidHostContract` and `IpcEnvelope` are in the new artifact `ipc`.** `client` and
+  `host` bring it with them.
+- **`shared` is a Kotlin Multiplatform artifact.** Its Android part is `shared-android`. The constructors
+  with a `Parcel` and `IriUtils.toUriOrNull` are gone, because common code has no Android or JVM types.
+- **`IriUtils.resolve` follows RFC 3986** and not the older RFC 2396. The two differ for an empty
+  reference, for a reference that is only a query, and for too many `..` segments.
+- **`IriUtils.canonical` compares more exactly.** An escaped slash (`%2F`) stays different from `/`, and an
+  escape that is not UTF-8 stays as it is. A `..` above the root goes away.
+- **`NonRDFResource.close()` throws the `IOException` of the stream.** Before, it threw an
+  `UncheckedIOException` with the first one as its cause.
+
+### Features
+
+- **Users sign in on iOS.** `Authenticator.getInstance().signIn(…)` opens the page of the provider in the
+  browser sheet of iOS, and gives the WebID of the user. The sessions are in the Keychain. The DPoP key is
+  in the Secure Enclave when the device has one. The folder `ios-sample` has an app that shows it.
+- **`SolidAccounts` is new.** It has each function of `Authenticator` that needs no browser. Code for both
+  platforms can use it for the accounts of the user. The `Authenticator` of each platform extends it.
+- **You can replace the RDF code.** `rdf-core` has the interface `RdfFormat` and no parser. Implement it
+  and call `SolidRdf.install(SolidRdf.defaults + MyFormat())` to replace a syntax, or to add one.
+- **`rdf-turtle` and `rdf-jsonld` are complete and strict where it matters.** They pass the W3C test
+  suites for Turtle 1.1, N-Triples, N-Quads and JSON-LD 1.1 `toRdf`. The library does not need Titanium
+  and `jakarta.json` any more.
+- **Sharing works on a Community Solid Server that uses ACP.** The library now knows an access control
+  resource by its suffix `.acr`, also when it is next to the document.
+- **The models, the vocabularies and the RDF mappings run on iOS.** `shared` has the targets `iosArm64`
+  and `iosSimulatorArm64`.
+- **`encodeIri` is new.** It makes a text a legal address and does not need `java.net.URI`.
+- **The managers run on iOS.** `api` has the targets `iosArm64` and `iosSimulatorArm64`. Resources,
+  sharing, notifications, contacts and tickets are common code. Each platform has an HTTP engine of its
+  own: OkHttp on Android, and `NSURLSession` on iOS.
+- **`SolidResourceTypes` holds the types that a read can give back.** Add a type of your own with
+  `registerRdf` or `registerFile`. On Android this is optional; on iOS it is necessary.
+
+### Improvements
+
+- **An app gets smaller.** `api` does not bring JJWT and `org.json:json` any more, and it needs no R8 rule.
+  The minified code of Solid Share has 0.2 MB less.
+- **The sign-in checks more.** It compares the provider in the redirect with the provider that it asked
+  (RFC 9207), and it accepts an ID token only after its `nbf` time.
+- **The provider can be on the device itself.** An address with `http` works for `localhost`, for a test
+  with a server on your computer. Each other provider needs `https`.
+- **The artifacts declare all types of their API.** `api`, `client` and `host` now bring the coroutines
+  library, and `host` also brings DataStore. Before, an app without its own dependency did not compile.
+- **The report of a sign-in names more steps.** The span `solid_auth_login` has the new stages
+  `webid_profile` and `storage`, and it always ends.
+- **The cancellation of a coroutine stops its request** when this is a read or the upload of a stream.
+  A small write goes on to its end, because nobody knows whether the server already did it.
+- **Each request has one form of its address**: escapes, a lower-case host, no default port, no `..`
+  segment and no user name.
+- **The library asks for Turtle first**, then for JSON-LD, N-Triples and N-Quads. An edit thus keeps a
+  Turtle file as Turtle. The host still gives each RDF resource to its client apps as JSON-LD.
+- **Remote JSON-LD contexts come through one safe loader.** It uses only `https`, sends no credentials,
+  reads at most 1 MiB for each context and 16 contexts for each document, and keeps the last 32
+  contexts in memory.
+
+### Bug fixes
+
+- **A file with a special character in its name opens on each server.** The server compares the address of
+  a request with the address in the DPoP proof. The two were different for a name outside ASCII, and on a
+  Community Solid Server also for a name with `,` `+` `&` `=` `;` `$` `@` or `:`. The server then refused
+  the request with the status 401.
+- **RSA keys work on a Community Solid Server.** The proof now names the algorithm of its key. The library
+  also prefers RS256 to PS256, because this server refuses PS256 in a proof.
+- **A provider that accepts only PS256 does not stop the app any more.** Before, the sign-in ended with a
+  crash on Android.
+- **A refresh cannot undo a sign-in or a sign-out.** Before, a refresh that was active at the same time
+  could write the old session back.
+- **A new refresh token stays in use when the device cannot write it.** Before, the library forgot it, and
+  the user had to sign in again.
+- **The cancellation of one caller does not stop the others.** More than one caller can wait for the same
+  refresh. Before, all of them got a `CancellationException`.
+- **A provider can ask for a nonce when the app exchanges the code.** Before, this sign-in failed.
+- **An incomplete answer to the registration of the app gives an error.** Before, the sign-in waited
+  without an end.
+- **The keys of a sign-in that failed are gone from the device.** `removeAllProfiles` now deletes the keys
+  too.
+- **`submitAuthorizationResponse` gives `null` when nobody signed in.** Before, it could give an empty
+  text.
+- **The sign-out page works for an app without a Client ID Document.** The library did not tell the provider
+  the address that closes this page, thus a Community Solid Server answered with HTTP 400. Use the redirect
+  address of the sign-in for the sign-out too. This works after the next sign-in of the user.
+- **`getTerminationSessionIntent` gives a text when the provider has no sign-out page.** Before, it threw
+  a `NullPointerException`. A device without a browser also gives a text.
+- **An ACL or ACR with a blank node stays correct.** The library wrote `<_:b0>`, which is an address,
+  and not `_:b0`. It thus broke rules that another app wrote as `[ … ]`.
+- **A new type index gets a correct address.** The library wrote `…//settings/privateTypeIndex` with two
+  slashes into a profile that had no type index. A Community Solid Server refuses each signed request
+  to such an address, thus contacts and tickets did not work on a new pod there. The library now also
+  replaces a link that an older version wrote, when it leads nowhere.
+- **The type index exists before the profile links to it.** An interrupted first run leaves no link
+  without a document.
+- **The documents of an extended profile stay apart.** Blank nodes with the same label in two documents
+  are two different nodes.
+- **`close()` of an RDF resource does nothing.** Before, it wrote the complete resource to a stream.
+- **`solidCatching` does not catch a cancellation.** It looked for a class name that does not exist, thus
+  a cancelled coroutine continued with a `SolidError.Cancelled` result.
+- **`delete` of a ticket or a contact keeps its neighbours.** Another app can put more than one ticket or
+  contact into one container. The library then deleted this container with everything in it. It now deletes
+  only the document and its attachment.
+- **`move` and `rename` to the same address change nothing.** Before, they deleted the resource.
+- **The copy of a container into itself is refused.** Before, it did not end.
+- **An upload into a shared container works with each name.** A name outside ASCII, for example `é.txt`,
+  made the request fail.
+- **A slow listener gets each notification.** The WebSocket client lost messages when the app did not
+  read them fast enough.
+- **The library reads all `WWW-Authenticate` headers.** Before, only the last one counted, thus a server
+  that offers more than one method could keep the library from a new try.
+
 ## [0.8.2] — unreleased
 
 A security release for host apps. The check of app grants had faults, thus an app with a small grant

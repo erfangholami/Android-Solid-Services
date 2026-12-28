@@ -84,6 +84,7 @@ kotlin {
     explicitApi()
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        optIn.add("com.erfangholami.androidsolidservices.shared.InternalSolidApi")
     }
     jvmToolchain(17)
 }
@@ -114,7 +115,9 @@ dependencies {
 
     implementation(libs.androidx.appcompat)
     implementation(libs.google.android.material)
-    implementation(libs.jetbrains.kotlinx.coroutins.android)
+    // Each client tells the state of its connection as a Flow.
+    api(libs.jetbrains.kotlinx.coroutines.core)
+    implementation(libs.jetbrains.kotlinx.coroutines.android)
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -122,7 +125,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    api(project(":Shared"))
+    api(project(":ipc"))
 }
 
 mavenPublishing {

@@ -18,11 +18,14 @@ import com.erfangholami.androidsolidservices.host.testing.verb
 import com.erfangholami.androidsolidservices.shared.ipc.parcelable
 import com.erfangholami.androidsolidservices.shared.model.grant.AccessLevel
 import com.erfangholami.androidsolidservices.shared.model.profile.WebId
+import com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad
+import com.erfangholami.androidsolidservices.shared.model.resource.SolidContainer
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidNonRDFResource
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidRDFResource
 import com.erfangholami.androidsolidservices.shared.result.ExceptionsErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidError
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.androidsolidservices.shared.vocab.LDP
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -174,5 +177,28 @@ class ResourceBinderTest {
 
         assertEquals(404, (outcome as Outcome.Error).code)
         assertEquals(listOf("readStream"), recorder.calls)
+    }
+
+    @Test
+    fun `RDF from a server that answers with Turtle reaches the caller as JSON-LD`() {
+        val child = RdfQuad(container, LDP.CONTAINS, file)
+        session.profiles[ALICE] = WebId(ALICE, "text/turtle", listOf(child))
+        val turtle = SolidContainer(container, "text/turtle", listOf(child))
+        val manager = recording<SolidResourceManager>(
+            recorder,
+            overrides = mapOf("read" to SolidResult.Success(turtle), "readPublic" to SolidResult.Success(turtle)),
+        )
+        val binder = ResourceBinder(manager, session, guard, scope, folder.root, Dispatchers.Default)
+
+        val answers = listOf(
+            single { binder.getWebId(ALICE, it) },
+            single { binder.readContainer(ALICE, container, it) },
+            single { binder.readRdf(ALICE, container, it) },
+            single { binder.readPublicRdf(container, it) },
+        ).map { (it as Outcome.Result).bundle.parcelable(SolidRDFResource::class.java)!! }
+
+        assertEquals(List(4) { "application/ld+json" }, answers.map { it.getContentType() })
+        assertEquals(List(4) { listOf(child) }, answers.map { it.getAllQuads() })
+        assertEquals(listOf(file), (answers[1] as SolidContainer).getContained().map { it.identifier })
     }
 }

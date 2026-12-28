@@ -2,13 +2,19 @@
 
 ## Modules and Integration Paths
 
-Four published Gradle modules in a layered chain. `Shared` holds the common types; `api`, `client`
-and `host` all build on it. All four go to Maven Central, and a third-party app integrates along
-**one of two paths** — or, if it wants to be a host itself, adds the third.
+The published Gradle modules make a layered chain. `Shared` holds the common types; `api`, `client`
+and `host` all build on it. All modules go to Maven Central, and a third-party app integrates along
+**one of two paths** — or, if it wants to be a host itself, adds the third. Two small parts arrive with
+them: [`ipc`](#ipc), the contract between `client` and `host`, and the three
+[RDF modules](#rdf-core-rdf-turtle-and-rdf-jsonld) below `Shared`.
+
+`api`, `Shared` and the RDF modules are Kotlin Multiplatform libraries for Android and iOS. The modules
+`ipc`, `client` and `host` are Android libraries, because iOS has no service that another app can use.
 
 - **Path 1 — embedded (`api`):** depend on `api` and reach the Solid pod **directly**, performing
   your own login and signing every request in-process. Self-contained — no host app needs to be
   installed, but your app manages its own credentials and keys, and nothing scopes what it may do.
+  This is the only path [on iOS](../start/ios.md).
 - **Path 2 — single sign-in (`client`):** depend on `client` and delegate over **AIDL IPC** to the
   installed host app, [Solid Share](https://solidshare.app), which holds the credentials and talks
   to the pod for you. One shared login across every Solid app on the device, no token handling in
@@ -37,7 +43,7 @@ graph TD
         HO_STORE["AppGrantStore · AuthorizeProtocol ·<br/>CallerIdentity · HostService"]
     end
 
-    subgraph API["api — direct Solid access (Maven Central)"]
+    subgraph API["api — direct Solid access, Android and iOS (Maven Central)"]
         direction TB
         AP_AUTH["Authenticator — OIDC,<br/>DPoP or Bearer, multi-account"]
         AP_RES["SolidResourceManager"]
@@ -45,12 +51,23 @@ graph TD
         AP_HTTP["SolidHttpClient + cache ·<br/>WAC / ACP access backends"]
     end
 
-    subgraph SHARED["Shared — common types · AIDL · RDF (Maven Central)"]
+    subgraph IPC["ipc — the contract of the border (Maven Central)"]
+        direction TB
+        IPC_AIDL["AIDL service + parcelable defs"]
+        IPC_HOST["SolidHostContract · IpcEnvelope"]
+    end
+
+    subgraph SHARED["Shared — common types · RDF, Android and iOS (Maven Central)"]
         direction TB
         SH_MODEL["model/ — resource · sharing ·<br/>contacts · profile · access · grant"]
-        SH_HOST["host/ — SolidHostContract"]
-        SH_RDF["rdf/ codecs · vocab/ · http/"]
-        SH_AIDL["AIDL service + parcelable defs"]
+        SH_RDF["rdf/ mappings · vocab/ · http/"]
+    end
+
+    subgraph RDF["RDF modules — pure Kotlin, JVM and iOS (Maven Central)"]
+        direction TB
+        RDF_CORE["rdf-core<br/>RdfQuad · the RdfFormat port"]
+        RDF_TURTLE["rdf-turtle<br/>Turtle · N-Triples · N-Quads"]
+        RDF_JSONLD["rdf-jsonld<br/>JSON-LD 1.1"]
     end
 
     APP["Solid Share<br/>(its own repository)"]
@@ -68,8 +85,12 @@ graph TD
 
     %% Foundation dependencies
     API --> SHARED
-    CLIENT --> SHARED
-    HOST --> SHARED
+    CLIENT --> IPC
+    HOST --> IPC
+    IPC --> SHARED
+    SHARED --> RDF
+    RDF_TURTLE --> RDF_CORE
+    RDF_JSONLD --> RDF_CORE
 
     %% Outlines only — fills and text follow the page theme, so this reads in light and dark.
     classDef consumer stroke:#4285f4,stroke-width:2px;
@@ -79,17 +100,21 @@ graph TD
 
     style CLIENT stroke:#34a853,stroke-width:2px
     style API stroke:#34a853,stroke-width:2px
+    style IPC stroke:#34a853,stroke-width:2px
     style SHARED stroke:#34a853,stroke-width:2px
+    style RDF stroke:#34a853,stroke-width:2px
     style HOST stroke:#34a853,stroke-width:2px
     style APP stroke:#f9ab00,stroke-width:2px
 ```
 
 Both paths run the **same `api` engine** against the pod — the difference is *where* it runs: in the
 third-party app's own process (Path 1), or inside the host app's process behind AIDL (Path 2).
-`api`, `client` and `host` each depend on `Shared`; `host` also depends on `api`.
+`api`, `client` and `host` each depend on `Shared`; `client` and `host` through `ipc`. `host` also
+depends on `api`.
 
 Package roots: `…api`, `…client`, `…host` and `…shared` under
-`com.erfangholami.androidsolidservices`.
+`com.erfangholami.androidsolidservices`. The module `ipc` uses packages below `…shared`: the package
+names are part of the AIDL descriptors, and older apps use them.
 
 !!! note "The Android Solid Services app is discontinued"
     Until 0.7.2 this repository also built an `app` module — the host app of the same name. It was
@@ -137,22 +162,22 @@ There is a sixth action, `ACTION_AUTHORIZE`, which is an Activity rather than a 
 
 Each service is an Android **bound service**. Every call waits for its binding, so nothing has to be collected first; the `Flow<Boolean>` connection state each client exposes is for UI.
 
-AIDL interface definitions (both parcelable types and service contracts) live in `Shared/src/main/aidl/`.
+AIDL interface definitions (both parcelable types and service contracts) live in `ipc/src/main/aidl/`.
 
 ---
 
 ## Authentication: OpenID Connect (DPoP or Bearer)
 
-The auth flow uses the **AppAuth** library (`net.openid:appauth`) for the OpenID Connect code exchange. Token binding is **negotiated** from the provider's discovery document: if it advertises DPoP (Demonstration of Proof-of-Possession) support via `dpop_signing_alg_values_supported`, the SDK uses DPoP; otherwise it falls back to standard **Bearer** tokens.
+All steps of the auth flow are code of `api`, and they are the same on Android and iOS. Each platform only opens the browser: Android with the activities of the **AppAuth** library (`net.openid:appauth`), and iOS with `ASWebAuthenticationSession`. Token binding is **negotiated** from the provider's discovery document: if it advertises DPoP (Demonstration of Proof-of-Possession) support via `dpop_signing_alg_values_supported`, the SDK uses DPoP; otherwise it falls back to standard **Bearer** tokens.
 
 1. User enters their WebID or selects an OpenID provider.
 2. The SDK resolves the OIDC issuer from the WebID document.
-3. A browser intent opens the provider's login page.
+3. The browser opens the provider's login page.
 4. The provider redirects back with an authorization code.
 5. The SDK exchanges the code for access + refresh tokens.
 6. Every subsequent pod request carries an `Authorization: <DPoP|Bearer> <token>` header; when DPoP was negotiated, a freshly signed DPoP proof is attached as well — binding the token to the request and preventing replay.
 
-When DPoP is in effect, each account has its **own DPoP key pair** in the Android Keystore. Multi-account state (profiles, tokens) is persisted with **DataStore**, **encrypted at rest** (AES-256-GCM via an Android Keystore key). Login can use either dynamic client registration or a hosted **Solid-OIDC Client ID Document** (`clientId`). Token refresh is nonce-aware (per-origin DPoP nonces, retry on `use_dpop_nonce`) and resilient — a recoverable failure no longer forces a re-login.
+When DPoP is in effect, each account has its **own DPoP key pair**: in the Android Keystore, or in the Secure Enclave of iOS. Multi-account state (profiles, tokens) is **encrypted at rest**. Android keeps it with **DataStore** (AES-256-GCM via an Android Keystore key), and iOS keeps it in the Keychain. Login can use either dynamic client registration or a hosted **Solid-OIDC Client ID Document** (`clientId`). Token refresh is nonce-aware (per-origin DPoP nonces, retry on `use_dpop_nonce`) and resilient — a recoverable failure no longer forces a re-login.
 
 ---
 
@@ -160,10 +185,12 @@ When DPoP is in effect, each account has its **own DPoP key pair** in the Androi
 
 ### Shared (`com.erfangholami.androidsolidservices.shared`)
 
-Common types shared across all modules. Published implicitly as a transitive dependency. Since 0.5.0
+Common types shared across all modules. Published implicitly as a transitive dependency. It is a Kotlin
+Multiplatform library: the models, the vocabularies and the RDF mappings also run on iOS. Since 0.5.0
 it is organized into intent-based packages (`model/`, `rdf/`, `http/`, `result/`, `error/`, `util/`,
 `vocab/`), and its public API exposes only plain types — a `String` content-type and a `SolidHeaders`
-value type rather than okhttp / titanium-json-ld types (the JSON-LD codec is an internal dependency).
+value type rather than okhttp types. RDF text goes through `SolidRdf`, which holds the installed
+[RDF syntaxes](#rdf-core-rdf-turtle-and-rdf-jsonld).
 
 | Area              | Contents                                                                                              |
 |-------------------|-------------------------------------------------------------------------------------------------------|
@@ -172,25 +199,108 @@ value type rather than okhttp / titanium-json-ld types (the JSON-LD codec is an 
 | Data module types | `AddressBook`, `AddressBookList`, `Contact`, `SolidContact`, `SolidContactList`, `ContactData`, `FullGroup`, `NewTicket`, `Ticket`, `TicketList` |
 | Sharing types     | `GivenShare`, `ReceivedShare`, `ShareMode`, `ShareReceiver`, `AccessGrant`, `CatalogEntry`, `ShareNotification`, `ShareRequest` (0.5.0) |
 | App-grant types   | `AccessLevel`, `GrantTarget`, `GrantEntry`, `AppGrant`, `AccessRequest`, `RequestedTarget`, `DataModuleId` (0.8.0) |
-| Host contract     | `SolidHostContract` — the host package, the account type and the seven intent actions (0.8.0; the client marker 0.8.1) |
 | Patch type        | `N3Patch` — type-safe DSL and diff factory for [Solid N3 Patch](https://solidproject.org/TR/protocol#n3-patch) documents |
 | Vocabulary        | `LDP`, `VCARD`, `ACL`, `ACP`, `OWL`, `DC`, `RDFS`, `Solid` constants                                  |
-| AIDL parcelables  | Parcelable wrappers for cross-process data transfer (all definitions consolidated here)               |
+| Parcels           | `@CommonParcelize` and `CommonParcelable`: `@Parcelize` and `Parcelable` on Android, nothing on iOS   |
+
+### ipc
+
+The contract between `client` and `host`. An Android library, because iOS has no service that another
+app can bind to.
+
+| Part | Contents |
+|---|---|
+| AIDL | The five service interfaces, the generic callbacks, and one parcelable declaration for each model that crosses the border |
+| `IpcEnvelope` | The `Bundle` that carries each result |
+| `SolidHostContract` | The host package, the account type and the seven intent actions (0.8.0; the client marker 0.8.1) |
+
+The class names, the order of the parcel fields and the AIDL descriptors are a wire format. An app with
+an older `client` must work with a newer host, thus a test compares each parcel with the bytes of
+release 0.8.1.
+
+### rdf-core, rdf-turtle and rdf-jsonld
+
+These three modules read and write RDF text. They are Kotlin Multiplatform modules in pure Kotlin, for
+the JVM, Android and iOS. They know nothing of Solid and nothing of the other modules.
+
+| Module | Contents |
+|---|---|
+| `rdf-core` | `RdfQuad`, `Iri` (RFC 3986), and the port: `RdfFormat` with its `RdfReader` and `RdfWriter`, and `RdfFormats`, the ordered set of the installed syntaxes. It has no parser. |
+| `rdf-turtle` | Turtle 1.1, N-Triples and N-Quads. |
+| `rdf-jsonld` | JSON-LD 1.1: a document to quads, and quads to a flat document. |
+
+`SolidRdf` in `Shared` is the only file that names the two adapters. The library asks a server for the
+syntaxes in the order of that set: Turtle, then JSON-LD, N-Triples and N-Quads.
+
+#### Replace or add a syntax
+
+You can replace the code of one syntax, or add a new syntax, without a change in this library:
+
+1. Implement `RdfFormat` from `rdf-core`. Give it the media types, a reader, and a writer if it can write.
+2. Install it at the start of your app, before the first call.
+
+    ```kotlin
+    import com.erfangholami.androidsolidservices.shared.rdf.SolidRdf
+
+    SolidRdf.install(SolidRdf.defaults + MyTurtleFormat())
+    ```
+
+A format with a known media type replaces the old one and keeps its place in the order. A format with a
+new media type goes to the end.
+
+You can also change only the order. This line asks each server for JSON-LD first:
+
+```kotlin
+SolidRdf.install(
+    RdfFormats(SolidRdf.defaults.formats.sortedByDescending { "application/ld+json" in it.mediaTypes }),
+)
+```
+
+A reader must obey these rules:
+
+- It must not use the network. If it needs a remote document, it throws `RdfDocumentRequiredException`
+  with the address. The library loads the document through its own safe loader and reads again.
+- Its error message must not show data of the document. It names the line and the column.
+- It must limit the depth of its recursion.
 
 ### api (`com.erfangholami.androidsolidservices.api`)
 
-Direct Solid server communication. Used internally by the ASS app and available as a standalone library.
+Direct Solid server communication. Used internally by the host app and available as a standalone library.
 
 | Class                                                               | Role                                       |
 |---------------------------------------------------------------------|--------------------------------------------|
-| `Authenticator` / `AuthenticatorImplementation`                     | OIDC auth (DPoP or Bearer), multi-account, Client ID Document |
+| `SolidAccounts` / `SolidAccountsImplementation`                     | The accounts, the active user and the sign-out, for code of both platforms |
+| `Authenticator` / `AuthenticatorImplementation`                     | `SolidAccounts` plus the sign-in in a browser. Each platform has its own `Authenticator`. |
+| `SignIn`, `OidcClient`, `IdTokenVerifier`, `TokenRefreshCoordinator` | The steps of OIDC and OAuth: sign-in, tokens, checks and refresh |
 | `SolidResourceManager` / `SolidResourceManagerImplementation`       | CRUD on pod resources (+ `head`/`patch`/`createInContainer`) |
 | `SolidContactsDataModule` / `SolidContactsDataModuleImplementation` | Contacts data module                       |
 | `SharingManager` / `SharingManagerImplementation`                   | Resource sharing — WAC/ACP grants, index, share links (0.5.0) |
 | `NotificationsManager` / `NotificationsManagerImplementation`       | LDN inbox — offers, requests, accept/reject (0.5.0) |
 | `AccessBackend` (`WacBackend` / `AcpBackend`)                       | Internal access-control writers behind sharing (0.5.0) |
-| `SolidHttpClient` / `SolidResponseCache`                            | OkHttp-based Solid HTTP client + in-memory response cache (0.5.0) |
-| `DPoPGenerator`                                                     | Signs DPoP proof JWTs when the provider supports DPoP (per-account keys) |
+| `SolidHttpClient` / `SolidResponseCache`                            | Solid HTTP client + in-memory response cache (0.5.0) |
+| `ProofSigner`                                                       | Signs DPoP proof JWTs when the provider supports DPoP (per-account keys) |
+
+#### The code of a platform
+
+Common code speaks to the platform only through these small interfaces. Each of them has one adapter for
+Android and one for iOS. A new platform, or another HTTP library, needs only a new adapter.
+
+| Port | Android | iOS |
+|---|---|---|
+| `HttpEngine` | `OkHttpEngine` | `UrlSessionEngine` |
+| `ProofKeyStore` | `KeystoreProofKeys` | `KeychainProofKeys` |
+| `SessionStore` | `DataStoreSessionStore` | `KeychainSessionStore` |
+| The browser | the activities of AppAuth | `WebAuthenticationBrowser` |
+
+These ports are internal for now. The port for the RDF syntaxes is public:
+[`RdfFormat`](#replace-or-add-a-syntax).
+
+#### Add a feature
+
+A feature is a package of its own in `api`: the public interface, and the implementation below
+`implementation/`. It uses `SolidResourceManager` for all requests, and it knows no platform. Put its models
+into `Shared`. If the feature is a new kind of thing on a pod, make a
+[data module](adding-a-data-module.md): most of the code is already there.
 
 ### client (`com.erfangholami.androidsolidservices.client`)
 
@@ -234,12 +344,13 @@ Host-side library, new in 0.8.0. Everything an app needs to be the other end of 
 | Kotlin                         | Coroutines, Flow, serialization              |
 | Jetpack Compose                | UI — no XML views                            |
 | AIDL                           | Cross-process communication                  |
-| AppAuth (`net.openid:appauth`) | OpenID Connect                               |
-| `SolidHttpClient`              | Custom OkHttp-based Solid HTTP client (replaces Inrupt Java Client SDK); in-memory response cache since 0.5.0 |
-| Titanium JSON-LD               | RDF, JSON-LD parsing (internal `implementation` dependency — off the public API surface since 0.5.0); the Activity Streams 2.0 context ships in `Shared` since 0.7.1, so notifications parse with no network |
-| DataStore                      | Local persistence (Preferences + a kotlinx.serialization JSON `Serializer`); token store encrypted at rest (AES-256-GCM, Android Keystore) since 0.5.0; `host` keeps app grants here too |
+| AppAuth (`net.openid:appauth`) | Opens the browser for the sign-in on Android |
+| `SolidHttpClient`              | Custom Solid HTTP client on OkHttp (Android) and `NSURLSession` (iOS); in-memory response cache since 0.5.0 |
+| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | RDF in pure Kotlin (Kotlin Multiplatform): Turtle, N-Triples, N-Quads and JSON-LD 1.1. They replace Titanium JSON-LD. |
+| DataStore                      | Local persistence on Android (Preferences + a kotlinx.serialization JSON `Serializer`); token store encrypted at rest (AES-256-GCM, Android Keystore) since 0.5.0; `host` keeps app grants here too |
+| Keychain, Secure Enclave       | The accounts and the DPoP keys on iOS        |
 | kotlinx.serialization          | JSON serialization (replaced Gson in v0.3.0) |
-| Min SDK                        | 26 (Android 8.0)                             |
+| Min SDK                        | 26 (Android 8.0), iOS 15                     |
 | Target / Compile SDK           | 36 / 37                                      |
 | JVM target                     | 17                                           |
 
@@ -251,7 +362,7 @@ build.
 
 ### Why the libraries stay Firebase-free
 
-All four libraries are published to Maven Central and compiled into third-party applications.
+All libraries are published to Maven Central and compiled into third-party applications.
 Making them depend on Firebase would force every consumer to add a Firebase project and a
 `google-services.json`, and would route SDK telemetry into *their* Firebase project — a poor fit
 for an SDK whose whole purpose is keeping personal data under the user's control.
@@ -310,7 +421,7 @@ than the one that failed. The per-report attribute on `dispatchDataModule` is ex
 A Solid pod URL's path names the user's containers and resources, so no path ever reaches Firebase.
 
 - **Manual network spans report the origin only** — `scheme://host[:port]`, via
-  `URI.telemetryOrigin()` in `api/http/TelemetryOrigin.kt`. This is enough to break latency down per
+  `URI.telemetryOrigin()` in `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/TelemetryOrigin.kt`. This is enough to break latency down per
   pod provider without describing what the user stores there.
 - **Automatic Performance instrumentation is disabled** in the host. The Firebase Performance
   Gradle plugin rewrites bytecode to trace every OkHttp call with its complete URL, which would

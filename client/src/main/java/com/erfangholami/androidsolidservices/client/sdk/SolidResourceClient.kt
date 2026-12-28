@@ -8,7 +8,6 @@ import com.erfangholami.androidsolidservices.client.internal.CallbackBridge
 import com.erfangholami.androidsolidservices.client.internal.ServiceConnector
 import com.erfangholami.androidsolidservices.shared.IASSResourceService
 import com.erfangholami.androidsolidservices.shared.host.SolidHostContract
-import com.erfangholami.androidsolidservices.shared.http.SolidHeaders
 import com.erfangholami.androidsolidservices.shared.ipc.parcelable
 import com.erfangholami.androidsolidservices.shared.ipc.parcelableList
 import com.erfangholami.androidsolidservices.shared.ipc.streamContentLength
@@ -17,11 +16,13 @@ import com.erfangholami.androidsolidservices.shared.model.profile.WebId
 import com.erfangholami.androidsolidservices.shared.model.resource.AccessProbe
 import com.erfangholami.androidsolidservices.shared.model.resource.NonRDFResource
 import com.erfangholami.androidsolidservices.shared.model.resource.RDFResource
+import com.erfangholami.androidsolidservices.shared.model.resource.ResourceFactory
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidContainer
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidMetadata
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidNonRDFResource
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidRDFResource
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidResource
+import com.erfangholami.androidsolidservices.shared.model.resource.SolidResourceTypes
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidSourceReference
 import com.erfangholami.androidsolidservices.shared.rdf.patch.N3Patch
 import kotlinx.coroutines.flow.Flow
@@ -469,26 +470,17 @@ public class SolidResourceClient private constructor(context: Context) {
         )
     }
 
-    @Suppress("UNCHECKED_CAST")
     private fun <T : SolidResource> reconstructRdf(source: SolidRDFResource, clazz: Class<T>): T {
-        if (clazz.isInstance(source)) return source as T
-        return clazz.getConstructor(
-            String::class.java, String::class.java, List::class.java, SolidHeaders::class.java
-        ).newInstance(
-            source.getIdentifier(),
-            source.getContentType(),
-            source.getAllQuads(),
-            source.getHeaders()
-        )
+        if (clazz.isInstance(source)) return clazz.cast(source)
+        val factory = SolidResourceTypes.factoryFor(clazz)
+        require(factory is ResourceFactory.Rdf) { "${clazz.simpleName} is not an RDF resource" }
+        return factory.create(source.getIdentifier(), source.getContentType(), source.getAllQuads(), source.getHeaders())
     }
 
-    @Suppress("UNCHECKED_CAST")
     private fun <T : SolidResource> reconstructNonRdf(source: SolidNonRDFResource, clazz: Class<T>): T {
-        if (clazz.isInstance(source)) return source as T
-        return clazz.getConstructor(
-            String::class.java, String::class.java, InputStream::class.java, SolidHeaders::class.java
-        ).newInstance(
-            source.getIdentifier(), source.getContentType(), source.getEntity(), source.getHeaders()
-        )
+        if (clazz.isInstance(source)) return clazz.cast(source)
+        val factory = SolidResourceTypes.factoryFor(clazz)
+        require(factory is ResourceFactory.File) { "${clazz.simpleName} is an RDF resource" }
+        return factory.create(source.getIdentifier(), source.getContentType(), source.getEntity(), source.getHeaders())
     }
 }

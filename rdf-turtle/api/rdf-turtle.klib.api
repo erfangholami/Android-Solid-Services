@@ -1,0 +1,40 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.androidsolidservices:rdf-turtle>
+final class com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat : com.erfangholami.androidsolidservices.rdf/RdfFormat { // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat|null[0]
+    constructor <init>(kotlin/Boolean = ...) // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val mediaTypes // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.mediaTypes|{}mediaTypes[0]
+        final fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
+    final val reader // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.reader|{}reader[0]
+        final fun <get-reader>(): com.erfangholami.androidsolidservices.rdf/RdfReader // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.reader.<get-reader>|<get-reader>(){}[0]
+    final val writer // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.writer|{}writer[0]
+        final fun <get-writer>(): com.erfangholami.androidsolidservices.rdf/RdfWriter // com.erfangholami.androidsolidservices.rdf.turtle/NQuadsFormat.writer.<get-writer>|<get-writer>(){}[0]
+}
+
+final class com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat : com.erfangholami.androidsolidservices.rdf/RdfFormat { // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat|null[0]
+    constructor <init>(kotlin/Boolean = ...) // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val mediaTypes // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.mediaTypes|{}mediaTypes[0]
+        final fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
+    final val reader // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.reader|{}reader[0]
+        final fun <get-reader>(): com.erfangholami.androidsolidservices.rdf/RdfReader // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.reader.<get-reader>|<get-reader>(){}[0]
+    final val writer // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.writer|{}writer[0]
+        final fun <get-writer>(): com.erfangholami.androidsolidservices.rdf/RdfWriter // com.erfangholami.androidsolidservices.rdf.turtle/NTriplesFormat.writer.<get-writer>|<get-writer>(){}[0]
+}
+
+final class com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat : com.erfangholami.androidsolidservices.rdf/RdfFormat { // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat|null[0]
+    constructor <init>(kotlin/Boolean = ...) // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val mediaTypes // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.mediaTypes|{}mediaTypes[0]
+        final fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
+    final val reader // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.reader|{}reader[0]
+        final fun <get-reader>(): com.erfangholami.androidsolidservices.rdf/RdfReader // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.reader.<get-reader>|<get-reader>(){}[0]
+    final val writer // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.writer|{}writer[0]
+        final fun <get-writer>(): com.erfangholami.androidsolidservices.rdf/RdfWriter // com.erfangholami.androidsolidservices.rdf.turtle/TurtleFormat.writer.<get-writer>|<get-writer>(){}[0]
+}

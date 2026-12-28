@@ -89,9 +89,9 @@ somewhere unusual, or registered them through another app entirely, still resolv
 identity, not a directory convention.
 
 Everything the library does to an index goes through one internal object, `TypeIndexResolver`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolver.kt:16`),
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolver.kt:18`),
 with the document model in
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/typeindex/`. The
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/typeindex/`. The
 [data modules](../project/adding-a-data-module.md) are its main customer: every collection bootstrap ends in a
 registration, and every collection lookup starts from one.
 
@@ -119,7 +119,7 @@ The links hang off the WebID subject. After a bootstrap, the profile document th
 ```
 
 An index is a flat set of `solid:TypeRegistration` nodes, one per registration, each minted at
-`{indexUri}#{uuid}` (`SettingTypeIndex.kt:67`). Both registration forms, as the library writes
+`{indexUri}#{uuid}` (`SettingTypeIndex.kt:68`). Both registration forms, as the library writes
 them today:
 
 ```turtle
@@ -141,20 +141,21 @@ them today:
 `solid:instance` names one resource that *is* data of the class; `solid:instanceContainer` names
 a container whose members are. Both forms are live: data-module collections and contact books
 register as instances pointing at their index document (`EntityCollection.kt:73`,
-`AddressBookEngine.kt:169`), the sharing bookkeeping container registers as an instance container
-(`SharingManagerHelper.kt:126`), and collections found under the older container form are still
+`AddressBookEngine.kt:170`), the sharing bookkeeping container registers as an instance container
+(`SharingManagerHelper.kt:104`), and collections found under the older container form are still
 read and migrated in place without moving a resource — see
 [data modules](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision).
 
 Index documents are created with content type `application/ld+json`
-(`TypeIndexResolver.kt:170`); the Turtle above is the same graph as a reader sees it.
+(`TypeIndexResolver.kt:159`); the Turtle above is the same graph as a reader sees it.
 
 #### `settings/` is a default, not a rule
 
-Missing indexes are bootstrapped at `{storage}/settings/privateTypeIndex` and
-`{storage}/settings/publicTypeIndex` — the defaults baked into the profile setters at
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/profile/WebId.kt:163`
-and `:178`. But resolution always reads the profile first, so a pod whose provider provisioned
+Missing indexes are bootstrapped at `{storage}settings/privateTypeIndex` and
+`{storage}settings/publicTypeIndex` — the defaults baked into the profile setters at
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/profile/WebId.kt:160`
+and `:175`. The storage address ends with one slash, whether the profile writes it or not. But
+resolution always reads the profile first, so a pod whose provider provisioned
 `…/settings/privateTypeIndex.ttl` — or any other location — is used exactly where its profile
 says. The default applies only to a pod that advertises no index at all.
 
@@ -181,14 +182,14 @@ modules use.
 | `removeResource(rm, webId, resourceUri)` | Drops the registration pointing at the resource — private index first, public only if the private one had none. |
 
 Callers today: `PodCollections.registeredInstances` / `registeredContainers`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/core/PodCollections.kt:90`),
-`EntityCollection.ensureIndex` (`EntityCollection.kt:73`, `:81`), the contacts engine on book
-create and delete (`AddressBookEngine.kt:169`, `:97`), `ContactsPodAccess.kt:49`, and
-`SharingManagerHelper.kt:126`.
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/core/PodCollections.kt:92`),
+`EntityCollection.ensureIndex` (`EntityCollection.kt`), the contacts engine on book
+create and delete (`AddressBookEngine.kt:170`, `:98`), `ContactsPodAccess.kt:50`, and
+`SharingManagerHelper.kt:104`.
 
 #### `SettingTypeIndex` — the document model
 
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/typeindex/SettingTypeIndex.kt:19`
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/typeindex/SettingTypeIndex.kt:20`
 is the public, abstract in-memory index; `PrivateTypeIndex` and `PublicTypeIndex` differ only in
 the typing their `setTypes()` stamps — and they stamp it only when the document subject has no
 type triples yet, so reading an existing index never rewrites how it was typed.
@@ -198,7 +199,7 @@ type triples yet, so reading an existing index never rewrites how it was typed.
 | `getInstances(forClass)` / `getInstanceContainers(forClass)` | All registered URIs of that form for the class. |
 | `addInstance` / `addInstanceContainer` | Mints `{index}#{uuid}` and adds the three registration triples. |
 | `containsResource(uri)` | True when the URI appears as *any* object — the resource is found regardless of the class it was registered under. |
-| `removeResource(uri)` | Removes the whole registration node: the `rdf:type`, `solid:forClass` and pointer triples go together (`SettingTypeIndex.kt:95`). |
+| `removeResource(uri)` | Removes the whole registration node: the `rdf:type`, `solid:forClass` and pointer triples go together (`SettingTypeIndex.kt:96`). |
 
 </details>
 
@@ -209,10 +210,15 @@ type triples yet, so reading an existing index never rewrites how it was typed.
 #### Resolving an advertised index
 
 1. The WebID document is read and its `solid:privateTypeIndex` / `solid:publicTypeIndex` link
-   taken if present (`TypeIndexResolver.kt:142`).
+   taken if present (`resolveTypeIndexUri` in `TypeIndexResolver.kt`).
 2. Otherwise the extended profile is read — the first `foaf:isPrimaryTopicOf` document, or the
-   WebID document again when there is none — and the link taken from there (`:151`).
+   WebID document again when there is none — and the link taken from there.
 3. A found link ends resolution. The URI is used as-is, wherever it points.
+
+One link is an exception. Releases up to 0.8.1 wrote `…//settings/privateTypeIndex` when the storage
+address ended with a slash. Some servers refuse each request to such an address. The resolver thus
+sends a `HEAD` to a link with two slashes in its path, and it replaces the link when the `HEAD` fails
+(`usableTypeIndex`).
 
 Only `foaf:isPrimaryTopicOf` is followed at this step. `rdfs:seeAlso` documents are consulted
 for storage discovery but not for index links.
@@ -222,16 +228,16 @@ for storage discovery but not for index links.
 1. A storage root is resolved: the profile's first `pim:storage`, else
    `StorageDiscovery.discover` — which also reads the primary-topic and `seeAlso` documents,
    then walks up the URI hierarchy probing `HEAD` for a `pim:Storage` ancestor
-   (`TypeIndexResolver.kt:220`,
-   `api/src/main/java/com/erfangholami/androidsolidservices/api/resource/implementation/StorageDiscovery.kt:10`).
+   (`resolveStorage`,
+   `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/implementation/StorageDiscovery.kt:11`).
 2. The default URI is derived and set on the in-memory extended profile
-   (`WebId.setPrivateTypeIndex`, `TypeIndexResolver.kt:158`).
-3. The link is written into the extended profile document with a single-triple N3 Patch
-   **insert** — never a full-document PUT, because the profile is shared real estate other apps
-   write too (`:229`).
-4. `ensureContainer` creates `settings/` bottom-up (`:240`).
-5. The empty, typed index document is created. `CONFLICT` is swallowed: another client creating
-   it first is a success, and its document is what subsequent reads return (`:208`).
+   (`WebId.setPrivateTypeIndex`).
+3. `ensureContainer` creates `settings/` bottom-up.
+4. The empty, typed index document is created. `CONFLICT` is swallowed: another client creating
+   it first is a success, and its document is what subsequent reads return (`createIfAbsent`).
+5. The link is written into the extended profile document with an N3 Patch of one triple — never a
+   full-document PUT, because the profile is shared real estate other apps write too. The
+   link comes last. An interrupted bootstrap thus leaves no link to a missing document.
 
 Every verb resolves this way, including the plain getters — `getPrivateTypeIndex` on a virgin
 pod returns having left it with a linked, existing index.
@@ -239,19 +245,19 @@ pod returns having left it with a linked, existing index.
 #### Registering and removing
 
 Every mutation runs under `casUpdate`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/resource/implementation/ConditionalUpdate.kt:16`):
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/implementation/ConditionalUpdate.kt:16`):
 read a fresh copy, apply the change in memory, write back under `If-Match` (falling back to
 `If-Unmodified-Since` when the server sends no ETag), and on 412 re-read and retry with backoff,
 up to four attempts. Two apps registering concurrently both land — the loser of the race retries
 on top of the winner's document instead of clobbering it.
 
 Registration is idempotent by inspection, not by convention: when the URI is already registered
-the mutation returns `false` and `casUpdate` skips the write entirely (`TypeIndexResolver.kt:47`),
+the mutation returns `false` and `casUpdate` skips the write entirely (`TypeIndexResolver.kt:42`),
 so re-running a bootstrap costs a read, never a write.
 
 `removeResource` tries the private index first and stops as soon as a registration was dropped
-there; only then does it touch the public one (`:66`). An index the profile does not advertise
-is skipped rather than bootstrapped — `findTypeIndexUri` returns `null` (`:119`) — because
+there; only then does it touch the public one. An index the profile does not advertise
+is skipped rather than bootstrapped — `findTypeIndexUri` returns `null` — because
 creating an index in order to remove nothing from it would be pointless work on someone else's
 pod.
 
@@ -262,22 +268,22 @@ pod.
 
 
 - **No storage, no bootstrap.** When neither the profile nor discovery yields a `pim:storage`,
-  the resolver throws an `IllegalStateException` naming the WebID (`TypeIndexResolver.kt:227`)
+  the resolver throws an `IllegalStateException` naming the WebID (`resolveStorage`)
   rather than allocating an index at a guessed location — the same stance as `requireStorage` in
   the data modules.
 - **Registration races are retried.** A 412 inside `casUpdate` re-reads and retries; after four
   attempts the failure surfaces instead of looping forever.
 - **Bootstrap create races are tolerated narrowly.** Only `CONFLICT` is treated as "someone got
-  there first" (`:216`). A server that reports the same race as `PRECONDITION_FAILED` surfaces
+  there first" (`createIfAbsent`). A server that reports the same race as `PRECONDITION_FAILED` surfaces
   it — narrower than the collection-index create, which swallows both
-  (`EntityCollection.kt:150`).
-- **A dangling link is not repaired.** Bootstrap triggers on a missing *link*, not a missing
-  document. When the profile advertises an index that then 404s, every verb fails with
-  `NOT_FOUND` rather than silently minting a replacement — a replacement would not carry the
-  registrations other apps believe exist.
+  (`EntityCollection.kt`).
+- **A dangling link is not repaired**, except the double-slash link that is described above.
+  Bootstrap triggers on a missing *link*, not a missing document. When the profile advertises an index
+  that then 404s, every verb fails with `NOT_FOUND` rather than silently minting a replacement — a
+  replacement would not carry the registrations other apps believe exist.
 - **Failures are exceptions here.** Every hop calls `getOrThrow()`; the resolver has no
   `SolidResult` surface of its own. The module engines that call it re-wrap at their own result
-  boundary (`solidCatching` at `AddressBookEngine.kt:91`).
+  boundary (`solidCatching` at `AddressBookEngine.kt:92`).
 
 </details>
 
@@ -289,7 +295,7 @@ pod.
   `CollectionSpec.registeredTypeIri` and inherits registration and lookup from
   the toolkit — see [data modules](../project/adding-a-data-module.md#adding-a-module).
 - **Public registration is one boolean.** Both add verbs take `isPrivate`; the contacts engine
-  passes it through from `createBook` (`AddressBookEngine.kt:139`), so an advertised, publicly
+  passes it through from `createBook` (`AddressBookEngine.kt:140`), so an advertised, publicly
   discoverable address book costs a flag, not a code path.
 - **A custom index location needs no hook.** Resolution reads the profile first and any existing
   link wins, so pointing `solid:privateTypeIndex` somewhere else is honored automatically.
@@ -304,15 +310,16 @@ pod.
 <summary>Tests</summary>
 
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolverTest.kt`
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolverTest.kt`
 pins the decisions. Its fixture, `VersionedIndexPod`, versions the index with ETags and exposes a
 `beforeUpdate` hook that injects a competing registration mid-flight, so the race is real rather
 than simulated. The pins: a registration racing another app's keeps both — the update carries
 `If-Match`, the 412 is retried, and the other app's registration survives; re-registering an
 already-registered instance writes nothing; removing an unregistered resource writes nothing;
 bootstrapping tolerates another app creating the index first (409 on create still yields the
-index); and bootstrapping registers the profile link via exactly one PATCH targeting the profile
-document, with no full-document PUT.
+index); bootstrapping registers the profile link via exactly one PATCH targeting the profile
+document, with no full-document PUT; the index exists before that PATCH; and a double-slash link is
+replaced only when it leads nowhere.
 
 The toolkit-level behaviour on top — allocate under `datamodule/`, register, reuse, migrate the
 registration path — is pinned in `EntityCollectionTest` against

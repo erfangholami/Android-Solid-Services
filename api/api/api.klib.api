@@ -1,0 +1,474 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.androidsolidservices:api>
+abstract interface <#A: kotlin/Any?> com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore { // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore|null[0]
+    abstract val entityTypeIri // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.entityTypeIri|{}entityTypeIri[0]
+        abstract fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract fun displayName(#A): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.displayName|displayName(1:0){}[0]
+    abstract fun publicShareTarget(#A): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.publicShareTarget|publicShareTarget(1:0){}[0]
+    abstract fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.shareTarget|shareTarget(kotlin.String){}[0]
+    abstract suspend fun findInContainer(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A> // com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore.findInContainer|findInContainer(kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.auth/Authenticator : com.erfangholami.androidsolidservices.api.auth/SolidAccounts { // com.erfangholami.androidsolidservices.api.auth/Authenticator|null[0]
+    abstract suspend fun signIn(kotlin/String? = ..., kotlin/String? = ..., kotlin/String, kotlin/String, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String?> // com.erfangholami.androidsolidservices.api.auth/Authenticator.signIn|signIn(kotlin.String?;kotlin.String?;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun terminateSession(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.auth/Authenticator.terminateSession|terminateSession(kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.auth/Authenticator.Companion|null[0]
+        final fun getInstance(): com.erfangholami.androidsolidservices.api.auth/Authenticator // com.erfangholami.androidsolidservices.api.auth/Authenticator.Companion.getInstance|getInstance(){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.auth/SolidAccounts : com.erfangholami.androidsolidservices.api.auth/SolidSession { // com.erfangholami.androidsolidservices.api.auth/SolidAccounts|null[0]
+    abstract val activeProfileFlow // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.activeProfileFlow|{}activeProfileFlow[0]
+        abstract fun <get-activeProfileFlow>(): kotlinx.coroutines.flow/StateFlow<com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount?> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.activeProfileFlow.<get-activeProfileFlow>|<get-activeProfileFlow>(){}[0]
+    abstract val activeWebIdFlow // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.activeWebIdFlow|{}activeWebIdFlow[0]
+        abstract fun <get-activeWebIdFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin/String?> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.activeWebIdFlow.<get-activeWebIdFlow>|<get-activeWebIdFlow>(){}[0]
+    abstract val expiredProfilesFlow // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.expiredProfilesFlow|{}expiredProfilesFlow[0]
+        abstract fun <get-expiredProfilesFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount>> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.expiredProfilesFlow.<get-expiredProfilesFlow>|<get-expiredProfilesFlow>(){}[0]
+    abstract val isAuthorizedFlow // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.isAuthorizedFlow|{}isAuthorizedFlow[0]
+        abstract fun <get-isAuthorizedFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.isAuthorizedFlow.<get-isAuthorizedFlow>|<get-isAuthorizedFlow>(){}[0]
+    abstract val loggedInProfilesFlow // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.loggedInProfilesFlow|{}loggedInProfilesFlow[0]
+        abstract fun <get-loggedInProfilesFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount>> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.loggedInProfilesFlow.<get-loggedInProfilesFlow>|<get-loggedInProfilesFlow>(){}[0]
+
+    abstract fun getActiveProfile(): com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.getActiveProfile|getActiveProfile(){}[0]
+    abstract fun getAllLoggedInProfiles(): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount> // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.getAllLoggedInProfiles|getAllLoggedInProfiles(){}[0]
+    abstract fun getProfile(kotlin/String): com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.getProfile|getProfile(kotlin.String){}[0]
+    abstract fun isUserAuthorized(): kotlin/Boolean // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.isUserAuthorized|isUserAuthorized(){}[0]
+    abstract suspend fun getActiveWebId(): kotlin/String? // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.getActiveWebId|getActiveWebId(){}[0]
+    abstract suspend fun reloadProfile(kotlin/String): com.erfangholami.androidsolidservices.shared.model.profile/SolidAccount // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.reloadProfile|reloadProfile(kotlin.String){}[0]
+    abstract suspend fun removeAllProfiles() // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.removeAllProfiles|removeAllProfiles(){}[0]
+    abstract suspend fun removeProfile(kotlin/String) // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.removeProfile|removeProfile(kotlin.String){}[0]
+    abstract suspend fun setActiveWebId(kotlin/String) // com.erfangholami.androidsolidservices.api.auth/SolidAccounts.setActiveWebId|setActiveWebId(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.auth/SolidSession { // com.erfangholami.androidsolidservices.api.auth/SolidSession|null[0]
+    abstract fun updateDPoPNonce(kotlin/String, kotlin/String, kotlin/String) // com.erfangholami.androidsolidservices.api.auth/SolidSession.updateDPoPNonce|updateDPoPNonce(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun authHeaders(kotlin/String, kotlin/String, kotlin/String): kotlin.collections/Map<kotlin/String, kotlin/String> // com.erfangholami.androidsolidservices.api.auth/SolidSession.authHeaders|authHeaders(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun hasValidToken(kotlin/String, kotlin/Boolean = ...): kotlin/Boolean // com.erfangholami.androidsolidservices.api.auth/SolidSession.hasValidToken|hasValidToken(kotlin.String;kotlin.Boolean){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore { // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore|null[0]
+    abstract suspend fun create(kotlin/String, kotlin/String, kotlin/Boolean = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBook> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.create|create(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBook> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun ensureContainer(kotlin/String, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBookList> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.ensureContainer|ensureContainer(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun ensureDefault(kotlin/String, kotlin/String? = ..., kotlin/String = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBook> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.ensureDefault|ensureDefault(kotlin.String;kotlin.String?;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBook> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBookList> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.list|list(kotlin.String){}[0]
+    abstract suspend fun rename(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/AddressBook> // com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore.rename|rename(kotlin.String;kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore : com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> { // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore|null[0]
+    open val entityTypeIri // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.entityTypeIri|{}entityTypeIri[0]
+        open fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract suspend fun create(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.contacts/ContactData, kotlin.collections/List<kotlin/String> = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.create|create(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.contacts.ContactData;kotlin.collections.List<kotlin.String>){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.delete|delete(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun findByWebId(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/ContactMatch> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.findByWebId|findByWebId(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getPhoto(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/ContactPhoto> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.getPhoto|getPhoto(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContactList> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.list|list(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun removePhoto(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.removePhoto|removePhoto(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun setPhoto(kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.setPhoto|setPhoto(kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String){}[0]
+    abstract suspend fun update(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.contacts/ContactData): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact> // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.update|update(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.contacts.ContactData){}[0]
+    open fun displayName(com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.displayName|displayName(com.erfangholami.androidsolidservices.shared.model.contacts.SolidContact){}[0]
+    open fun publicShareTarget(com.erfangholami.androidsolidservices.shared.model.contacts/SolidContact): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.publicShareTarget|publicShareTarget(com.erfangholami.androidsolidservices.shared.model.contacts.SolidContact){}[0]
+    open fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore.shareTarget|shareTarget(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore { // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore|null[0]
+    abstract suspend fun addMember(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/FullGroup> // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore.addMember|addMember(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun create(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String> = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/FullGroup> // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore.create|create(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/FullGroup> // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore.delete|delete(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/FullGroup> // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun removeMember(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.contacts/FullGroup> // com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore.removeMember|removeMember(kotlin.String;kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule { // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule|null[0]
+    abstract val books // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.books|{}books[0]
+        abstract fun <get-books>(): com.erfangholami.androidsolidservices.api.datamodule.contacts/AddressBookStore // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.books.<get-books>|<get-books>(){}[0]
+    abstract val contacts // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.contacts|{}contacts[0]
+        abstract fun <get-contacts>(): com.erfangholami.androidsolidservices.api.datamodule.contacts/ContactStore // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.contacts.<get-contacts>|<get-contacts>(){}[0]
+    abstract val groups // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.groups|{}groups[0]
+        abstract fun <get-groups>(): com.erfangholami.androidsolidservices.api.datamodule.contacts/GroupStore // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.groups.<get-groups>|<get-groups>(){}[0]
+
+    abstract suspend fun rootContainers(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<kotlin/String>> // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.rootContainers|rootContainers(kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession): com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.resource/SolidResourceManager): com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule // com.erfangholami.androidsolidservices.api.datamodule.contacts/SolidContactsDataModule.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.resource.SolidResourceManager){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule { // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule|null[0]
+    abstract val tickets // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.tickets|{}tickets[0]
+        abstract fun <get-tickets>(): com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.tickets.<get-tickets>|<get-tickets>(){}[0]
+
+    abstract suspend fun rootContainers(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<kotlin/String>> // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.rootContainers|rootContainers(kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession): com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.resource/SolidResourceManager): com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule // com.erfangholami.androidsolidservices.api.datamodule.tickets/SolidTicketsDataModule.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.resource.SolidResourceManager){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore : com.erfangholami.androidsolidservices.api.datamodule/ShareableEntityStore<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> { // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore|null[0]
+    open val entityTypeIri // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.entityTypeIri|{}entityTypeIri[0]
+        open fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract suspend fun create(kotlin/String, com.erfangholami.androidsolidservices.shared.model.tickets/NewTicket, kotlin/String? = ..., kotlin/ByteArray? = ..., kotlin/String? = ..., com.erfangholami.androidsolidservices.shared.model.tickets/NewTicketImages? = ..., kotlin/Boolean = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.create|create(kotlin.String;com.erfangholami.androidsolidservices.shared.model.tickets.NewTicket;kotlin.String?;kotlin.ByteArray?;kotlin.String?;com.erfangholami.androidsolidservices.shared.model.tickets.NewTicketImages?;kotlin.Boolean;kotlin.String?){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getArtifact(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/TicketArtifact> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.getArtifact|getArtifact(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/TicketList> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.list|list(kotlin.String){}[0]
+    abstract suspend fun putArtifact(kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String, com.erfangholami.androidsolidservices.shared.model.tickets/NewTicketImages? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.putArtifact|putArtifact(kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String;com.erfangholami.androidsolidservices.shared.model.tickets.NewTicketImages?){}[0]
+    abstract suspend fun update(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.tickets/NewTicket): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.tickets/Ticket> // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.update|update(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.tickets.NewTicket){}[0]
+    open fun displayName(com.erfangholami.androidsolidservices.shared.model.tickets/Ticket): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.displayName|displayName(com.erfangholami.androidsolidservices.shared.model.tickets.Ticket){}[0]
+    open fun publicShareTarget(com.erfangholami.androidsolidservices.shared.model.tickets/Ticket): kotlin/String? // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.publicShareTarget|publicShareTarget(com.erfangholami.androidsolidservices.shared.model.tickets.Ticket){}[0]
+    open fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.datamodule.tickets/TicketStore.shareTarget|shareTarget(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs { // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs|null[0]
+    abstract val accept // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.accept|{}accept[0]
+        abstract fun <get-accept>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.accept.<get-accept>|<get-accept>(){}[0]
+    abstract val decisionAccept // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.decisionAccept|{}decisionAccept[0]
+        abstract fun <get-decisionAccept>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.decisionAccept.<get-decisionAccept>|<get-decisionAccept>(){}[0]
+    abstract val decisionReject // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.decisionReject|{}decisionReject[0]
+        abstract fun <get-decisionReject>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.decisionReject.<get-decisionReject>|<get-decisionReject>(){}[0]
+    abstract val offer // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.offer|{}offer[0]
+        abstract fun <get-offer>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.offer.<get-offer>|<get-offer>(){}[0]
+    abstract val reject // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.reject|{}reject[0]
+        abstract fun <get-reject>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.reject.<get-reject>|<get-reject>(){}[0]
+    abstract val request // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.request|{}request[0]
+        abstract fun <get-request>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.request.<get-request>|<get-request>(){}[0]
+    abstract val undo // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.undo|{}undo[0]
+        abstract fun <get-undo>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.undo.<get-undo>|<get-undo>(){}[0]
+    abstract val update // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.update|{}update[0]
+        abstract fun <get-update>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs.update.<get-update>|<get-update>(){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.notifications/NotificationTransport { // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport|null[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun discoverInbox(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String?> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.discoverInbox|discoverInbox(kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.api.notifications/RawNotification>> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.list|list(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun post(kotlin/String, kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String?> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.post|post(kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String?){}[0]
+    abstract suspend fun read(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.api.notifications/RawNotification> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.read|read(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun subscribe(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlinx.coroutines.flow/Flow<com.erfangholami.androidsolidservices.api.notifications/RawNotification>> // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.subscribe|subscribe(kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession): com.erfangholami.androidsolidservices.api.notifications/NotificationTransport // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.resource/SolidResourceManager): com.erfangholami.androidsolidservices.api.notifications/NotificationTransport // com.erfangholami.androidsolidservices.api.notifications/NotificationTransport.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.resource.SolidResourceManager){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.notifications/NotificationsManager { // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager|null[0]
+    abstract suspend fun compactInbox(kotlin/String, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Int> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.compactInbox|compactInbox(kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun deleteNotification(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.deleteNotification|deleteNotification(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun ensureInbox(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.ensureInbox|ensureInbox(kotlin.String){}[0]
+    abstract suspend fun listNotifications(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ShareNotification>> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.listNotifications|listNotifications(kotlin.String){}[0]
+    abstract suspend fun listRequests(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ShareRequest>> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.listRequests|listRequests(kotlin.String){}[0]
+    abstract suspend fun recordDecisionGranted(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.recordDecisionGranted|recordDecisionGranted(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;kotlin.String?){}[0]
+    abstract suspend fun recordDecisionRejected(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.recordDecisionRejected|recordDecisionRejected(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode?;kotlin.String?){}[0]
+    abstract suspend fun sendAccept(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendAccept|sendAccept(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;kotlin.String?){}[0]
+    abstract suspend fun sendOffer(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendOffer|sendOffer(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun sendReject(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendReject|sendReject(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun sendRequest(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendRequest|sendRequest(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;kotlin.String?){}[0]
+    abstract suspend fun sendUndo(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendUndo|sendUndo(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun sendUpdate(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.sendUpdate|sendUpdate(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;kotlin.String?;kotlin.String?){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession, com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile = ...): com.erfangholami.androidsolidservices.api.notifications/NotificationsManager // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession;com.erfangholami.androidsolidservices.api.notifications.ShareNotificationProfile){}[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.resource/SolidResourceManager, com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile = ...): com.erfangholami.androidsolidservices.api.notifications/NotificationsManager // com.erfangholami.androidsolidservices.api.notifications/NotificationsManager.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.resource.SolidResourceManager;com.erfangholami.androidsolidservices.api.notifications.ShareNotificationProfile){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile { // com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile|null[0]
+    abstract val slugs // com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile.slugs|{}slugs[0]
+        abstract fun <get-slugs>(): com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs // com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile.slugs.<get-slugs>|<get-slugs>(){}[0]
+    abstract val vocabulary // com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile.vocabulary|{}vocabulary[0]
+        abstract fun <get-vocabulary>(): com.erfangholami.androidsolidservices.shared.vocab/ShareNotificationVocabulary // com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile.vocabulary.<get-vocabulary>|<get-vocabulary>(){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.resource/SolidResourceManager { // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager|null[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> create(kotlin/String, #A1): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A1> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.create|create(kotlin.String;0:0){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> createInContainer(kotlin/String, kotlin/String, #A1): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String?> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.createInContainer|createInContainer(kotlin.String;kotlin.String;0:0){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> delete(kotlin/String, #A1): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A1> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.delete|delete(kotlin.String;0:0){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> read(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.resource/ResourceClass<#A1>): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A1> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.read|read(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.resource.ResourceClass<0:0>){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> readPublic(kotlin/String, com.erfangholami.androidsolidservices.shared.model.resource/ResourceClass<#A1>): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A1> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.readPublic|readPublic(kotlin.String;com.erfangholami.androidsolidservices.shared.model.resource.ResourceClass<0:0>){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun <#A1: com.erfangholami.androidsolidservices.shared.model.resource/Resource> update(kotlin/String, #A1, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A1> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.update|update(kotlin.String;0:0;kotlin.String?;kotlin.String?){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.delete|delete(kotlin.String;kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun head(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.resource/SolidMetadata> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.head|head(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun headPublic(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.resource/SolidMetadata> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.headPublic|headPublic(kotlin.String){}[0]
+    abstract suspend fun patch(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.rdf.patch/N3Patch, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.patch|patch(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.rdf.patch.N3Patch;kotlin.String?){}[0]
+    abstract suspend fun patchRaw(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.patchRaw|patchRaw(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun post(kotlin/String, kotlin/String, kotlin/String, kotlin/ByteArray, kotlin.collections/Map<kotlin/String, kotlin/String> = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String?> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.post|post(kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    abstract suspend fun putRaw(kotlin/String, kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.putRaw|putRaw(kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String?;kotlin.String?){}[0]
+    open suspend fun copy(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.copy|copy(kotlin.String;kotlin.String;kotlin.String){}[0]
+    open suspend fun ensureContainer(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.ensureContainer|ensureContainer(kotlin.String;kotlin.String){}[0]
+    open suspend fun exists(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Boolean> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.exists|exists(kotlin.String;kotlin.String){}[0]
+    open suspend fun listContainer(kotlin/String, kotlin/String, kotlin/Boolean = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/SolidSourceReference>> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.listContainer|listContainer(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+    open suspend fun move(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.move|move(kotlin.String;kotlin.String;kotlin.String){}[0]
+    open suspend fun probeAccess(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.resource/AccessProbe> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.probeAccess|probeAccess(kotlin.String;kotlin.String){}[0]
+    open suspend fun readStream(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.api.resource/StreamingResource> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.readStream|readStream(kotlin.String;kotlin.String){}[0]
+    open suspend fun rename(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.rename|rename(kotlin.String;kotlin.String;kotlin.String){}[0]
+    open suspend fun writeStream(kotlin/String, kotlin/String, kotlin/String, kotlin/Long? = ..., kotlin/String? = ..., kotlin/Function2<kotlin/Long, kotlin/Long?, kotlin/Unit>? = ..., kotlin/Function0<com.erfangholami.androidsolidservices.shared.io/InputStream>): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.writeStream|writeStream(kotlin.String;kotlin.String;kotlin.String;kotlin.Long?;kotlin.String?;kotlin.Function2<kotlin.Long,kotlin.Long?,kotlin.Unit>?;kotlin.Function0<com.erfangholami.androidsolidservices.shared.io.InputStream>){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession): com.erfangholami.androidsolidservices.api.resource/SolidResourceManager // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession){}[0]
+        final fun setHttpTrace(kotlin/Boolean) // com.erfangholami.androidsolidservices.api.resource/SolidResourceManager.Companion.setHttpTrace|setHttpTrace(kotlin.Boolean){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec { // com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec|null[0]
+    abstract fun bareUrl(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec.bareUrl|bareUrl(kotlin.String){}[0]
+    abstract fun deepLink(kotlin/String, kotlin/String?, kotlin/String? = ...): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec.deepLink|deepLink(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    abstract fun parse(kotlin/String): com.erfangholami.androidsolidservices.shared.model.sharing/ParsedShareLink? // com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec.parse|parse(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout { // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout|null[0]
+    abstract fun catalog(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.catalog|catalog(kotlin.String){}[0]
+    abstract fun excludedScanPaths(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.excludedScanPaths|excludedScanPaths(){}[0]
+    abstract fun givenIndex(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.givenIndex|givenIndex(kotlin.String){}[0]
+    abstract fun receivedIndex(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.receivedIndex|receivedIndex(kotlin.String){}[0]
+    abstract fun rootContainer(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.rootContainer|rootContainer(kotlin.String){}[0]
+    abstract fun sharesContainer(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout.sharesContainer|sharesContainer(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.sharing/SharingManager { // com.erfangholami.androidsolidservices.api.sharing/SharingManager|null[0]
+    abstract fun getShareBareUrl(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getShareBareUrl|getShareBareUrl(kotlin.String){}[0]
+    abstract fun getShareDeepLink(kotlin/String, kotlin/String? = ..., kotlin/String? = ...): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getShareDeepLink|getShareDeepLink(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    abstract fun parseShareDeepLink(kotlin/String): com.erfangholami.androidsolidservices.shared.model.sharing/ParsedShareLink? // com.erfangholami.androidsolidservices.api.sharing/SharingManager.parseShareDeepLink|parseShareDeepLink(kotlin.String){}[0]
+    abstract suspend fun acceptShareRequest(kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareRequest): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.acceptShareRequest|acceptShareRequest(kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareRequest){}[0]
+    abstract suspend fun addReceivedShare(kotlin/String, kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.sharing/ReceivedShare?> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.addReceivedShare|addReceivedShare(kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun createShare(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, com.erfangholami.androidsolidservices.shared.model.sharing/ShareReceiver, kotlin/Boolean = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.createShare|createShare(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;com.erfangholami.androidsolidservices.shared.model.sharing.ShareReceiver;kotlin.Boolean;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun getAccessGrants(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/AccessGrant>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getAccessGrants|getAccessGrants(kotlin.String){}[0]
+    abstract suspend fun getGivenSharesForResource(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getGivenSharesForResource|getGivenSharesForResource(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getOwnerCatalog(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/CatalogEntry>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getOwnerCatalog|getOwnerCatalog(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getStoredGivenShares(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getStoredGivenShares|getStoredGivenShares(kotlin.String){}[0]
+    abstract suspend fun getStoredReceivedShares(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ReceivedShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.getStoredReceivedShares|getStoredReceivedShares(kotlin.String){}[0]
+    abstract suspend fun makePrivate(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.makePrivate|makePrivate(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun publishCatalogEntry(kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/CatalogEntry): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.publishCatalogEntry|publishCatalogEntry(kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.CatalogEntry){}[0]
+    abstract suspend fun purgeGivenShares(kotlin/String, kotlin/String, kotlin/Boolean = ..., kotlin/Boolean = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.purgeGivenShares|purgeGivenShares(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
+    abstract suspend fun rebuildGivenIndex(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.rebuildGivenIndex|rebuildGivenIndex(kotlin.String){}[0]
+    abstract suspend fun refreshGivenShares(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.refreshGivenShares|refreshGivenShares(kotlin.String){}[0]
+    abstract suspend fun refreshReceivedShares(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ReceivedShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.refreshReceivedShares|refreshReceivedShares(kotlin.String){}[0]
+    abstract suspend fun rejectShareRequest(kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareRequest, kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.rejectShareRequest|rejectShareRequest(kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareRequest;kotlin.String?){}[0]
+    abstract suspend fun removeCatalogEntry(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.removeCatalogEntry|removeCatalogEntry(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun removeReceivedShare(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.removeReceivedShare|removeReceivedShare(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun repairOwnerControl(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.repairOwnerControl|repairOwnerControl(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun revokeShare(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareReceiver): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/Unit> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.revokeShare|revokeShare(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareReceiver){}[0]
+    abstract suspend fun syncReceivedShares(kotlin/String, kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ShareNotification>): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.sharing/ReceivedShare>> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.syncReceivedShares|syncReceivedShares(kotlin.String;kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.sharing.ShareNotification>){}[0]
+    abstract suspend fun updateShare(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.shared.model.sharing/ShareMode, com.erfangholami.androidsolidservices.shared.model.sharing/ShareReceiver, kotlin/Boolean = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.sharing/GivenShare> // com.erfangholami.androidsolidservices.api.sharing/SharingManager.updateShare|updateShare(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode;com.erfangholami.androidsolidservices.shared.model.sharing.ShareReceiver;kotlin.Boolean;kotlin.String?;kotlin.String?){}[0]
+
+    final object Companion { // com.erfangholami.androidsolidservices.api.sharing/SharingManager.Companion|null[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.auth/SolidSession, com.erfangholami.androidsolidservices.api.sharing/SharingProfile = ...): com.erfangholami.androidsolidservices.api.sharing/SharingManager // com.erfangholami.androidsolidservices.api.sharing/SharingManager.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.auth.SolidSession;com.erfangholami.androidsolidservices.api.sharing.SharingProfile){}[0]
+        final fun getInstance(com.erfangholami.androidsolidservices.api.resource/SolidResourceManager, com.erfangholami.androidsolidservices.api.sharing/SharingProfile = ...): com.erfangholami.androidsolidservices.api.sharing/SharingManager // com.erfangholami.androidsolidservices.api.sharing/SharingManager.Companion.getInstance|getInstance(com.erfangholami.androidsolidservices.api.resource.SolidResourceManager;com.erfangholami.androidsolidservices.api.sharing.SharingProfile){}[0]
+    }
+}
+
+abstract interface com.erfangholami.androidsolidservices.api.sharing/SharingProfile { // com.erfangholami.androidsolidservices.api.sharing/SharingProfile|null[0]
+    abstract val catalogEnabled // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.catalogEnabled|{}catalogEnabled[0]
+        abstract fun <get-catalogEnabled>(): kotlin/Boolean // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.catalogEnabled.<get-catalogEnabled>|<get-catalogEnabled>(){}[0]
+    abstract val linkCodec // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.linkCodec|{}linkCodec[0]
+        abstract fun <get-linkCodec>(): com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.linkCodec.<get-linkCodec>|<get-linkCodec>(){}[0]
+    abstract val storageLayout // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.storageLayout|{}storageLayout[0]
+        abstract fun <get-storageLayout>(): com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.storageLayout.<get-storageLayout>|<get-storageLayout>(){}[0]
+    abstract val vocabulary // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.vocabulary|{}vocabulary[0]
+        abstract fun <get-vocabulary>(): com.erfangholami.androidsolidservices.shared.vocab/ShareVocabulary // com.erfangholami.androidsolidservices.api.sharing/SharingProfile.vocabulary.<get-vocabulary>|<get-vocabulary>(){}[0]
+}
+
+final class com.erfangholami.androidsolidservices.api.notifications/RawNotification { // com.erfangholami.androidsolidservices.api.notifications/RawNotification|null[0]
+    constructor <init>(kotlin/String, kotlin/String?, kotlin.collections/List<kotlin/String>, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad>) // com.erfangholami.androidsolidservices.api.notifications/RawNotification.<init>|<init>(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>){}[0]
+
+    final val activitySubject // com.erfangholami.androidsolidservices.api.notifications/RawNotification.activitySubject|{}activitySubject[0]
+        final fun <get-activitySubject>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.activitySubject.<get-activitySubject>|<get-activitySubject>(){}[0]
+    final val actor // com.erfangholami.androidsolidservices.api.notifications/RawNotification.actor|{}actor[0]
+        final fun <get-actor>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.actor.<get-actor>|<get-actor>(){}[0]
+    final val inReplyTo // com.erfangholami.androidsolidservices.api.notifications/RawNotification.inReplyTo|{}inReplyTo[0]
+        final fun <get-inReplyTo>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.inReplyTo.<get-inReplyTo>|<get-inReplyTo>(){}[0]
+    final val object // com.erfangholami.androidsolidservices.api.notifications/RawNotification.object|{}object[0]
+        final fun <get-object>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.object.<get-object>|<get-object>(){}[0]
+    final val publishedAt // com.erfangholami.androidsolidservices.api.notifications/RawNotification.publishedAt|{}publishedAt[0]
+        final fun <get-publishedAt>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.publishedAt.<get-publishedAt>|<get-publishedAt>(){}[0]
+    final val quads // com.erfangholami.androidsolidservices.api.notifications/RawNotification.quads|{}quads[0]
+        final fun <get-quads>(): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.api.notifications/RawNotification.quads.<get-quads>|<get-quads>(){}[0]
+    final val summary // com.erfangholami.androidsolidservices.api.notifications/RawNotification.summary|{}summary[0]
+        final fun <get-summary>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.summary.<get-summary>|<get-summary>(){}[0]
+    final val target // com.erfangholami.androidsolidservices.api.notifications/RawNotification.target|{}target[0]
+        final fun <get-target>(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.target.<get-target>|<get-target>(){}[0]
+    final val types // com.erfangholami.androidsolidservices.api.notifications/RawNotification.types|{}types[0]
+        final fun <get-types>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.api.notifications/RawNotification.types.<get-types>|<get-types>(){}[0]
+    final val uri // com.erfangholami.androidsolidservices.api.notifications/RawNotification.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/RawNotification.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun component1(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component10|component10(){}[0]
+    final fun component2(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component5|component5(){}[0]
+    final fun component6(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component8|component8(){}[0]
+    final fun component9(): kotlin/String? // com.erfangholami.androidsolidservices.api.notifications/RawNotification.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> = ...): com.erfangholami.androidsolidservices.api.notifications/RawNotification // com.erfangholami.androidsolidservices.api.notifications/RawNotification.copy|copy(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.androidsolidservices.api.notifications/RawNotification.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.androidsolidservices.api.notifications/RawNotification.hashCode|hashCode(){}[0]
+    final fun objectsOf(kotlin/String): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.api.notifications/RawNotification.objectsOf|objectsOf(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/RawNotification.toString|toString(){}[0]
+}
+
+final class com.erfangholami.androidsolidservices.api.resource/StreamingResource : kotlin/AutoCloseable { // com.erfangholami.androidsolidservices.api.resource/StreamingResource|null[0]
+    final val contentLength // com.erfangholami.androidsolidservices.api.resource/StreamingResource.contentLength|{}contentLength[0]
+        final fun <get-contentLength>(): kotlin/Long // com.erfangholami.androidsolidservices.api.resource/StreamingResource.contentLength.<get-contentLength>|<get-contentLength>(){}[0]
+    final val contentType // com.erfangholami.androidsolidservices.api.resource/StreamingResource.contentType|{}contentType[0]
+        final fun <get-contentType>(): kotlin/String // com.erfangholami.androidsolidservices.api.resource/StreamingResource.contentType.<get-contentType>|<get-contentType>(){}[0]
+    final val uri // com.erfangholami.androidsolidservices.api.resource/StreamingResource.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String // com.erfangholami.androidsolidservices.api.resource/StreamingResource.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun close() // com.erfangholami.androidsolidservices.api.resource/StreamingResource.close|close(){}[0]
+    final fun stream(): com.erfangholami.androidsolidservices.shared.io/InputStream // com.erfangholami.androidsolidservices.api.resource/StreamingResource.stream|stream(){}[0]
+}
+
+sealed class com.erfangholami.androidsolidservices.api.exceptions/SharingException : kotlin/Exception { // com.erfangholami.androidsolidservices.api.exceptions/SharingException|null[0]
+    final class AccessDenied : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val ownerWebId // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied.ownerWebId|{}ownerWebId[0]
+            final fun <get-ownerWebId>(): kotlin/String? // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied.ownerWebId.<get-ownerWebId>|<get-ownerWebId>(){}[0]
+        final val resourceUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied.resourceUri|{}resourceUri[0]
+            final fun <get-resourceUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessDenied.resourceUri.<get-resourceUri>|<get-resourceUri>(){}[0]
+    }
+
+    final class AccessIndeterminate : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessIndeterminate|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessIndeterminate.<init>|<init>(kotlin.String){}[0]
+
+        final val resourceUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessIndeterminate.resourceUri|{}resourceUri[0]
+            final fun <get-resourceUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.AccessIndeterminate.resourceUri.<get-resourceUri>|<get-resourceUri>(){}[0]
+    }
+
+    final class ImpersonationDetected : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/String?) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+        final val actualOwner // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.actualOwner|{}actualOwner[0]
+            final fun <get-actualOwner>(): kotlin/String? // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.actualOwner.<get-actualOwner>|<get-actualOwner>(){}[0]
+        final val claimedActor // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.claimedActor|{}claimedActor[0]
+            final fun <get-claimedActor>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.claimedActor.<get-claimedActor>|<get-claimedActor>(){}[0]
+        final val notificationUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.notificationUri|{}notificationUri[0]
+            final fun <get-notificationUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.ImpersonationDetected.notificationUri.<get-notificationUri>|<get-notificationUri>(){}[0]
+    }
+
+    final class InboxForbidden : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxForbidden|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxForbidden.<init>|<init>(kotlin.String){}[0]
+
+        final val inboxUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxForbidden.inboxUri|{}inboxUri[0]
+            final fun <get-inboxUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxForbidden.inboxUri.<get-inboxUri>|<get-inboxUri>(){}[0]
+    }
+
+    final class InboxUnauthorized : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxUnauthorized|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxUnauthorized.<init>|<init>(kotlin.String){}[0]
+
+        final val inboxUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxUnauthorized.inboxUri|{}inboxUri[0]
+            final fun <get-inboxUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.InboxUnauthorized.inboxUri.<get-inboxUri>|<get-inboxUri>(){}[0]
+    }
+
+    final class IncompleteScan : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.IncompleteScan|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.IncompleteScan.<init>|<init>(kotlin.String){}[0]
+
+        final val rootUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.IncompleteScan.rootUri|{}rootUri[0]
+            final fun <get-rootUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.IncompleteScan.rootUri.<get-rootUri>|<get-rootUri>(){}[0]
+    }
+
+    final class NoInbox : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NoInbox|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NoInbox.<init>|<init>(kotlin.String){}[0]
+
+        final val targetWebId // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NoInbox.targetWebId|{}targetWebId[0]
+            final fun <get-targetWebId>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NoInbox.targetWebId.<get-targetWebId>|<get-targetWebId>(){}[0]
+    }
+
+    final class NotificationDelivery : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery|null[0]
+        constructor <init>(kotlin/String, kotlin/Int?) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery.<init>|<init>(kotlin.String;kotlin.Int?){}[0]
+
+        final val inboxUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery.inboxUri|{}inboxUri[0]
+            final fun <get-inboxUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery.inboxUri.<get-inboxUri>|<get-inboxUri>(){}[0]
+        final val statusCode // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // com.erfangholami.androidsolidservices.api.exceptions/SharingException.NotificationDelivery.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+    }
+
+    final class StaleAcl : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.StaleAcl|null[0]
+        constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.StaleAcl.<init>|<init>(kotlin.String){}[0]
+
+        final val aclUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.StaleAcl.aclUri|{}aclUri[0]
+            final fun <get-aclUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.StaleAcl.aclUri.<get-aclUri>|<get-aclUri>(){}[0]
+    }
+
+    final class UnsupportedAuthBackend : com.erfangholami.androidsolidservices.api.exceptions/SharingException { // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend|null[0]
+        constructor <init>(kotlin/String, kotlin/String) // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+        final val backend // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend.backend|{}backend[0]
+            final fun <get-backend>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend.backend.<get-backend>|<get-backend>(){}[0]
+        final val resourceUri // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend.resourceUri|{}resourceUri[0]
+            final fun <get-resourceUri>(): kotlin/String // com.erfangholami.androidsolidservices.api.exceptions/SharingException.UnsupportedAuthBackend.resourceUri.<get-resourceUri>|<get-resourceUri>(){}[0]
+    }
+}
+
+final object com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile : com.erfangholami.androidsolidservices.api.notifications/ShareNotificationProfile { // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile|null[0]
+    final val slugs // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile.slugs|{}slugs[0]
+        final fun <get-slugs>(): com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile.slugs.<get-slugs>|<get-slugs>(){}[0]
+    final val vocabulary // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile.vocabulary|{}vocabulary[0]
+        final fun <get-vocabulary>(): com.erfangholami.androidsolidservices.shared.vocab/ShareNotificationVocabulary // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationProfile.vocabulary.<get-vocabulary>|<get-vocabulary>(){}[0]
+}
+
+final object com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs : com.erfangholami.androidsolidservices.api.notifications/NotificationSlugs { // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs|null[0]
+    final val accept // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.accept|{}accept[0]
+        final fun <get-accept>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.accept.<get-accept>|<get-accept>(){}[0]
+    final val decisionAccept // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.decisionAccept|{}decisionAccept[0]
+        final fun <get-decisionAccept>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.decisionAccept.<get-decisionAccept>|<get-decisionAccept>(){}[0]
+    final val decisionReject // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.decisionReject|{}decisionReject[0]
+        final fun <get-decisionReject>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.decisionReject.<get-decisionReject>|<get-decisionReject>(){}[0]
+    final val offer // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.offer|{}offer[0]
+        final fun <get-offer>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.offer.<get-offer>|<get-offer>(){}[0]
+    final val reject // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.reject|{}reject[0]
+        final fun <get-reject>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.reject.<get-reject>|<get-reject>(){}[0]
+    final val request // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.request|{}request[0]
+        final fun <get-request>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.request.<get-request>|<get-request>(){}[0]
+    final val undo // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.undo|{}undo[0]
+        final fun <get-undo>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.undo.<get-undo>|<get-undo>(){}[0]
+    final val update // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.update|{}update[0]
+        final fun <get-update>(): kotlin/String // com.erfangholami.androidsolidservices.api.notifications/SolidShareNotificationSlugs.update.<get-update>|<get-update>(){}[0]
+}
+
+final object com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile : com.erfangholami.androidsolidservices.api.sharing/SharingProfile { // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile|null[0]
+    final val catalogEnabled // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.catalogEnabled|{}catalogEnabled[0]
+        final fun <get-catalogEnabled>(): kotlin/Boolean // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.catalogEnabled.<get-catalogEnabled>|<get-catalogEnabled>(){}[0]
+    final val linkCodec // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.linkCodec|{}linkCodec[0]
+        final fun <get-linkCodec>(): com.erfangholami.androidsolidservices.api.sharing/ShareLinkCodec // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.linkCodec.<get-linkCodec>|<get-linkCodec>(){}[0]
+    final val storageLayout // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.storageLayout|{}storageLayout[0]
+        final fun <get-storageLayout>(): com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.storageLayout.<get-storageLayout>|<get-storageLayout>(){}[0]
+    final val vocabulary // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.vocabulary|{}vocabulary[0]
+        final fun <get-vocabulary>(): com.erfangholami.androidsolidservices.shared.vocab/ShareVocabulary // com.erfangholami.androidsolidservices.api.sharing/SolidShareProfile.vocabulary.<get-vocabulary>|<get-vocabulary>(){}[0]
+}
+
+final object com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout : com.erfangholami.androidsolidservices.api.sharing/ShareStorageLayout { // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout|null[0]
+    final fun catalog(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.catalog|catalog(kotlin.String){}[0]
+    final fun excludedScanPaths(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.excludedScanPaths|excludedScanPaths(){}[0]
+    final fun givenIndex(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.givenIndex|givenIndex(kotlin.String){}[0]
+    final fun receivedIndex(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.receivedIndex|receivedIndex(kotlin.String){}[0]
+    final fun rootContainer(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.rootContainer|rootContainer(kotlin.String){}[0]
+    final fun sharesContainer(kotlin/String): kotlin/String // com.erfangholami.androidsolidservices.api.sharing/SolidShareStorageLayout.sharesContainer|sharesContainer(kotlin.String){}[0]
+}
+
+final fun (kotlin/Throwable).com.erfangholami.androidsolidservices.api.exceptions/toSharingErrorCode(): kotlin/Int // com.erfangholami.androidsolidservices.api.exceptions/toSharingErrorCode|toSharingErrorCode@kotlin.Throwable(){}[0]
+final fun (kotlin/Throwable).com.erfangholami.androidsolidservices.api.exceptions/toSolidError(): com.erfangholami.androidsolidservices.shared.result/SolidError // com.erfangholami.androidsolidservices.api.exceptions/toSolidError|toSolidError@kotlin.Throwable(){}[0]
+final suspend fun (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/readProfile(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.profile/WebId> // com.erfangholami.androidsolidservices.api.resource/readProfile|readProfile@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String){}[0]
+final suspend fun (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/setAvatar(kotlin/String, kotlin/ByteArray, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.profile/WebId> // com.erfangholami.androidsolidservices.api.resource/setAvatar|setAvatar@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String;kotlin.ByteArray;kotlin.String){}[0]
+final suspend fun (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/updateProfile(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.result/SolidResult<com.erfangholami.androidsolidservices.shared.model.profile/WebId> // com.erfangholami.androidsolidservices.api.resource/updateProfile|updateProfile@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+final suspend fun (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/writableProfileDocument(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<kotlin/String> // com.erfangholami.androidsolidservices.api.resource/writableProfileDocument|writableProfileDocument@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String){}[0]
+final suspend inline fun <#A: reified com.erfangholami.androidsolidservices.shared.model.resource/Resource> (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/read(kotlin/String, kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A> // com.erfangholami.androidsolidservices.api.resource/read|read@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String;kotlin.String){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]
+final suspend inline fun <#A: reified com.erfangholami.androidsolidservices.shared.model.resource/Resource> (com.erfangholami.androidsolidservices.api.resource/SolidResourceManager).com.erfangholami.androidsolidservices.api.resource/readPublic(kotlin/String): com.erfangholami.androidsolidservices.shared.result/SolidResult<#A> // com.erfangholami.androidsolidservices.api.resource/readPublic|readPublic@com.erfangholami.androidsolidservices.api.resource.SolidResourceManager(kotlin.String){0§<com.erfangholami.androidsolidservices.shared.model.resource.Resource>}[0]

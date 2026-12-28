@@ -38,6 +38,7 @@ asks of you. Everything else in these docs works the same way once you have chos
 | Sign-in UI | Solid Share's consent screen | your own, via AppAuth |
 | User signs in | once, for every Solid app on the device | once per app |
 | Needs Solid Share installed | yes | no |
+| Works on iOS | no | yes — [Use it on iOS](ios.md) |
 | What the app may do | what the user granted: a level on the whole pod, on folders, or on a data module | everything the account can do |
 | Auth code you write | none | the OIDC and DPoP lifecycle |
 | Call results | `T?` — `null` when there is no result | `SolidResult<T>` — `getOrThrow()`, `getOrNull()` |

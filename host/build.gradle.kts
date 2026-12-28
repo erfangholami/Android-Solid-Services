@@ -67,14 +67,16 @@ dependencies {
     // The host is built on the direct-access library: it holds the sessions and talks to the pod.
     // Both are `api` because a host wires the managers into the binders itself.
     api(project(":api"))
-    api(project(":Shared"))
+    api(project(":ipc"))
 
-    implementation(libs.jetbrains.kotlinx.coroutins.core)
-    implementation(libs.jetbrains.kotlinx.coroutins.android)
+    // Flow is in the public API of the grant store.
+    api(libs.jetbrains.kotlinx.coroutines.core)
+    implementation(libs.jetbrains.kotlinx.coroutines.android)
     implementation(libs.jetbrains.kotlinx.serialization.json)
 
     // The grant store persists as JSON under one Preferences key in a DataStore the host supplies.
-    implementation(libs.androidx.datastore.preferences)
+    // DataStore is in its constructor, so consumers must see the class: api, not implementation.
+    api(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
     testImplementation(libs.jetbrains.kotlinx.coroutines.test)

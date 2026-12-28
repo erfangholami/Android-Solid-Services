@@ -20,7 +20,7 @@ complexity:
   LongMethod:
     active: true
     threshold: 80
-    excludes: ['**/test/**', '**/androidTest/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test/**']
   LongParameterList:
     active: true
     functionThreshold: 8
@@ -34,7 +34,7 @@ complexity:
     thresholdInInterfaces: 30
     ignorePrivate: true
     ignoreOverridden: true
-    excludes: ['**/test/**', '**/androidTest/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test/**']
   CyclomaticComplexMethod:
     active: true
     threshold: 20
@@ -61,6 +61,7 @@ naming:
   FunctionNaming:
     active: true
     ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test/**']
   TopLevelPropertyNaming:
     active: true
     constantPattern: '[A-Z][_A-Z0-9]*'
@@ -84,13 +85,13 @@ style:
     max: 4
   UnusedPrivateMember:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test/**']
   ForbiddenComment:
     active: true
     comments:
       - reason: 'Forbidden FIXME marker — resolve or convert to a tracked issue.'
         value: 'FIXME:'
-    excludes: ['**/test/**', '**/androidTest/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test/**']
   DestructuringDeclarationWithTooManyEntries:
     active: true
     maxDestructuringEntries: 4

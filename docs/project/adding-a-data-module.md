@@ -32,7 +32,7 @@ app data rather than one per module:
 └── solidshare/                     ← sharing bookkeeping; not a data module
 ```
 
-The root lives in `Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/datamodule/Constants.kt:13`
+The root lives in `Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/datamodule/Constants.kt:13`
 as `DATA_MODULE_ROOT`, and each module appends only its own segment
 (`TICKETS_DIRECTORY_SUFFIX`, `CONTACTS_DIRECTORY_SUFFIX`). A module cannot invent a new top-level
 folder even by accident, because it never sees the storage root — `CollectionSpec.rootSuffix`
@@ -40,8 +40,9 @@ already carries the prefix.
 
 Two document names are extension-less on purpose. `index` and `ticket` are linked data reached by
 URL: the type index links to the index document and its rows link to each ticket, so the URI never
-encodes a representation. The module reads and writes JSON-LD; how the server persists it is the
-server's business. Discovery always follows the registered URL, whatever it happens to be named.
+encodes a representation. The module creates documents as JSON-LD, and an update keeps the syntax
+that the server answers with; how the server persists it is the server's business. Discovery always
+follows the registered URL, whatever it happens to be named.
 
 ### Existing pods are not relocated, and that is a decision
 
@@ -63,7 +64,7 @@ pods; it starts applying the day real pods exist.
 
 ### `CollectionSpec` — what a module contributes
 
-`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/core/CollectionSpec.kt:27`
+`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/core/CollectionSpec.kt:26`
 
 | Field | Meaning |
 |---|---|
@@ -77,7 +78,7 @@ pods; it starts applying the day real pods exist.
 | `newIndex` | Builds an empty index document at a given URI. |
 
 The tickets instantiation is a single literal, at
-`api/.../datamodule/tickets/implementation/SolidTicketsDataModuleHelper.kt:56`.
+`api/.../datamodule/tickets/implementation/SolidTicketsDataModuleHelper.kt:45`.
 
 ### `EntityCollection` — what a module inherits
 
@@ -93,7 +94,7 @@ The tickets instantiation is a single literal, at
 
 ### `PodCollections` — the free functions
 
-`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/core/PodCollections.kt`
+`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/core/PodCollections.kt`
 
 - `registeredInstances(rm, ownerWebId, classIri)` — both type indexes, flattened.
 - `putAttachment(rm, ownerWebId, container, role, contentType, body)` — stores a binary as
@@ -128,8 +129,7 @@ The tickets instantiation is a single literal, at
 
 ### Creating an entity with attachments
 
-Reading `SolidTicketsDataModuleHelper.createTicket` (`:108`) top to bottom is the canonical
-example:
+Reading `SolidTicketsDataModuleHelper.createTicket` top to bottom is the canonical example:
 
 1. `ensureIndex` yields the index URI.
 2. `allocateEntity` mints `{collection}{uuid}/` and creates the container.
@@ -143,7 +143,7 @@ example:
 
 ### Finding an entity someone shared with you
 
-`findEntityInContainer` (`PodCollections.kt:36`) is given only "somebody granted me this
+`findEntityInContainer` (`PodCollections.kt:38`) is given only "somebody granted me this
 container". Every hop is a followed link, never a guessed name:
 
 1. `listContainer` lists the membership.
@@ -158,7 +158,7 @@ container". Every hop is a followed link, never a guessed name:
 - **404 means absent, everywhere.** `read` returning `NOT_FOUND` is data, not an error, and
   `deleteTolerant` treats it as success. The rule is uniform so a module never has to decide.
 - **Index create races** are expected: `CONFLICT` and `PRECONDITION_FAILED` on the bootstrap
-  create are swallowed (`EntityCollection.kt:150`).
+  create are swallowed (`EntityCollection.kt`).
 - **Index rewrites are compare-and-set.** `updateIndex` delegates to `casUpdate`, which re-reads
   and retries on `If-Match` failure, so two devices adding rows concurrently do not lose one.
 - **A missing storage is programmer error**, not a pod condition: `requireStorage` throws with the
@@ -166,17 +166,22 @@ container". Every hop is a followed link, never a guessed name:
 
 ## Adding a module
 
+Write all of it in `commonMain`. The module then works on Android and iOS, and the same tests run on both.
+
 What you write:
 
 1. **Models** in `Shared/.../shared/model/{module}/` — the domain types and a `Constants.kt`
    whose directory suffix is `DATA_MODULE_ROOT + "{segment}/"`.
 2. **RDF codecs** in `Shared/.../shared/rdf/{module}/` — one `RDFResource` subclass for the entity
-   and one for the index. This is the real work, and it is the part that is genuinely yours.
-3. **A `CollectionSpec`** — nine fields, one literal.
+   and one for the index. This is the real work, and it is the part that is genuinely yours. Add both
+   classes to the table in `SolidResourceTypes`
+   (`Shared/.../shared/model/resource/SolidResourceTypes.kt`). A read on iOS needs this entry, because
+   Kotlin has no reflection there. `BuiltInResourceTypesTest` fails when you forget it.
+3. **A `CollectionSpec`** — one literal.
 4. **A store interface** in `api/datamodule/{module}/` with the verbs your callers need, plus an
    engine that implements them against `EntityCollection` and your codecs.
 5. **`ShareableEntityStore`** on that store if the module's entities should be shareable as data
-   identities (`api/src/main/java/.../api/datamodule/ShareableEntityStore.kt`): the entity type
+   identities (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt`): the entity type
    IRI, how an entity URI maps to its share target, an optional public target, and a display name.
 6. **A facade** — `SolidXDataModule` — exposing the role interfaces.
 
@@ -188,27 +193,27 @@ What still has to be edited, honestly:
 
 - **Module registration** — the facade has to be constructible, so the `getInstance(...)` factory
   and the app's DI module gain a line.
-- **The IPC layer** — a cross-process consumer needs one typed AIDL interface for the module's
+- **The IPC layer**, for Android only — a cross-process consumer needs one typed AIDL interface for the module's
   verbs, a `:host` binder branch and a `:client` SDK class. The per-return-type cost is gone:
   every verb takes one of the two generic callbacks (`IASSParcelableCallback` /
   `IASSParcelableListCallback`), results travel in the Bundle envelope owned by
-  `Shared/src/main/java/com/erfangholami/androidsolidservices/shared/ipc/IpcEnvelope.kt` (which
+  `ipc/src/main/java/com/erfangholami/androidsolidservices/shared/ipc/IpcEnvelope.kt` (which
   also owns setting the Bundle class loader — no call site does), stubs answer through the
-  `dispatch*` helpers in `host/.../dispatch/AidlDispatch.kt`, and the SDK suspends through the
-  bridges in `client/.../sdk/CallbackBridges.kt` (`suspendParcelable`, `suspendParcelableList`,
+  `dispatch*` helpers in `host/src/main/java/com/erfangholami/androidsolidservices/host/dispatch/AidlDispatch.kt`, and the SDK suspends through the
+  bridges in `client/src/main/java/com/erfangholami/androidsolidservices/client/sdk/CallbackBridges.kt` (`suspendParcelable`, `suspendParcelableList`,
   `suspendUnit`, …). A new module writes no callback types and no `Stub()` bridges.
 
 Anything beyond those two is a defect in the toolkit rather than a cost of the module.
 
 ## Tests
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/datamodule/core/EntityCollectionTest.kt`
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/core/EntityCollectionTest.kt`
 pins the decisions rather than the mechanics: that bootstrapping allocates under `datamodule/` and
 registers the index; that an existing registration is reused rather than reallocated; that
 entities get distinct containers; that the index of an entity resolves by matching its collection
 container; and that an entity is found in a shared container both by convention and by type.
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/testing/InMemoryPodResourceManager.kt`
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/testing/InMemoryPodResourceManager.kt`
 is the fixture. `inMemoryPod(webId, privateTypeIndexUri, publicTypeIndexUri, …)` seeds the
 identity and both type indexes, with optional lambdas for pre-registering instances, so a module's
 engine test starts at its first real assertion instead of fifty lines of preamble.

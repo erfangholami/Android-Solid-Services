@@ -1,0 +1,524 @@
+public abstract interface class com/erfangholami/androidsolidservices/api/auth/Authenticator : com/erfangholami/androidsolidservices/api/auth/SolidAccounts {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/auth/Authenticator$Companion;
+	public abstract fun createAuthenticationIntent (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createAuthenticationIntent$default (Lcom/erfangholami/androidsolidservices/api/auth/Authenticator;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getTerminationSessionIntent (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun submitAuthorizationResponse (Landroid/content/Intent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/auth/Authenticator$Companion {
+	public final fun getInstance (Landroid/content/Context;)Lcom/erfangholami/androidsolidservices/api/auth/Authenticator;
+}
+
+public final class com/erfangholami/androidsolidservices/api/auth/Authenticator$DefaultImpls {
+	public static synthetic fun createAuthenticationIntent$default (Lcom/erfangholami/androidsolidservices/api/auth/Authenticator;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/auth/SolidAccounts : com/erfangholami/androidsolidservices/api/auth/SolidSession {
+	public abstract fun getActiveProfile ()Lcom/erfangholami/androidsolidservices/shared/model/profile/SolidAccount;
+	public abstract fun getActiveProfileFlow ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getActiveWebId (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getActiveWebIdFlow ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getAllLoggedInProfiles ()Ljava/util/List;
+	public abstract fun getExpiredProfilesFlow ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getLoggedInProfilesFlow ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getProfile (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/shared/model/profile/SolidAccount;
+	public abstract fun isAuthorizedFlow ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun isUserAuthorized ()Z
+	public abstract fun reloadProfile (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeAllProfiles (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeProfile (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setActiveWebId (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/auth/SolidSession {
+	public abstract fun authHeaders (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun hasValidToken (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun hasValidToken$default (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun updateDPoPNonce (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/androidsolidservices/api/auth/SolidSession$DefaultImpls {
+	public static synthetic fun hasValidToken$default (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore {
+	public abstract fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun findInContainer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore {
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun ensureContainer (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ensureContainer$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun ensureDefault (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ensureDefault$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun ensureContainer$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun ensureDefault$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore : com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore {
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/contacts/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/contacts/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun displayName (Lcom/erfangholami/androidsolidservices/shared/model/contacts/SolidContact;)Ljava/lang/String;
+	public synthetic fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun findByWebId (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun getPhoto (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun publicShareTarget (Lcom/erfangholami/androidsolidservices/shared/model/contacts/SolidContact;)Ljava/lang/String;
+	public synthetic fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun removePhoto (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setPhoto (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun update (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/contacts/ContactData;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/contacts/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun displayName (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;Lcom/erfangholami/androidsolidservices/shared/model/contacts/SolidContact;)Ljava/lang/String;
+	public static fun getEntityTypeIri (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;)Ljava/lang/String;
+	public static fun publicShareTarget (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;Lcom/erfangholami/androidsolidservices/shared/model/contacts/SolidContact;)Ljava/lang/String;
+	public static fun shareTarget (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/contacts/GroupStore {
+	public abstract fun addMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/GroupStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/contacts/GroupStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/GroupStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule$Companion;
+	public abstract fun getBooks ()Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/AddressBookStore;
+	public abstract fun getContacts ()Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore;
+	public abstract fun getGroups ()Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/GroupStore;
+	public abstract fun rootContainers (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;)Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule;
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;)Lcom/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/tickets/SolidTicketsDataModule {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/SolidTicketsDataModule$Companion;
+	public abstract fun getTickets ()Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;
+	public abstract fun rootContainers (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/tickets/SolidTicketsDataModule$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;)Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/SolidTicketsDataModule;
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;)Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/SolidTicketsDataModule;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore : com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore {
+	public abstract fun create (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun displayName (Lcom/erfangholami/androidsolidservices/shared/model/tickets/Ticket;)Ljava/lang/String;
+	public synthetic fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getArtifact (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun list (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun publicShareTarget (Lcom/erfangholami/androidsolidservices/shared/model/tickets/Ticket;)Ljava/lang/String;
+	public synthetic fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun putArtifact (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putArtifact$default (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun update (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicket;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun displayName (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Lcom/erfangholami/androidsolidservices/shared/model/tickets/Ticket;)Ljava/lang/String;
+	public static fun getEntityTypeIri (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;)Ljava/lang/String;
+	public static fun publicShareTarget (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Lcom/erfangholami/androidsolidservices/shared/model/tickets/Ticket;)Ljava/lang/String;
+	public static synthetic fun putArtifact$default (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/tickets/NewTicketImages;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun shareTarget (Lcom/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract class com/erfangholami/androidsolidservices/api/exceptions/SharingException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$AccessDenied : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$AccessIndeterminate : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getResourceUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$ImpersonationDetected : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getActualOwner ()Ljava/lang/String;
+	public final fun getClaimedActor ()Ljava/lang/String;
+	public final fun getNotificationUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$InboxForbidden : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getInboxUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$InboxUnauthorized : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getInboxUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$IncompleteScan : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getRootUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$NoInbox : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getTargetWebId ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$NotificationDelivery : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+	public final fun getInboxUri ()Ljava/lang/String;
+	public final fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$StaleAcl : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getAclUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingException$UnsupportedAuthBackend : com/erfangholami/androidsolidservices/api/exceptions/SharingException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getBackend ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/exceptions/SharingExceptionMappingKt {
+	public static final fun toSharingErrorCode (Ljava/lang/Throwable;)I
+	public static final fun toSolidError (Ljava/lang/Throwable;)Lcom/erfangholami/androidsolidservices/shared/result/SolidError;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/notifications/NotificationSlugs {
+	public abstract fun getAccept ()Ljava/lang/String;
+	public abstract fun getDecisionAccept ()Ljava/lang/String;
+	public abstract fun getDecisionReject ()Ljava/lang/String;
+	public abstract fun getOffer ()Ljava/lang/String;
+	public abstract fun getReject ()Ljava/lang/String;
+	public abstract fun getRequest ()Ljava/lang/String;
+	public abstract fun getUndo ()Ljava/lang/String;
+	public abstract fun getUpdate ()Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/notifications/NotificationTransport {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/notifications/NotificationTransport$Companion;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun discoverInbox (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun post (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun post$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationTransport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun read (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun subscribe (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/NotificationTransport$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationTransport;
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationTransport;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/NotificationTransport$DefaultImpls {
+	public static synthetic fun post$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationTransport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/notifications/NotificationsManager {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager$Companion;
+	public abstract fun compactInbox (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun compactInbox$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun deleteNotification (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun ensureInbox (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun listNotifications (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun listRequests (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun recordDecisionGranted (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionGranted$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun recordDecisionRejected (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionRejected$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendAccept (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendAccept$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendOffer (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendOffer$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendReject (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendReject$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendRequest$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendUndo (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun sendUpdate (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendUpdate$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/NotificationsManager$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Lcom/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Lcom/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager$Companion;Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Lcom/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager$Companion;Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Lcom/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/NotificationsManager$DefaultImpls {
+	public static synthetic fun compactInbox$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionGranted$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionRejected$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendAccept$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendOffer$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendReject$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendRequest$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendUpdate$default (Lcom/erfangholami/androidsolidservices/api/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/RawNotification {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/erfangholami/androidsolidservices/api/notifications/RawNotification;
+	public static synthetic fun copy$default (Lcom/erfangholami/androidsolidservices/api/notifications/RawNotification;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/api/notifications/RawNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivitySubject ()Ljava/lang/String;
+	public final fun getActor ()Ljava/lang/String;
+	public final fun getInReplyTo ()Ljava/lang/String;
+	public final fun getObject ()Ljava/lang/String;
+	public final fun getPublishedAt ()Ljava/lang/String;
+	public final fun getQuads ()Ljava/util/List;
+	public final fun getSummary ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getTypes ()Ljava/util/List;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun objectsOf (Ljava/lang/String;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile {
+	public abstract fun getSlugs ()Lcom/erfangholami/androidsolidservices/api/notifications/NotificationSlugs;
+	public abstract fun getVocabulary ()Lcom/erfangholami/androidsolidservices/shared/vocab/ShareNotificationVocabulary;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/SolidShareNotificationProfile : com/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/api/notifications/SolidShareNotificationProfile;
+	public fun getSlugs ()Lcom/erfangholami/androidsolidservices/api/notifications/NotificationSlugs;
+	public fun getVocabulary ()Lcom/erfangholami/androidsolidservices/shared/vocab/ShareNotificationVocabulary;
+}
+
+public final class com/erfangholami/androidsolidservices/api/notifications/SolidShareNotificationSlugs : com/erfangholami/androidsolidservices/api/notifications/NotificationSlugs {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/api/notifications/SolidShareNotificationSlugs;
+	public fun getAccept ()Ljava/lang/String;
+	public fun getDecisionAccept ()Ljava/lang/String;
+	public fun getDecisionReject ()Ljava/lang/String;
+	public fun getOffer ()Ljava/lang/String;
+	public fun getReject ()Ljava/lang/String;
+	public fun getRequest ()Ljava/lang/String;
+	public fun getUndo ()Ljava/lang/String;
+	public fun getUpdate ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/api/resource/ProfileOperationsKt {
+	public static final fun readProfile (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setAvatar (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun updateProfile (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateProfile$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun writableProfileDocument (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/resource/SolidResourceManager {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager$Companion;
+	public fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun create (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun createInContainer (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun delete$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun ensureContainer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun exists (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun head (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun headPublic (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun listContainer (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun listContainer$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun move (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun patch (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/rdf/patch/N3Patch;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun patch$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/rdf/patch/N3Patch;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun patchRaw (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun patchRaw$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun post (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun post$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun probeAccess (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun putRaw (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putRaw$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun read (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Class;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun readPublic (Ljava/lang/String;Ljava/lang/Class;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun readStream (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun update (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun update$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun writeStream (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeStream$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/resource/SolidResourceManager$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;)Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;
+	public final fun setHttpTrace (Z)V
+}
+
+public final class com/erfangholami/androidsolidservices/api/resource/SolidResourceManager$DefaultImpls {
+	public static fun copy (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun delete$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun ensureContainer (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun exists (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun listContainer (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun listContainer$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun move (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun patch$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/rdf/patch/N3Patch;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun patchRaw$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun post$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun probeAccess (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putRaw$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun readStream (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun rename (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun update$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/resource/Resource;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun writeStream (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeStream$default (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/resource/StreamingResource : java/lang/AutoCloseable {
+	public fun close ()V
+	public final fun getContentLength ()J
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun stream ()Ljava/io/InputStream;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec {
+	public abstract fun bareUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun deepLink (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun deepLink$default (Lcom/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun parse (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/shared/model/sharing/ParsedShareLink;
+}
+
+public final class com/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec$DefaultImpls {
+	public static synthetic fun deepLink$default (Lcom/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout {
+	public abstract fun catalog (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun excludedScanPaths ()Ljava/util/List;
+	public abstract fun givenIndex (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun receivedIndex (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun rootContainer (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun sharesContainer (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/sharing/SharingManager {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager$Companion;
+	public abstract fun acceptShareRequest (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun addReceivedShare (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun addReceivedShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun createShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getAccessGrants (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getGivenSharesForResource (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getOwnerCatalog (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getShareBareUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun getShareDeepLink (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun getShareDeepLink$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun getStoredGivenShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getStoredReceivedShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun makePrivate (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun parseShareDeepLink (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/shared/model/sharing/ParsedShareLink;
+	public abstract fun publishCatalogEntry (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/CatalogEntry;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun purgeGivenShares (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun purgeGivenShares$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun rebuildGivenIndex (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refreshGivenShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refreshReceivedShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun rejectShareRequest (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun rejectShareRequest$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun removeCatalogEntry (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeReceivedShare (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun repairOwnerControl (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun revokeShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun syncReceivedShares (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun updateShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/androidsolidservices/api/sharing/SharingManager$Companion {
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Lcom/erfangholami/androidsolidservices/api/sharing/SharingProfile;)Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;
+	public final fun getInstance (Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Lcom/erfangholami/androidsolidservices/api/sharing/SharingProfile;)Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager$Companion;Lcom/erfangholami/androidsolidservices/api/auth/SolidSession;Lcom/erfangholami/androidsolidservices/api/sharing/SharingProfile;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager$Companion;Lcom/erfangholami/androidsolidservices/api/resource/SolidResourceManager;Lcom/erfangholami/androidsolidservices/api/sharing/SharingProfile;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;
+}
+
+public final class com/erfangholami/androidsolidservices/api/sharing/SharingManager$DefaultImpls {
+	public static synthetic fun addReceivedShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun createShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun getShareDeepLink$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun purgeGivenShares$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun rejectShareRequest$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun updateShare$default (Lcom/erfangholami/androidsolidservices/api/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareMode;Lcom/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/api/sharing/SharingProfile {
+	public abstract fun getCatalogEnabled ()Z
+	public abstract fun getLinkCodec ()Lcom/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec;
+	public abstract fun getStorageLayout ()Lcom/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout;
+	public abstract fun getVocabulary ()Lcom/erfangholami/androidsolidservices/shared/vocab/ShareVocabulary;
+}
+
+public final class com/erfangholami/androidsolidservices/api/sharing/SolidShareProfile : com/erfangholami/androidsolidservices/api/sharing/SharingProfile {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/api/sharing/SolidShareProfile;
+	public fun getCatalogEnabled ()Z
+	public fun getLinkCodec ()Lcom/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec;
+	public fun getStorageLayout ()Lcom/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout;
+	public fun getVocabulary ()Lcom/erfangholami/androidsolidservices/shared/vocab/ShareVocabulary;
+}
+
+public final class com/erfangholami/androidsolidservices/api/sharing/SolidShareStorageLayout : com/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/api/sharing/SolidShareStorageLayout;
+	public fun catalog (Ljava/lang/String;)Ljava/lang/String;
+	public fun excludedScanPaths ()Ljava/util/List;
+	public fun givenIndex (Ljava/lang/String;)Ljava/lang/String;
+	public fun receivedIndex (Ljava/lang/String;)Ljava/lang/String;
+	public fun rootContainer (Ljava/lang/String;)Ljava/lang/String;
+	public fun sharesContainer (Ljava/lang/String;)Ljava/lang/String;
+}
+

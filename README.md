@@ -10,6 +10,9 @@ The Solid SDK for Android. [Solid Share](https://solidshare.app) holds the user'
 every other app on the device reaches those pods through it, within a scope the user approved and
 without ever handling a credential.
 
+The library `api` talks to a pod directly. It is a Kotlin Multiplatform library for Android **and iOS**:
+[use it on iOS](https://androidsolidservices.erfangholami.com/start/ios/).
+
 📖 **[Full documentation](https://androidsolidservices.erfangholami.com)** — guides, API reference
 and troubleshooting. The site is versioned: it opens on the newest release, and the selector in the
 header switches to the docs for an older one. Before 1.0 the IPC contract changes between minors,
@@ -51,9 +54,12 @@ private val authorize = registerForActivityResult(
 - **Solid accounts in Android Settings**, alongside every other account on the device.
 - **Full pod access over IPC** — resources (CRUD, containers, patches, streaming), sharing,
   Linked Data Notifications, and data modules for contacts and tickets.
-- **Four libraries** — `client` for apps that go through Solid Share, `api` for apps that speak
+- **A library for each role** — `client` for apps that go through Solid Share, `api` for apps that speak
   to pods directly, `host` for apps that want to host the services themselves, and `shared`
   underneath them all.
+- **Android and iOS** — `api` and `shared` are Kotlin Multiplatform libraries.
+- **RDF in pure Kotlin** — Turtle, N-Triples, N-Quads and JSON-LD 1.1 in three small modules. You can
+  replace each of them, or add a syntax of your own, with one interface.
 
 ## Install
 
@@ -75,7 +81,7 @@ For your own app, one dependency:
 implementation("com.erfangholami.androidsolidservices:client:0.8.1")
 ```
 
-The libraries need `compileSdk = 37` and `minSdk = 26`.
+The libraries need `compileSdk = 37` and `minSdk = 26`. On iOS, they need iOS 15 and Kotlin 2.4.
 
 Then follow the **[Quickstart](https://androidsolidservices.erfangholami.com/start/quickstart/)**.
 Upgrading from an older version? Read the
@@ -88,8 +94,9 @@ that runs every SDK call against a live pod, shown next to the code that makes i
 Requires **JDK 17** (or JetBrains Runtime 17.0.9); set `JAVA_HOME` if the build complains.
 
 ```sh
-./gradlew assembleDebug         # the four libraries
-./gradlew test                  # unit tests, all modules
+./gradlew assembleDebug         # the Android libraries
+./gradlew test                  # unit tests of the Android libraries and of the RDF modules on the JVM
+./gradlew iosSimulatorArm64Test # the same tests on iOS (a Mac with Xcode)
 ./gradlew spotlessApply detekt  # format, then static analysis
 ./gradlew publishToMavenLocal -PassVersion=0.8.0   # try an unreleased version in a consumer
 ```

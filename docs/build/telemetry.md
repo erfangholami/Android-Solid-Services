@@ -136,7 +136,7 @@ A session that dies on a stranger's phone cannot be debugged from a stack trace 
 received. The library therefore has to be observable in production — but an SDK that ships an
 analytics dependency makes that dependency, and its privacy posture, every consumer's problem.
 `Telemetry` is the seam that squares this: one object in `Shared`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/telemetry/Telemetry.kt:125`)
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/telemetry/Telemetry.kt:127`)
 through which every signal the library emits passes, and behind which there is nothing until the
 host application installs a `TelemetrySink`. No sink, no dependency, no bytes leaving the
 process. The library never knows which backend it is talking to — Firebase, Sentry,
@@ -164,14 +164,14 @@ exist only in process and leave it only through whatever sink the host installed
 | `install(sink)` / `uninstall()` | Sets the destination for all subsequent signals; uninstall restores the built-in no-op. The most recently installed sink wins. |
 | `isInstalled` | Whether anything other than the no-op is installed. |
 | `startSpan(name)` | A timed unit of work; returns a no-op span when no sink is installed, so callers never null-check. |
-| `startNetworkSpan(url, method)` | A timed outbound HTTP request. `url` is the request *origin* only — callers strip the path, query and fragment before reporting, because pod URLs identify the user (`Telemetry.kt:82`). |
+| `startNetworkSpan(url, method)` | A timed outbound HTTP request. `url` is the request *origin* only — callers strip the path, query and fragment before reporting, because pod URLs identify the user. |
 | `recordException(throwable, attributes)` | A handled, non-fatal error with contextual attributes; map and vararg overloads. |
 | `log(message)` | A breadcrumb attached to subsequent reports. |
 | `setKey(key, value)` | A key/value pair attached to subsequent reports. |
 
 Every member is thread-safe and none ever throws: an exception raised by the installed sink is
 swallowed rather than propagated into SDK code, and the span factories fall back to no-op span
-objects when the sink fails (`Telemetry.kt:148`). A broken monitoring backend can lose signals;
+objects when the sink fails. A broken monitoring backend can lose signals;
 it cannot break a login.
 
 #### The span contracts
@@ -181,13 +181,13 @@ it cannot break a login.
 `setResponsePayloadSize`, `setResponseContentType`, `putAttribute` and `stop`. The privacy rule
 is stated on the contract itself: attributes are low-cardinality labels, and user-identifying
 data — WebIDs, pod resource paths, tokens — must never be passed, because sinks forward
-attributes to third-party backends (`Telemetry.kt:14`).
+attributes to third-party backends.
 
 #### `traced` and the attribute vocabulary
 
-`traced(name) { … }` (`Telemetry.kt:213`) runs a block inside a span, marks
+`traced(name) { … }` runs a block inside a span, marks
 `outcome=success/error`, reports a thrown exception with the span's name attached, and always
-stops the span. `TelemetryAttribute` (`Telemetry.kt:232`) fixes the names the library reports —
+stops the span. `TelemetryAttribute` fixes the names the library reports —
 `outcome`, `span`, `operation`, `calling_app`, `error_type`, `host`, `method` — so dashboards
 built on one release survive the next.
 
@@ -219,7 +219,7 @@ sink has to be consent-gated.
 Once a sink is in, every pod request arrives as a network span: `SolidHttpClient.send` opens it
 with origin and method before the call, sets the request body size, then the status code,
 response size and content type, and stops it in a `finally` so transport failures are timed too
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/transport/SolidHttpClient.kt:81`).
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/SolidHttpClient.kt`).
 Logins and token refreshes arrive as the `solid_auth_login` and `solid_auth_refresh` spans.
 Handled failures arrive through `recordException` with `operation` attributes; breadcrumbs
 arrive through `log` and attach to whatever report comes next. In the IPC host, every AIDL call
@@ -237,39 +237,38 @@ The full span inventory:
 
 | Span | Attributes and measurements | Site |
 |---|---|---|
-| network span (every pod request) | origin, method; request and response bytes; status code; response content type | `SolidHttpClient.kt:81` |
-| `solid_auth_login` | `outcome`; on failure `stage` (`token_exchange`, `no_id_token`, `id_token_validation`, `issuer_mismatch`) and the OAuth `auth_error` code; on success the issuer host and `refresh_token` present/absent | `AuthenticatorImplementation.kt:160` |
-| `solid_auth_refresh` | issuer host, `forced`; `outcome` `success` / `terminal` / `transient`; `rt_rotation` (`rotated`, `reissued_same`, `unrotated`) | `TokenRefreshCoordinator.kt:273` |
+| network span (every pod request) | origin, method; request and response bytes; status code; response content type | `SolidHttpClient.kt` |
+| `solid_auth_login` | `outcome`; on failure `stage` (`token_exchange`, `no_id_token`, `id_token_validation`, `webid_profile`, `issuer_mismatch`, `storage`) and the OAuth `auth_error` code; on success the issuer host and `refresh_token` present/absent | `SignIn.kt` |
+| `solid_auth_refresh` | issuer host, `forced`; `outcome` `success` / `terminal` / `transient`; `rt_rotation` (`rotated`, `reissued_same`, `unrotated`) | `TokenRefreshCoordinator.kt` |
 
 The `recordException` inventory:
 
 | `operation` | Extra attributes | Raised when |
 |---|---|---|
-| `solid.http` | `error_type` (exception class name) | a non-I/O throwable escapes a request (`SolidHttpClient.kt:668`) — a request refused because the WebID has no usable session (`SolidError.NotAuthenticated`) is a breadcrumb instead (`:667`) |
-| `solid.auth.refresh` | `auth_error`, issuer host | a refresh fails terminally — `invalid_grant` / `invalid_client` (`TokenRefreshCoordinator.kt:316`) |
-| `solid.auth.expiry` | `auth_error`, `reason=no_refresh_token`, issuer host | the access token is spent and there is no refresh token (`TokenRefreshCoordinator.kt:372`) |
-| `solid.auth.profile_store` | `auth_error` ∈ `store_init_failed`, `store_decrypt_failed` (+ `strikes`), `store_corrupt`, `store_wiped`, `store_key_unrecoverable` | the encrypted profile store misbehaves (`ProfileManager.kt:124`, `UserRepositoryImplementation.kt:69`, `:100`, `:160`, `KeystoreCipher.kt:70`) |
-| `solid.auth.dpop_key` | `auth_error=dpop_key_unrecoverable` | a DPoP key exists in the Keystore but cannot be loaded (`DPoPGenerator.kt:202`) |
-| `aidl.dispatch` / `aidl.callback` | `error_type`, `calling_app` / `callback_method` | an uncaught throwable in a host binder, or a callback the calling app can no longer receive (`host/.../dispatch/AidlDispatch.kt`) |
-| `host.grants.decode` | — | the host's grant store holds a value that no longer parses; it reads as no grants (`host/.../grant/DataStoreAppGrantStore.kt`) |
+| `solid.http` | `error_type` (exception class name) | a non-I/O throwable escapes a request (`SolidHttpClient.kt`) — a request refused because the WebID has no usable session (`SolidError.NotAuthenticated`) is a breadcrumb instead |
+| `solid.auth.refresh` | `auth_error`, issuer host | a refresh fails terminally — `invalid_grant` / `invalid_client` (`TokenRefreshCoordinator.kt`) |
+| `solid.auth.expiry` | `auth_error`, `reason=no_refresh_token`, issuer host | the access token is spent and there is no refresh token (`TokenRefreshCoordinator.kt`) |
+| `solid.auth.profile_store` | `auth_error` ∈ `store_init_failed`, `store_corrupt`; only on Android also `store_decrypt_failed` (+ `strikes`), `store_quarantined` (+ `preserved`), `store_key_unrecoverable` | the store of the accounts misbehaves (`ProfileManager.kt`; on Android `ProfileListSerializer.kt`, `DataStoreSessionStore.kt` and `KeystoreCipher.kt`; on iOS `KeychainSessionStore.kt`) |
+| `solid.auth.dpop_key` | `auth_error=dpop_key_unrecoverable` | a DPoP key exists on the device but cannot be loaded (`KeystoreProofKeys.kt`, `KeychainProofKeys.kt`) |
+| `aidl.dispatch` / `aidl.callback` | `error_type`, `calling_app` / `callback_method` | an uncaught throwable in a host binder, or a callback the calling app can no longer receive (`host/src/main/java/com/erfangholami/androidsolidservices/host/dispatch/AidlDispatch.kt`) |
+| `host.grants.decode` | — | the host's grant store holds a value that no longer parses; it reads as no grants (`host/src/main/java/com/erfangholami/androidsolidservices/host/grant/DataStoreAppGrantStore.kt`) |
 
 Breadcrumbs (`Telemetry.log`) narrate the decisions between those events: whether a 401 was kept
 as an authorization outcome or converted into a forced token refresh, with the request origin
-and the `WWW-Authenticate` value truncated to 60 characters (`SolidHttpClient.kt:770`, `:776`), and
-a forced refresh that fails, after which the 401 is returned as it stands (`:782`);
-transient refresh failures by OAuth error code (`TokenRefreshCoordinator.kt:340`); token-endpoint
-429 backoff in seconds (`:429`) and forced-refresh suppression (`:415`); the authorization
-response's error code when a login is abandoned (`AuthenticatorImplementation.kt:156`); JWKS
-refetch falling back to cached keys, by issuer host and cache age (`IdTokenVerifier.kt:61`,
-`:67`); DPoP signing retries after a Keystore operation prune (`DPoPGenerator.kt:111`); the
-generation of the profile-store key and of a DPoP key — the latter naming its Keystore alias,
-which is built from a random per-login identifier, not from the WebID
-(`KeystoreCipher.kt:57`, `DPoPGenerator.kt:209`, `AuthenticatorImplementation.kt:121`); the
-active-account reconciler moving, clearing or ignoring a stale emission, with profile *counts*
-only (`ProfileManager.kt:159`, `:177`, `:186`); and I/O transport failures as exception class
-plus message (`SolidHttpClient.kt:666`), and a request refused for lack of a signed-in session
-(`:667`). The one `setKey` call site is the IPC host stamping
-`calling_app` (`AidlDispatch.kt:40`).
+and the `WWW-Authenticate` value truncated to 60 characters, and a forced refresh that fails, after
+which the 401 is returned as it stands (`HttpExchange.kt`); the status and the OAuth error code of a
+token endpoint that refuses, and a provider that gives no answer (`OidcClient.kt`); transient refresh
+failures by OAuth error code (`TokenRefreshCoordinator.kt`); token-endpoint 429 backoff in seconds and
+forced-refresh suppression (`RefreshPolicy.kt`); the authorization response's error code when a login is
+abandoned (`SignIn.kt`); JWKS refetch falling back to cached keys, by issuer host and cache age
+(`IdTokenVerifier.kt`); DPoP signing retries after a Keystore operation prune, the generation of a DPoP
+key, and a key that the device does not delete (`KeystoreProofKeys.kt`, `KeychainProofKeys.kt`). The
+breadcrumb about a new key has its name on the device, which is a random identifier for each login and
+not the WebID. On iOS, a breadcrumb says why a key is not in the Secure Enclave. The active-account
+reconciler reports that it moved or cleared the active account, with profile *counts* only
+(`ProfileManager.kt`). An I/O transport failure is the exception class plus the message, and a request
+without a signed-in session has a line of its own (`SolidHttpClient.kt`). The one `setKey` call site is the
+IPC host stamping `calling_app` (`AidlDispatch.kt`).
 
 </details>
 
@@ -281,30 +280,33 @@ This is the load-bearing half, and each rule is visible at a call site:
 
 - **Tokens, never, in any form.** Access, refresh and ID tokens, DPoP proofs and key material
   appear in no span, attribute, breadcrumb or exception attribute. Where the auth log needs to
-  correlate token rotation it uses logcat with `tokenFp` fingerprints — compare the `Log.i` at
-  `TokenRefreshCoordinator.kt:266`, which fingerprints the refresh token, with the span two
-  lines later, which reports only the issuer host and a `forced` flag. `rt_rotation` reports
-  *that* rotation happened, not anything about the token.
+  correlate token rotation it uses the log of the device with fingerprints (`tokenFp`). Compare the log
+  lines in `TokenRefreshCoordinator.kt`, which fingerprint the refresh token, with the span next to them,
+  which reports only the issuer host and a `forced` flag. `rt_rotation` reports *that* rotation happened,
+  not anything about the token.
 - **Full resource URLs, never.** Network spans carry `telemetryOrigin()` — lowercased scheme,
   host and explicit port, with path, query, fragment and userinfo all dropped, and hostless URIs
   degrading to `scheme://unknown` rather than leaking what follows the scheme
-  (`api/src/main/java/com/erfangholami/androidsolidservices/api/transport/TelemetryOrigin.kt:5`).
+  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/TelemetryOrigin.kt`).
   The 401 breadcrumbs likewise report `scheme://authority` only. A pod path like
   `/private/2026/health/…` is user data; the host is enough to tell providers apart.
 - **WebIDs, never — a host suffices.** Wherever a WebID is in hand, what crosses the seam is the
-  issuer host (`issuerHost`, with an `unknown` fallback — `TokenRefreshCoordinator.kt:351`) or a
-  bare count. The reconciler is the clearest example: its logcat lines name the WebIDs being
-  moved between, while the parallel telemetry breadcrumbs say `profiles=N`
-  (`ProfileManager.kt:172` versus `:177`). The one identity that is reported by design is the
+  issuer host (`issuerHost`, with an `unknown` fallback — `TokenRefreshCoordinator.kt`) or a
+  bare count. The reconciler is the clearest example: its lines in the log of the device name the WebIDs
+  being moved between, while the parallel telemetry breadcrumbs say `profiles=N`
+  (`ProfileManager.kt`). The one identity that is reported by design is the
   `calling_app` package name over IPC — attribution to an app, not to a person.
 - **Server strings are truncated.** The `WWW-Authenticate` header is cut to 60 characters before
-  it enters a breadcrumb (`SolidHttpClient.kt:770`). OAuth `errorDescription` strings go to
-  logcat only; telemetry gets the error *code* (`TokenRefreshCoordinator.kt:334` versus `:340`).
+  it enters a breadcrumb (`HttpExchange.kt`). The breadcrumbs of the sign-in have the OAuth error *code*
+  and not its description.
 - **No pod content, ever.** Document bodies, RDF, contact fields and ticket fields appear at no
-  call site; response *sizes* are reported, response bytes are not.
+  call site; response *sizes* are reported, response bytes are not. An error of a parser names the line
+  and the column, and it never shows text of the document. The same is true for the file with the
+  sessions: its report has no text of the file.
 
 One boundary is stated honestly rather than papered over: `recordException` hands the
-`Throwable` itself to the sink, message included, and the `solid.http` transport breadcrumb
+`Throwable` itself to the sink, message included. The exception of a refused refresh has the
+description that the provider sent. The `solid.http` transport breadcrumb
 carries the `IOException`'s own message — which, coming from OkHttp, can name the host it could
 not reach. The invariants above are enforced on everything the library composes: every span
 name, attribute, key and breadcrumb string. Solid Share's Firebase sink additionally clamps
@@ -337,7 +339,7 @@ attribute values to 100 characters and sanitises names on its side of the seam.
 <summary>Tests</summary>
 
 
-`Shared/src/test/java/com/erfangholami/androidsolidservices/shared/telemetry/TelemetryTest.kt`
+`Shared/src/commonTest/kotlin/com/erfangholami/androidsolidservices/shared/telemetry/TelemetryTest.kt`
 pins the seam's guarantees: nothing is installed by default; signals are discarded until a sink
 is installed; an installed sink receives logs, keys and exceptions with their attributes;
 uninstall goes quiet again; a hostile sink that throws on every call never reaches the caller
@@ -345,7 +347,7 @@ and still yields usable span objects; `traced` marks success, marks failure with
 attached and rethrows the block's own exception even when the sink is hostile; and the most
 recently installed sink wins.
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/transport/TelemetryOriginTest.kt` pins
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/transport/TelemetryOriginTest.kt` pins
 the redaction rule segment by segment: the container path, query and fragment are dropped;
 userinfo never survives; a non-default port is kept so providers stay distinguishable; scheme
 and host are lowercased so one provider is one bucket; a hostless URI degrades to `unknown`

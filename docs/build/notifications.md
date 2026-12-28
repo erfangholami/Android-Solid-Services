@@ -199,11 +199,11 @@ One LDN inbox per account, a plain LDP container whose members are the notificat
 ```
 
 The names are server-allocated from a `Slug` hint
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/notifications/implementation/InboxNotifier.kt:139`);
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/notifications/implementation/InboxNotifier.kt:139`);
 the prefixes come from the active profile's `NotificationSlugs`. The inbox is advertised with an
 `ldp:inbox` triple on the WebID — or, when the WebID document is not writable (Inrupt manages
 its own), on the first writable extended profile document
-(`NotificationsManagerImplementation.kt:332`).
+(`NotificationsManagerImplementation.kt:281`).
 
 An `as:Offer` is one activity document. For a typed entity share, `InboxNotifier` appends a
 description of the `as:object` — its RDF class and human title — so the receiver can render
@@ -258,7 +258,7 @@ an Accept back to the request it answers, `as:summary` carrying a rejection rati
 `decision-*` items are the owner's own Accept/Reject mirrored into their *own* inbox as a
 read-only memo of the decision; the reader tells them apart from a genuine incoming
 accept/reject purely by the actor being the inbox owner
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/sharing/ShareNotificationType.kt:26`).
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareNotificationType.kt:26`).
 
 The `acl:mode` triple on the activity is a WAC term inside an AS2 activity — an extension, not
 vocabulary invention. New notifications always carry it; a legacy `solidshare:mode` string
@@ -272,7 +272,7 @@ literal is still accepted on read (`ShareNotificationRDF.mode`).
 
 #### `NotificationsManager` — the sharing semantics
 
-`api/src/main/java/com/erfangholami/androidsolidservices/api/notifications/NotificationsManager.kt:30`,
+`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/notifications/NotificationsManager.kt:30`,
 obtained via `getInstance(authenticator | resourceManager, profile)`. Every verb returns
 `SolidResult`.
 
@@ -296,14 +296,14 @@ which treat them as best-effort: the WAC/ACP grant is the access relationship, t
 is the courtesy, and a share succeeds even when its notification cannot be delivered.
 
 `ShareNotification`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/sharing/ShareNotification.kt:17`)
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareNotification.kt:17`)
 carries the notification URI, the `ShareNotificationType`, actor, resource, mode, summary,
 published timestamp, the target WebID (meaningful for decision memos), and — for typed entity
 shares — `resourceType` and `resourceName` read off the object description.
 
 #### `NotificationTransport` — the protocol layer
 
-`api/src/main/java/com/erfangholami/androidsolidservices/api/notifications/NotificationTransport.kt:30`
+`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/notifications/NotificationTransport.kt:30`
 is public precisely so other domains — a chat message, a comment, a follow request — can ride
 the same machinery without inheriting sharing semantics.
 
@@ -336,34 +336,32 @@ socket does not survive Doze, which is why it complements rather than replaces i
 
 1. `sendOffer` encodes the resource IRI and hands off to `InboxNotifier.postOffer`
    (`InboxNotifier.kt:25`).
-2. `InboxDiscovery.resolveInboxOf(receiver, sender)` (`InboxDiscovery.kt:30`) finds the
+2. `InboxDiscovery.resolveInboxOf(receiver, sender)` (`InboxDiscovery.kt:32`) finds the
    receiver's inbox by following advertisements, never guessing a path: an anonymous read of the
    receiver's profile for `ldp:inbox`, then an anonymous `HEAD` for a `Link: rel="…ldp#inbox"`
    header, then each extended profile document (`rdfs:seeAlso` / `foaf:isPrimaryTopicOf`) read
    anonymously and, failing that, with the sender's session.
 3. The body is built — envelope plus, for a typed share, the object description — and POSTed as
    Turtle (`text/turtle`) with `Slug: solidshare-offer-{uuid}`
-   (`InboxNotifier.kt:131`, `NotificationTransportImplementation.kt:77`).
+   (`InboxNotifier.kt:131`, `NotificationTransportImplementation.kt:73`).
 4. The outcome collapses into `InboxPostResult` (`InboxNotifier.kt:323`) — success with the
    `Location`, or `NoInbox` / `Unauthorized` / `Forbidden` / `HttpError` / `NetworkError` — which
    the manager maps onto `SharingException` variants.
 
 #### Reading the inbox
 
-`InboxReader.listNotifications` (`InboxReader.kt:33`) resolves the reader's own inbox
+`InboxReader.listNotifications` (`InboxReader.kt:36`) resolves the reader's own inbox
 (`InboxDiscovery.resolveOwnInbox`, authenticated this time), lists the container, and parses
 each member as a `ShareNotificationRDF`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/sharing/ShareNotificationRDF.kt:36`).
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/sharing/ShareNotificationRDF.kt:36`).
 Only `as:Offer`, `as:Update`, `as:Accept`, `as:Undo` and `as:Reject` are recognised; anything
 else — including other apps' LDN traffic — parses to a null type and is skipped, and each item
 is wrapped in its own `runCatching` so one malformed notification never fails the listing.
-Parsing needs no network: the Activity Streams 2.0 `@context` every notification names is served
-from a copy bundled in `Shared`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/jsonld/JsonLdContexts.kt`),
-and any other remote context is fetched once and kept in an in-memory cache, so an inbox read does
-not depend on `www.w3.org` answering. An
+Parsing needs no network: the Activity Streams 2.0 `@context` every notification names is a part of
+`rdf-jsonld`, and any other remote context is fetched once and kept in an in-memory cache, so an
+inbox read does not depend on `www.w3.org` answering. An
 Accept or Reject whose actor is the inbox owner becomes `DECISION_GRANTED` /
-`DECISION_REJECTED` (`InboxReader.kt:133`). The mode is the strongest of the `acl:mode` IRIs,
+`DECISION_REJECTED` (`InboxReader.kt:126`). The mode is the strongest of the `acl:mode` IRIs,
 falling back to the profile's legacy literal. Typed entity shares surface through
 `ShareNotificationRDF.objectType()` and `objectName()` (`ShareNotificationRDF.kt:96`,
 `ShareNotificationRDF.kt:106`), which read `rdf:type` and `schema:name` off the `as:object`
@@ -373,44 +371,44 @@ Listing is a pure read: it does not delete inbox items (the inbox is the durable
 `deleteNotification` is the explicit dismissal) and it does not itself rewrite the
 received-shares index. The mirror is the caller's second step:
 `SharingManager.syncReceivedShares(webId, notifications)`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/SharingManager.kt:310`)
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/SharingManager.kt:316`)
 takes the already-gated batch, collapses it to the newest presence-changing event per
 `(owner, resource)` — grant beats revoke on a timestamp tie
-(`SharingManagerImplementation.kt:436`) — then applies OFFER/ACCEPTED/UPDATED as add-or-update
-and UNDO as removal (`ReceivedSharesEngine.kt:167`), so one inbox read feeds both the
+(`SharingManagerImplementation.kt:417`) — then applies OFFER/ACCEPTED/UPDATED as add-or-update
+and UNDO as removal (`ReceivedSharesEngine.kt:169`), so one inbox read feeds both the
 notifications feed and the "shared with me" view.
 
 #### The anti-impersonation gate
 
 An LDN inbox is world-appendable by design, so "the actor says they shared this" proves
 nothing: anyone can POST an Offer naming any actor and any resource. Before a notification is
-surfaced, `InboxReader.actorMatchesOwner` (`InboxReader.kt:209`) demands evidence that the
+surfaced, `InboxReader.actorMatchesOwner` (`InboxReader.kt:202`) demands evidence that the
 claimed actor actually controls the resource:
 
 1. **`solid:owner` first.** A `HEAD` of the resource as the reader; if the server sends a
    `Link: rel="solid:owner"` header (`SolidMetadata.ownerUri`), that WebID must equal the
    claimed actor — decisive in both directions, kept or dropped.
 2. **Declared storage otherwise.** The claimed actor's WebID profile is read and the resource
-   must sit under one of its `pim:storage` roots (`InboxReader.kt:275`): the canonical resource
+   must sit under one of its `pim:storage` roots (`InboxReader.kt:252`): the canonical resource
    IRI starts with the storage root, the resource host equals the storage host, and the storage
    host is **same-site** with the WebID host — same registrable suffix, not same host
-   (`InboxReader.kt:339`). Same-site is what admits the legitimate multi-domain split
+   (`InboxReader.kt:302`). Same-site is what admits the legitimate multi-domain split
    (`id.provider.example` identity, `storage.provider.example` storage) while the storage-prefix
    check still stops a tenant on a shared host from forging offers about a neighbour's data.
 
 The foreign actor's profile is fetched with `readPublic` first and the authenticated session
-only as a fallback (`InboxReader.kt:308`), and that order is load-bearing: some identity hosts
+only as a fallback (`InboxReader.kt:279`), and that order is load-bearing: some identity hosts
 — Inrupt's `id.inrupt.com` among them — refuse an authenticated read of a foreign WebID profile
 with a 401 while serving the same document anonymously, so authenticating first silently
 dropped every notification from those actors.
 
-Two kinds skip the gate (`InboxReader.kt:150`): the reader's own decision memos, and an
+Two kinds skip the gate (`InboxReader.kt:143`): the reader's own decision memos, and an
 incoming `as:Reject` — a rejection confers no access, so forging one gains nothing, and the
 reader frequently cannot probe a resource it has just been denied.
 
 `listRequests` gates differently: an `interop:AccessRequest` is only surfaced when the
 requested resource belongs to the *reader* — under the reader's own declared storage, or on the
-reader's WebID host (`InboxReader.kt:242`). A request about somebody else's resource is noise.
+reader's WebID host (`InboxReader.kt:231`). A request about somebody else's resource is noise.
 
 </details>
 
@@ -420,38 +418,38 @@ reader's WebID host (`InboxReader.kt:242`). A request about somebody else's reso
 
 - **No inbox discoverable on send** — `InboxPostResult.NoInbox` becomes
   `SharingException.NoInbox` ("No ldp:inbox advertised…",
-  `api/src/main/java/com/erfangholami/androidsolidservices/api/exceptions/SharingException.kt:51`).
+  `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/exceptions/SharingException.kt:51`).
   `SharingManager` ignores it: the grant already stands, and the receiver can still discover the
   share by probing access. The notifier never provisions somebody else's inbox — `ensureInbox`
   is strictly for one's own account.
 - **Append-only is the working state, not a failure.** Senders POST blind and never read the
   target inbox. On the reader's side, a 401/403 reading one's *own* inbox is loud —
-  `SharingException.InboxUnauthorized` / `InboxForbidden` (`InboxReader.kt:84`) — because that
+  `SharingException.InboxUnauthorized` / `InboxForbidden` (`InboxReader.kt:87`) — because that
   is a misconfiguration, not a policy; any other read error lists as empty. `ensureInbox`
-  re-asserts public `acl:Append` on every call (`NotificationsManagerImplementation.kt:203`), so
+  re-asserts public `acl:Append` on every call (`NotificationsManagerImplementation.kt:152`), so
   an inbox created before the grant existed, or by another client, is repaired. The grant is
-  write-only on both backends — `includeImpliedModes = false` (`InboxProvisioner.kt:43`) skips
+  write-only on both backends — `includeImpliedModes = false` (`InboxProvisioner.kt:44`) skips
   the sharing UI's implied `acl:Read`, since WAC's `acl:Append` suffices to create a member and
   LDN gates writing, not reading.
 - **An actor whose profile will not resolve** fails closed. When neither the anonymous nor the
   authenticated profile read succeeds and no `solid:owner` header vouches for the resource, the
   storage check cannot run and the notification is dropped and logged
-  (`InboxReader.kt:308`). Unverifiable is treated as forged.
+  (`InboxReader.kt:279`). Unverifiable is treated as forged.
 - **Multi-domain pods once broke the gate.** The earlier check required the resource host to
   equal the WebID host, which dropped every legitimate notification from ESS-style deployments
   that split identity and storage across sibling subdomains. The fix is the current two-step
   gate — `solid:owner` first, then declared-`pim:storage` matching with the same-site rather
   than same-host comparison — and `InboxReaderGateTest` pins the ESS-style split as kept.
-- **`compactInbox` deletes best-effort** (`NotificationsManagerImplementation.kt:75`): a
+- **`compactInbox` deletes best-effort** (`NotificationsManagerImplementation.kt:73`): a
   cancelled Offer/Undo pair for the same `(actor, resource)` deletes both sides, an age cutoff
   removes stale items, per-item delete failures are logged and skipped, unrecognised foreign
   notifications are left alone, and an item without `as:published` is never deleted by age —
   only by pair-cancellation.
 - **`subscribe` fails early and typed**: without an authenticated session, or when the pod's
   storage description advertises no `WebSocketChannel2023` service, it returns a failure rather
-  than a dead Flow (`NotificationTransportImplementation.kt:155`). Channel negotiation retries a
+  than a dead Flow (`NotificationTransportImplementation.kt:94`). Channel negotiation retries a
   401 once with a forced token refresh, honours DPoP nonces, and gives up after three attempts
-  (`WebSocketChannel2023Client.kt:35`); undecodable frames are dropped, and socket failure
+  (`WebSocketChannel2023Client.kt:52`); undecodable frames are dropped, and socket failure
   closes the Flow with the cause.
 
 </details>
@@ -461,7 +459,7 @@ reader's WebID host (`InboxReader.kt:242`). A request about somebody else's reso
 
 
 - **`ShareNotificationProfile`**
-  (`api/src/main/java/com/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile.kt:19`)
+  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/notifications/ShareNotificationProfile.kt:19`)
   — the only two SolidShare-specific conventions in the layer, made pluggable: the legacy
   mode-literal vocabulary accepted on read, and the `Slug` prefixes written on send. The wire
   shape itself is standards-based (AS2 + WAC `acl:mode` + SAI `interop:AccessRequest`), so
@@ -474,7 +472,7 @@ reader's WebID host (`InboxReader.kt:242`). A request about somebody else's reso
   own class IRI and display name and the reader surfaces both without changes.
 - **Live channels** — `subscribe` is the seam for foreground reactivity. Only
   `WebSocketChannel2023` is implemented; the other channel types are named in
-  `Shared/src/main/java/com/erfangholami/androidsolidservices/shared/vocab/Notify.kt:8` but
+  `Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/vocab/Notify.kt:8` but
   deliberately not built: webhooks need a public endpoint a phone does not have, and for a
   foreground-only complement to polling one channel type suffices.
 - **Background push is deliberately absent.** The sharing layer polls (the KDoc on
@@ -488,7 +486,7 @@ reader's WebID host (`InboxReader.kt:242`). A request about somebody else's reso
 <summary>Tests</summary>
 
 
-All under `api/src/test/java/com/erfangholami/androidsolidservices/api/notifications/`, on a
+All under `api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/notifications/`, on a
 `FakeSolidResourceManager` fixture with injectable `onRead` / `onReadPublic` / `onHead`
 lambdas.
 
@@ -509,9 +507,8 @@ nothing is advertised, a listing that surfaces read errors without throwing, and
 (`notify:receiveFrom` extraction) and that pushed frames decode into `RawNotification`s.
 `RawNotificationParserTest.kt` and `RawNotificationTest.kt` pin the envelope: AS2 field
 extraction, `as:inReplyTo`, empty documents, preferring an AS2-typed subject over a blank node,
-and `objectsOf` scoping to the activity subject. `JsonLdContextsTest.kt` pins that the bundled
-Activity Streams context answers without the remote loader and that an AS2 notification parses
-through it. `SolidShareNotificationProfileTest.kt` pins
+and `objectsOf` scoping to the activity subject. `JsonLdFormatTest.kt` in `rdf-jsonld` pins that the
+bundled Activity Streams context needs no network. `SolidShareNotificationProfileTest.kt` pins
 that the default profile reproduces SolidShare's literals and slugs exactly and that a custom
 profile rebrands them.
 
@@ -532,7 +529,7 @@ profile rebrands them.
 - [Activity Streams 2.0 Core](https://www.w3.org/TR/activitystreams-core/) and
   [Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/) — the activity envelope and
   the Offer/Update/Accept/Undo/Reject types
-  (`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/vocab/AS.kt:9`). Two
+  (`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/vocab/AS.kt:9`). Two
   deliberate deviations: `as:Undo` targets the resource rather than the prior activity, and
   WAC `acl:mode` rides on the activity as an extension predicate.
 - [WebSocketChannel2023](https://solid.github.io/notifications/websocket-channel-2023) — the

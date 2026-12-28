@@ -134,11 +134,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # The tests of the RDF modules hold the W3C test suites. These tests and the common tests of
+      # Shared also run on iOS in the job below.
       - name: Run unit tests
         run: >-
           ./gradlew
-          :Shared:testDebugUnitTest
-          :api:testDebugUnitTest
+          :rdf-core:jvmTest
+          :rdf-turtle:jvmTest
+          :rdf-jsonld:jvmTest
+          :Shared:testAndroidHostTest
+          :ipc:testDebugUnitTest
+          :api:testAndroidHostTest
           :client:testDebugUnitTest
           :host:testDebugUnitTest
           $GRADLE_ARGS
@@ -148,6 +154,63 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: ignore
+
+  # Only a Mac can link and run a test for iOS. The other jobs need none: Kotlin compiles the iOS
+  # libraries on Linux too.
+  ios:
+    name: Unit tests (iOS simulator)
+    needs: release-push
+    if: needs.release-push.outputs.proceed == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Kotlin/Native cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # The tests of the Keychain need a simulator that runs already. Without one, they do nothing.
+      - name: Start a simulator
+        run: |
+          DEVICE=$(xcrun simctl create library-tests "iPhone 16")
+          xcrun simctl bootstatus "$DEVICE" -b
+          echo "IOS_DEVICE=$DEVICE" >> "$GITHUB_ENV"
+
+      - name: Run unit tests on the iOS simulator
+        run: ./gradlew iosSimulatorArm64Test -PiosDevice="$IOS_DEVICE"
+
+      # The sample uses the library like an app does: from Swift, through a framework.
+      - name: Build the iOS sample
+        run: >-
+          xcodebuild build-for-testing
+          -project ios-sample/SolidSample.xcodeproj
+          -scheme SolidSample
+          -destination "id=$IOS_DEVICE"
+
+      - name: Upload iOS test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-reports
           path: |
             **/build/reports/tests/
             **/build/test-results/
@@ -179,8 +242,9 @@ jobs:
       - name: Lint
         run: >-
           ./gradlew
-          :Shared:lintDebug
-          :api:lintDebug
+          :Shared:lintAndroidMain
+          :ipc:lintDebug
+          :api:lintAndroidMain
           :client:lintDebug
           :host:lintDebug
           $GRADLE_ARGS
@@ -236,11 +300,20 @@ jobs:
       - name: Assemble
         run: >-
           ./gradlew
-          :Shared:assembleDebug
-          :api:assembleDebug
+          :rdf-core:assemble
+          :rdf-turtle:assemble
+          :rdf-jsonld:assemble
+          :Shared:assemble
+          :ipc:assembleDebug
+          :api:assemble
           :client:assembleDebug
           :host:assembleDebug
           $GRADLE_ARGS
+
+      # An accidental change of the public API fails here. `./gradlew updateKotlinAbi` records an
+      # intentional one.
+      - name: Check the public API of the multiplatform modules
+        run: ./gradlew checkKotlinAbi $GRADLE_ARGS
 
       # Catches broken KDoc here rather than when Deploy Docs runs on main.
       - name: Build API reference

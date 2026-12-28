@@ -14,6 +14,8 @@ import com.erfangholami.androidsolidservices.shared.model.grant.AppGrant
 import com.erfangholami.androidsolidservices.shared.model.grant.GrantEntry
 import com.erfangholami.androidsolidservices.shared.model.grant.GrantTarget
 import com.erfangholami.androidsolidservices.shared.model.profile.WebId
+import com.erfangholami.androidsolidservices.shared.model.resource.SolidContainer
+import com.erfangholami.androidsolidservices.shared.model.resource.SolidRDFResource
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,7 @@ import kotlin.reflect.jvm.kotlinFunction
 
 const val ALICE = "https://alice.pod/profile/card#me"
 const val CALLER = "com.example.notes"
+private const val CONTAINER = "https://alice.pod/notes/"
 
 fun grant(
     vararg entries: GrantEntry,
@@ -180,12 +183,12 @@ inline fun <reified T : Any> recording(recorder: Recorder, overrides: Map<String
             "equals" -> proxy === args?.firstOrNull()
             else -> {
                 recorder.calls += method.name
-                if (overrides.containsKey(method.name)) overrides[method.name] else cannedAnswer(method)
+                if (overrides.containsKey(method.name)) overrides[method.name] else cannedAnswer(method, args)
             }
         }
     } as T
 
-fun cannedAnswer(method: Method): Any? {
+fun cannedAnswer(method: Method, args: Array<out Any?>?): Any? {
     val function = method.kotlinFunction ?: return null
     val returnType = function.returnType
     if (returnType.classifier != SolidResult::class) return null
@@ -196,7 +199,11 @@ fun cannedAnswer(method: Method): Any? {
         Int::class -> 0
         Unit::class -> Unit
         List::class -> emptyList<Any>()
-        else -> null
+        else -> when (args?.firstNotNullOfOrNull { it as? Class<*> }) {
+            SolidContainer::class.java -> SolidContainer(CONTAINER, "text/turtle", emptyList())
+            SolidRDFResource::class.java -> SolidRDFResource(CONTAINER, "text/turtle", emptyList(), null)
+            else -> null
+        }
     }
     return SolidResult.Success(value)
 }

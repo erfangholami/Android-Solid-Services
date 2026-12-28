@@ -1,0 +1,147 @@
+public final class com/erfangholami/androidsolidservices/rdf/Iri {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/rdf/Iri$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthority ()Ljava/lang/String;
+	public final fun getFragment ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getOrigin ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getPort ()Ljava/lang/Integer;
+	public final fun getQuery ()Ljava/lang/String;
+	public final fun getScheme ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isAbsolute ()Z
+	public final fun resolve (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/rdf/Iri;
+	public fun toString ()Ljava/lang/String;
+	public final fun withoutFragment ()Lcom/erfangholami/androidsolidservices/rdf/Iri;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/Iri$Companion {
+	public final fun isAbsolute (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/rdf/Iri;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfDocumentRequiredException : com/erfangholami/androidsolidservices/rdf/RdfException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getIri ()Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/rdf/RdfDocumentSource {
+	public abstract fun find (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfDocumentSource$None : com/erfangholami/androidsolidservices/rdf/RdfDocumentSource {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/rdf/RdfDocumentSource$None;
+	public fun find (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public class com/erfangholami/androidsolidservices/rdf/RdfException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/rdf/RdfFormat {
+	public abstract fun getMediaTypes ()Ljava/util/List;
+	public fun getReader ()Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
+	public fun getWriter ()Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfFormat$DefaultImpls {
+	public static fun getReader (Lcom/erfangholami/androidsolidservices/rdf/RdfFormat;)Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
+	public static fun getWriter (Lcom/erfangholami/androidsolidservices/rdf/RdfFormat;)Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfFormats {
+	public fun <init> (Ljava/util/List;)V
+	public fun <init> ([Lcom/erfangholami/androidsolidservices/rdf/RdfFormat;)V
+	public final fun canRead (Ljava/lang/String;)Z
+	public final fun canWrite (Ljava/lang/String;)Z
+	public final fun getAcceptHeader ()Ljava/lang/String;
+	public final fun getFormats ()Ljava/util/List;
+	public final fun plus (Lcom/erfangholami/androidsolidservices/rdf/RdfFormat;)Lcom/erfangholami/androidsolidservices/rdf/RdfFormats;
+	public final fun read (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfReadOptions;)Ljava/util/List;
+	public static synthetic fun read$default (Lcom/erfangholami/androidsolidservices/rdf/RdfFormats;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfReadOptions;ILjava/lang/Object;)Ljava/util/List;
+	public final fun write (Ljava/util/List;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfWriteOptions;)Ljava/lang/String;
+	public static synthetic fun write$default (Lcom/erfangholami/androidsolidservices/rdf/RdfFormats;Ljava/util/List;Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfWriteOptions;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfMergeKt {
+	public static final fun mergedWith (Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfReadOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfDocumentSource;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfDocumentSource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBaseIri ()Ljava/lang/String;
+	public final fun getDocuments ()Lcom/erfangholami/androidsolidservices/rdf/RdfDocumentSource;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/rdf/RdfReader {
+	public abstract fun read (Ljava/lang/String;Lcom/erfangholami/androidsolidservices/rdf/RdfReadOptions;)Ljava/util/List;
+}
+
+public class com/erfangholami/androidsolidservices/rdf/RdfSyntaxException : com/erfangholami/androidsolidservices/rdf/RdfException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColumn ()Ljava/lang/Integer;
+	public final fun getLine ()Ljava/lang/Integer;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/RdfWriteOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPrefixes ()Ljava/util/Map;
+}
+
+public abstract interface class com/erfangholami/androidsolidservices/rdf/RdfWriter {
+	public abstract fun write (Ljava/util/List;Lcom/erfangholami/androidsolidservices/rdf/RdfWriteOptions;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/rdf/UnsupportedRdfFormatException : com/erfangholami/androidsolidservices/rdf/RdfException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getMediaType ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/androidsolidservices/shared/model/resource/RdfQuad {
+	public static final field Companion Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad;
+	public static synthetic fun copy$default (Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDatatype ()Ljava/lang/String;
+	public final fun getGraph ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getObject ()Ljava/lang/String;
+	public final fun getPredicate ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isBlankObject ()Z
+	public final fun isBlankSubject ()Z
+	public final fun isLiteralObject ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/erfangholami/androidsolidservices/shared/model/resource/RdfQuad$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/erfangholami/androidsolidservices/shared/model/resource/RdfQuad;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/erfangholami/androidsolidservices/shared/model/resource/RdfQuad$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

@@ -42,11 +42,11 @@ Rules that matter (the spec makes these MUST/normative — see
 | `token_endpoint_auth_method` | `none` — this is a public client; PKCE (plus DPoP when the provider supports it) replaces a client secret. |
 | `application_type` | `native` — signals custom-scheme/loopback redirects are expected. |
 
-Only the terms defined in the
-[Solid-OIDC context](https://www.w3.org/ns/solid/oidc-context.jsonld) survive JSON-LD processing;
-anything else is dropped without an error. `post_logout_redirect_uris` is **not** among them, so a
-logout redirect can't be declared this way — providers that need one still want a dynamic
-registration.
+If your app opens the sign-out page of the provider, add `post_logout_redirect_uris` with the address that
+closes this page. Without it, a provider can refuse the page: the Community Solid Server then answers with
+HTTP 400. The [Solid-OIDC context](https://www.w3.org/ns/solid/oidc-context.jsonld) does not define this
+term, thus a provider that reads the document as JSON-LD drops it without an error. The Community Solid
+Server reads the document as plain JSON, and there it works.
 
 ## 2. Host it
 
@@ -85,13 +85,15 @@ That's the only code change — token exchange and refresh use the hosted identi
 
 ## A note on native redirect URIs
 
-The Solid-OIDC examples use `https` redirects (built for web apps). On Android you have two options:
+The Solid-OIDC examples use `https` redirects (built for web apps). An app has two options:
 
 - **Custom scheme** (`com.example.myapp:/...`, the AppAuth default) — simplest. The spec doesn't
   forbid it and `application_type: "native"` signals it, but **some providers reject non-`https`
   redirect URIs in a Client ID Document**, so test against your target servers (CSS, Inrupt).
 - **HTTPS App Link** (`https://example.org/callback`) — the most broadly accepted, but you must also
-  host `/.well-known/assetlinks.json` and verify the domain.
+  host `/.well-known/assetlinks.json` and verify the domain. On iOS, this address needs iOS 17.4, the file
+  `/.well-known/apple-app-site-association` with your app below `webcredentials`, and the entry
+  `webcredentials:example.org` in the associated domains of the app.
 
 If a provider refuses your custom-scheme document, switch that provider to dynamic registration
 (omit `clientId`) or move to an App Link redirect.

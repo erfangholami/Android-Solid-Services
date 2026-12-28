@@ -183,4 +183,4 @@ you built locally. The flag is read from the caller, which an attacker cannot se
 else's release build, rather than from the host, which they could.
 
 See [App access](app-access.md) for what each verb requires, and
-[Architecture](../project/architecture.md) for how the four libraries fit together.
+[Architecture](../project/architecture.md) for how the libraries fit together.

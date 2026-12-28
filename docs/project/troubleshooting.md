@@ -276,18 +276,6 @@ The same applies to any other KSP or kapt processor that reads metadata.
 
 ---
 
-### `NullPointerException` during Gradle configuration for `api`
-
-**Cause:** The `key_generator_alias` property is missing from `gradle.properties`.
-
-**Fix:** Add it to your project's `gradle.properties`:
-
-```properties
-key_generator_alias="AndroidSolidServicesApiKeyGenAlias"
-```
-
----
-
 ### `DuplicateClassException` at runtime involving `okhttp` or `kotlin-stdlib`
 
 **Cause:** Multiple versions of OkHttp or the Kotlin stdlib are on the classpath.

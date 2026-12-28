@@ -9,6 +9,7 @@ import com.erfangholami.androidsolidservices.host.access.AccessGuard
 import com.erfangholami.androidsolidservices.host.access.Requirement
 import com.erfangholami.androidsolidservices.host.access.VerbAccess
 import com.erfangholami.androidsolidservices.host.access.VerbTarget
+import com.erfangholami.androidsolidservices.host.dispatch.asJsonLd
 import com.erfangholami.androidsolidservices.host.dispatch.deliverError
 import com.erfangholami.androidsolidservices.host.dispatch.deliverResult
 import com.erfangholami.androidsolidservices.host.dispatch.dispatchAcknowledged
@@ -68,7 +69,7 @@ public class ResourceBinder(
                 AccessCheck.Allowed -> {
                     val document = session.profileDocument(webId)
                     if (document != null) {
-                        callback.deliverResult(IpcEnvelope.of(document))
+                        callback.deliverResult(IpcEnvelope.of(document.asJsonLd()))
                     } else {
                         callback.deliverError(ExceptionsErrorCode.NULL_WEBID, "WebID is null.")
                     }
@@ -85,7 +86,7 @@ public class ResourceBinder(
 
     override fun readContainer(webId: String, containerUrl: String, callback: IASSParcelableCallback) {
         scope.dispatchParcelable(dispatcher, callback, read(webId, containerUrl)) {
-            resourceManager.read(webId, containerUrl, SolidContainer::class.java)
+            resourceManager.read(webId, containerUrl, SolidContainer::class.java).map { it.asJsonLd() }
         }
     }
 
@@ -109,7 +110,7 @@ public class ResourceBinder(
 
     override fun readRdf(webId: String, resourceUrl: String, callback: IASSParcelableCallback) {
         scope.dispatchParcelable(dispatcher, callback, read(webId, resourceUrl)) {
-            resourceManager.read(webId, resourceUrl, SolidRDFResource::class.java)
+            resourceManager.read(webId, resourceUrl, SolidRDFResource::class.java).map { it.asJsonLd() }
         }
     }
 
@@ -225,7 +226,7 @@ public class ResourceBinder(
 
     override fun readPublicRdf(uri: String, callback: IASSParcelableCallback) {
         scope.dispatchParcelable(dispatcher, callback) {
-            resourceManager.readPublic(uri, SolidRDFResource::class.java)
+            resourceManager.readPublic(uri, SolidRDFResource::class.java).map { it.asJsonLd() }
         }
     }
 

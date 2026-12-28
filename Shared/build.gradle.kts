@@ -1,98 +1,104 @@
-import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.dokka)
+    alias(libs.plugins.jetbrains.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    // The multiplatform plugin of Android has no lint report of its own.
+    alias(libs.plugins.android.lint)
+    // Parcelize works only when it comes after the Android plugin.
+    alias(libs.plugins.jetbrains.kotlin.parcelize)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    alias(libs.plugins.jetbrains.dokka)
     alias(libs.plugins.vanniktech.maven.publish)
-    id("kotlin-parcelize")
-    `maven-publish`
-}
-
-android {
-    namespace = "com.erfangholami.androidsolidservices.shared"
-    compileSdk = 37
-
-    lint {
-        // AGP 9 always generates every report format; only the failure policy is settable.
-        abortOnError = true
-    }
-
-    defaultConfig {
-        minSdk = 26
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-        debug {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    buildFeatures {
-        aidl = true
-    }
-    testOptions {
-        unitTests {
-            isReturnDefaultValues = true
-        }
-    }
 }
 
 kotlin {
     explicitApi()
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
-    }
     jvmToolchain(17)
-}
 
-dependencies {
+    android {
+        namespace = "com.erfangholami.androidsolidservices.shared"
+        compileSdk = 37
+        minSdk = 26
 
-    implementation(libs.jetbrains.kotlinx.serialization.json)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.androidx.test.espresso.core)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+        withHostTest {
+            isReturnDefaultValues = true
+        }
+        lint {
+            // AGP 9 always generates every report format; only the failure policy is settable.
+            abortOnError = true
+        }
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("consumer-rules.pro")
+            }
+        }
+    }
+    iosArm64()
+    iosSimulatorArm64()
 
-    // Deliberately no AppAuth here. Shared once exposed it via `Profile.authState`, which put
-    // AppAuth on every `client` consumer's classpath *and* merged its RedirectUriReceiverActivity
-    // into their manifest — so a third-party app could not build until it declared an
-    // `appAuthRedirectScheme` placeholder for a browser flow it never runs. Profile now lives in
-    // `api`, next to the only code that authenticates. Keep authentication types out of Shared.
+    compilerOptions {
+        optIn.add("com.erfangholami.androidsolidservices.shared.InternalSolidApi")
+        freeCompilerArgs.addAll(
+            // The common models carry an annotation of their own, because kotlinx.parcelize exists only
+            // on Android.
+            "-P",
+            "plugin:org.jetbrains.kotlin.parcelize:additionalAnnotation=" +
+                "com.erfangholami.androidsolidservices.shared.parcel.CommonParcelize",
+            "-Xexpect-actual-classes",
+        )
+    }
 
-    // Internal RDF (JSON-LD) codec only — NOT exposed on the public API (resource models use
-    // String content-type + SolidHeaders), so these stay off consumers' compile classpath.
-    implementation(libs.titanium.json.ld.jre8)
-    implementation(libs.glassfish.jakarta.json)
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation {
+        filters {
+            exclude {
+                annotatedWith.add("com.erfangholami.androidsolidservices.shared.InternalSolidApi")
+            }
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            // Deliberately no AppAuth here. Shared once exposed it via `Profile.authState`, which put
+            // AppAuth on every `client` consumer's classpath *and* merged its RedirectUriReceiverActivity
+            // into their manifest — so a third-party app could not build until it declared an
+            // `appAuthRedirectScheme` placeholder for a browser flow it never runs. Profile now lives in
+            // `api`, next to the only code that authenticates. Keep authentication types out of Shared.
+
+            // The port for RDF is part of the public API: an app can install a format of its own. The two
+            // implementations are only the defaults that shared/rdf/SolidRdf.kt puts in place.
+            api(project(":rdf-core"))
+            implementation(project(":rdf-turtle"))
+            implementation(project(":rdf-jsonld"))
+
+            implementation(libs.jetbrains.kotlinx.serialization.json)
+        }
+        commonTest.dependencies {
+            implementation(libs.jetbrains.kotlin.test)
+            implementation(libs.jetbrains.kotlinx.coroutines.core)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.robolectric)
+        }
+    }
 }
 
 mavenPublishing {
     configure(
-        AndroidSingleVariantLibrary(
+        KotlinMultiplatform(
             javadocJar = JavadocJar.Empty(),
             sourcesJar = SourcesJar.Sources(),
-            variant = "release",
-        )
+        ),
     )
     coordinates("com.erfangholami.androidsolidservices", "shared", rootProject.extra["assVersionName"] as String)
 

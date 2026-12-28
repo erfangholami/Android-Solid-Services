@@ -244,7 +244,7 @@ writes the access grant through the pluggable WAC/ACP backend (see
 the owner's pod, mirrors what was received in a matching index on the receiver's pod, and posts
 the courtesy notification (see [Notifications](notifications.md)). The engine is
 `SharingManager`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/SharingManager.kt:34`),
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/SharingManager.kt:34`),
 implemented as two engines behind one facade — `GivenSharesEngine` for shares you created,
 `ReceivedSharesEngine` for shares created for you — over a `SharingManagerHelper` that owns the
 index documents. A share can carry a *data identity*: an optional RDF class IRI and title mark a
@@ -271,22 +271,22 @@ tree, because it is per-account state rather than a typed collection:
 ```
 
 The paths come from `ShareStorageLayout`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout.kt:19`)
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/ShareStorageLayout.kt:19`)
 and the name constants in
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/sharing/Constants.kt:12`.
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/Constants.kt:12`.
 The container is `solidshare/` rather than a dot-prefixed name because Community Solid Server
 reserves the `/.*` namespace for itself and answers 403 for anything under it. Bootstrap
 (`SharingManagerHelper.ensurePrivateSharesContainer`,
-`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/SharingManagerHelper.kt:111`)
+`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/SharingManagerHelper.kt:89`)
 creates the containers, resets `shares/` to owner-only, creates both index documents empty, and
 registers the container in the private type index for `solidshare:Share` — so another client of
 the same account can discover the bookkeeping instead of re-deriving the path.
 
 Two honest notes on the names. The `.ttl` suffix is historical: the empty documents are created
-as JSON-LD (`SharingManagerHelper.kt:147`) and every later write is an N3 PATCH, so the name
+as JSON-LD (`SharingManagerHelper.kt:125`) and every later write is an N3 PATCH, so the name
 never encodes the representation — the same rule as the data modules' extension-less documents.
 And each record's node IRI is deterministic, `#share-` plus twenty hex characters of
-`SHA-1(counterpart|resourceUri)` (`SharingManagerHelper.kt:554`), so concurrent writers converge
+`SHA-1(counterpart|resourceUri)` (`SharingManagerHelper.kt:532`), so concurrent writers converge
 on the same node and a patch can delete exactly the triples it once inserted.
 
 Each share is a reified record node, because a bare grant triple has nowhere to put a timestamp
@@ -312,12 +312,12 @@ or a type. A typed given share, with the values `TypedShareEngineTest` pins:
 
 The received index is symmetric with one substitution: `solidshare:owner` names the sender in
 place of `solidshare:receiver`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/sharing/ReceivedSharesIndexRDF.kt:35`).
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/sharing/ReceivedSharesIndexRDF.kt:35`).
 Where each term comes from:
 
 | Term | Vocabulary |
 |---|---|
-| `solidshare:Share`, `solidshare:resource`, `solidshare:receiver`, `solidshare:owner`, `solidshare:resourceType` | **Minted** under `https://solidshare.app/ns#` (`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/vocab/SolidShare.kt:36`–`:53`) — no published vocabulary reifies a share record |
+| `solidshare:Share`, `solidshare:resource`, `solidshare:receiver`, `solidshare:owner`, `solidshare:resourceType` | **Minted** under `https://solidshare.app/ns#` (`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/vocab/SolidShare.kt:36`–`:53`) — no published vocabulary reifies a share record |
 | `acl:mode` and the `acl:Read/Append/Write` IRIs | Web Access Control |
 | `dcterms:created`, `dcterms:title` | Dublin Core terms |
 | `rdf:type` | RDF |
@@ -327,14 +327,14 @@ Where each term comes from:
 file/folder share carries neither, and readers render absent or unknown types generically — the
 vocabulary is open by decision. A `ShareReceiver.Public` share stores `foaf:Agent` as the
 receiver IRI
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver.kt:39`),
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareReceiver.kt:39`),
 and a group receiver keeps the extra `<receiver> rdf:type vcard:Group` marker so a group URI is
 distinguishable from a WebID on read. One record holds every `acl:mode` granted to a
 `(receiver, resource)` pair, which is why the pair has exactly one `dcterms:created`.
 
 Files written by earlier releases stored a share as a bare `<receiver> <acl:Read> <resource>`
 triple. Those legacy rows are still read (`GivenSharesIndexRDF.getLegacyFlatShares`,
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/sharing/GivenSharesIndexRDF.kt:113`,
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/sharing/GivenSharesIndexRDF.kt:113`,
 surfacing with `createdAt = null`) and migrated to node form the next time their pair is touched
 — the writer deletes the flat triple in the same patch that writes the node.
 
@@ -350,15 +350,15 @@ line each is declared at in `SharingManager.kt`:
 
 | Verb | What it does |
 |---|---|
-| `createShare(webId, resourceUri, mode, receiver, notifyReceiver = true, resourceType?, resourceName?)` (`:167`) | Grants through the backend, records the index row, posts a best-effort `as:Offer`. |
-| `updateShare(…, notifyReceiver = false, …)` (`:192`) | The same write with a new mode, preserving the record's `dcterms:created`; posts `as:Update` when asked, so a silent re-grant stays silent. |
-| `revokeShare(webId, resourceUri, receiver)` (`:211`) | Removes the receiver's authorization and the index row; posts a best-effort `as:Undo`. |
-| `purgeGivenShares(webId, resourceUri, includeDescendants = true, notifyReceivers = true)` (`:232`) | Drops index rows for a resource — and everything beneath it — **without touching access control**; for calling right after deleting the resource. Returns the removed rows. |
-| `getGivenSharesForResource(webId, resourceUri)` (`:141`) | Reads straight from the live ACL/ACR — authoritative, may differ from the index. |
-| `refreshGivenShares(webId)` (`:70`) | Re-validates every stored given share against the live ACLs and returns the reconciled index. |
-| `addReceivedShare(webId, resourceUri, ownerHint?, resourceType?, resourceName?)` (`:277`) | Probes access from the receiver's side and records (or removes) the received row — the QR/link path. |
-| `syncReceivedShares(webId, notifications)` (`:310`) | Reconciles the received index against a batch of gate-verified inbox notifications — the notification path. |
-| `getShareDeepLink(resourceUri, ownerWebId?, resourceType?)` (`:421`) | Encodes the app link for QR codes; `parseShareDeepLink` (`:432`) reverses it, `getShareBareUrl` (`:440`) is the plain `https://` form for non-Solid scanners. |
+| `createShare(webId, resourceUri, mode, receiver, notifyReceiver = true, resourceType?, resourceName?)` (`:173`) | Grants through the backend, records the index row, posts a best-effort `as:Offer`. |
+| `updateShare(…, notifyReceiver = false, …)` (`:198`) | The same write with a new mode, preserving the record's `dcterms:created`; posts `as:Update` when asked, so a silent re-grant stays silent. |
+| `revokeShare(webId, resourceUri, receiver)` (`:217`) | Removes the receiver's authorization and the index row; posts a best-effort `as:Undo`. |
+| `purgeGivenShares(webId, resourceUri, includeDescendants = true, notifyReceivers = true)` (`:238`) | Drops index rows for a resource — and everything beneath it — **without touching access control**; for calling right after deleting the resource. Returns the removed rows. |
+| `getGivenSharesForResource(webId, resourceUri)` (`:147`) | Reads straight from the live ACL/ACR — authoritative, may differ from the index. |
+| `refreshGivenShares(webId)` (`:76`) | Re-validates every stored given share against the live ACLs and returns the reconciled index. |
+| `addReceivedShare(webId, resourceUri, ownerHint?, resourceType?, resourceName?)` (`:283`) | Probes access from the receiver's side and records (or removes) the received row — the QR/link path. |
+| `syncReceivedShares(webId, notifications)` (`:316`) | Reconciles the received index against a batch of gate-verified inbox notifications — the notification path. |
+| `getShareDeepLink(resourceUri, ownerWebId?, resourceType?)` (`:427`) | Encodes the app link for QR codes; `parseShareDeepLink` (`:438`) reverses it, `getShareBareUrl` (`:446`) is the plain `https://` form for non-Solid scanners. |
 
 The typing pair rides on the three verbs that write rows: `resourceType` is the RDF class IRI of
 the data-module entity the share carries (`https://schema.org/Ticket`,
@@ -367,33 +367,33 @@ record as `solidshare:resourceType` and `dcterms:title`, and both are announced 
 notification's `as:object` so the receiver can render "shared a ticket" before probing (see
 [Notifications](notifications.md#pod-shape)). Passing `null` records an untyped row on create —
 but never strips typing an existing record already carries: the diff treats `null` as "no
-change" (`SharingManagerHelper.tripleChange`, `SharingManagerHelper.kt:398`), so a plain
+change" (`SharingManagerHelper.tripleChange`, `SharingManagerHelper.kt:376`), so a plain
 re-grant cannot demote a ticket back to a folder.
 
-The rest of the surface, briefly: `getStoredGivenShares` / `getStoredReceivedShares` (`:55`,
-`:243`) are the fast single-read forms; `rebuildGivenIndex` (`:100`) walks the whole pod tree
+The rest of the surface, briefly: `getStoredGivenShares` / `getStoredReceivedShares`
+are the fast single-read forms; `rebuildGivenIndex` walks the whole pod tree
 and rebuilds the given index from live ACLs — expensive by design, an explicit user action;
-`refreshReceivedShares` (`:251`) re-probes each received row via `WAC-Allow` and prunes what was
-revoked; `removeReceivedShare` (`:288`) drops one row without touching the resource;
-`makePrivate` (`:132`) and `repairOwnerControl` (`:118`) are the owner-safety verbs documented
+`refreshReceivedShares` re-probes each received row via `WAC-Allow` and prunes what was
+revoked; `removeReceivedShare` drops one row without touching the resource;
+`makePrivate` and `repairOwnerControl` are the owner-safety verbs documented
 in [Access control](access-control.md#public-surface); `acceptShareRequest` /
-`rejectShareRequest` (`:347`, `:360`) turn an inbox `interop:AccessRequest` into a grant-plus-
+`rejectShareRequest` turn an inbox `interop:AccessRequest` into a grant-plus-
 `as:Accept` or an `as:Reject`, each mirrored into the owner's own inbox as a decision memo;
-`getAccessGrants` (`:333`) unifies both indexes, pending requests, and — best-effort, never
+`getAccessGrants` unifies both indexes, pending requests, and — best-effort, never
 failing the call — grants discovered through a pod's SAI registries
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/SaiAccessGrantReader.kt:17`).
-`publishCatalogEntry` / `removeCatalogEntry` / `getOwnerCatalog` (`:375`, `:384`, `:398`)
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/SaiAccessGrantReader.kt:18`).
+`publishCatalogEntry` / `removeCatalogEntry` / `getOwnerCatalog`
 maintain the owner's publicly readable `catalog.ttl` — `solidshare:CatalogEntry` nodes with
 `dcterms:title` / `dcterms:description` / `foaf:depiction`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/sharing/CatalogRDF.kt:33`)
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/sharing/CatalogRDF.kt:33`)
 — which lets a requester discover what to ask for while the listed resources stay private.
 
 Share links are two encodings for two audiences. The deep link is
 `https://solidshare.app/s?resource=…&owner=…&type=…`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/SolidShareLinkCodec.kt:16`):
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/SolidShareLinkCodec.kt:18`):
 `owner` lets a receiver who scanned a QR name the sender without any notification, `type` hints
 the entity kind so the confirmation UI can render it before probing, and the title is never in
-the link — a URL is not a place for content. `parse` (`:23`) accepts both the HTTPS form and the
+the link — a URL is not a place for content. `parse` (`:24`) accepts both the HTTPS form and the
 legacy `solidshare://` custom scheme. The bare URL (`:36`) is just the resource URI, for a
 public share any browser can open.
 
@@ -406,46 +406,46 @@ public share any browser can open.
 #### Creating a share
 
 `GivenSharesEngine.createShare`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/GivenSharesEngine.kt:208`):
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/GivenSharesEngine.kt:210`):
 
 1. The pod root is resolved from the profile's `pim:storage` (cached per WebID) and the
-   bookkeeping container is bootstrapped (`SharingManagerHelper.kt:91`, `:111`).
-2. **The receiver is canonicalized** (`GivenSharesEngine.kt:358`). A WebID receiver without a
+   bookkeeping container is bootstrapped (`SharingManagerHelper.kt:69`, `:89`).
+2. **The receiver is canonicalized** (`GivenSharesEngine.kt`). A WebID receiver without a
    fragment is usually a profile-document URL, and WAC/ACP match the exact agent IRI — granting
    to the document misses the person. The document is read (anonymously first, then with the
    caller's session) and followed through `foaf:primaryTopic` — or the inverse
    `foaf:isPrimaryTopicOf` — preferring a fragment on the same document, so
    `https://bob.pod/profile/card` becomes `https://bob.pod/profile/card#me`
-   (`GivenSharesEngine.kt:378`). A receiver that already carries a fragment skips resolution.
+   (`GivenSharesEngine.kt:380`). A receiver that already carries a fragment skips resolution.
 3. The engine notes whether this receiver already held a grant — that decides the rollback
    direction if step 5 fails.
 4. The grant is written through the per-resource backend, with `acl:default` /
    `acp:memberAccessControl` inheritance for containers and the implied-mode expansion — all of
    which belongs to [Access control](access-control.md#how-it-flows). The engine also stamps
    `dcterms:creator <ownerWebId>` onto the resource itself if absent
-   (`GivenSharesEngine.kt:399`), best-effort and skipped for non-RDF resources: it is the
+   (`GivenSharesEngine.kt:401`), best-effort and skipped for non-RDF resources: it is the
    provenance a link receiver resolves the owner from when no notification ever arrives.
 5. **The index row is written** as a diffed N3 PATCH: `setShareModesForReceiver`
-   (`SharingManagerHelper.kt:290`) computes exactly the triples to insert and delete against the
+   (`SharingManagerHelper.kt:268`) computes exactly the triples to insert and delete against the
    record node — modes changed, `dcterms:created` filled only when absent, type/title replaced
    only when a non-null value differs, legacy flat rows for the pair deleted — and applies it
    under `If-Match`, retrying a 412 up to three times with jittered backoff
-   (`SharingManagerHelper.kt:561`).
+   (`SharingManagerHelper.kt:537`).
 6. If the index write fails, the response is asymmetric on purpose
-   (`GivenSharesEngine.kt:236`): a brand-new share rolls the grant back, because a grant nobody
+   (`GivenSharesEngine.kt:238`): a brand-new share rolls the grant back, because a grant nobody
    can see or revoke is worse than no grant; a mode change keeps the live grant, because
    revoking somebody's existing access over bookkeeping would be destructive — the index
    reconciles on the next successful write or `rebuildGivenIndex`. `SharingEngineTest` pins both
    halves.
 7. If asked and the receiver is a WebID, a best-effort `as:Offer` carrying the mode and the
-   typed-object description is posted (`GivenSharesEngine.kt:261`); delivery failure never fails
+   typed-object description is posted (`GivenSharesEngine.kt:263`); delivery failure never fails
    the share — the grant is the relationship, the notification is the courtesy. `updateShare`
-   (`GivenSharesEngine.kt:279`) is `createShare` with the notification swapped for an
+   (`GivenSharesEngine.kt:281`) is `createShare` with the notification swapped for an
    `as:Update`, so the receiver sees "your access changed" instead of a fresh share.
 
 #### Refreshing given shares
 
-`refreshGivenShares` (`GivenSharesEngine.kt:34`) re-reads the live ACL of every distinct
+`refreshGivenShares` (`GivenSharesEngine.kt:36`) re-reads the live ACL of every distinct
 resource in the stored index, then reconciles the index and returns **the index's resulting
 state — never the ACL-derived rows**. The reason is what the ACL cannot know: a live grant
 carries a receiver and modes but no `dcterms:created` and no typed-entity marks, and an earlier
@@ -454,15 +454,15 @@ rows visibly reverted from ticket cards to plain file icons. So verified pairs a
 through `setShareModesForReceiver` carrying the stored `createdAt` / `resourceType` /
 `resourceName` forward, and the returned list matches `getStoredGivenShares` row for row
 (pinned at
-`api/src/test/java/com/erfangholami/androidsolidservices/api/sharing/TypedShareEngineTest.kt:128`).
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/sharing/TypedShareEngineTest.kt:129`).
 
 Pruning is deliberately conservative. A stored pair is removed only when its resource was
 positively observed (ACL read succeeded and the pair is gone from it) or the resource is
-**definitively gone** — `resourceIsGone` (`SharingManagerHelper.kt:263`) is true only when the
+**definitively gone** — `resourceIsGone` (`SharingManagerHelper.kt:241`) is true only when the
 server answered 404; a 401, 403, 5xx or transport failure reads as "still there", so a flaky
-network never deletes bookkeeping (`TypedShareEngineTest.kt:216`). `rebuildGivenIndex`
-(`GivenSharesEngine.kt:163`) applies the same rule at pod scale: `PodShareScanner`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/PodShareScanner.kt:37`)
+network never deletes bookkeeping (`TypedShareEngineTest.kt:217`). `rebuildGivenIndex`
+(`GivenSharesEngine.kt:165`) applies the same rule at pod scale: `PodShareScanner`
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/PodShareScanner.kt:38`)
 walks the tree eight nodes at a time, skips the profile's excluded paths (its own bookkeeping,
 the LDN inbox, the public profile document — protocol-mandated access is not a share the user
 could revoke, `ShareStorageLayout.kt:43`), and reports whether the walk was complete; rows for
@@ -472,15 +472,15 @@ typing survive the rebuild.
 #### Receiving
 
 A received share becomes a row by one of two paths, both serialized per WebID by a mutex
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/implementation/ReceivedSharesEngine.kt:26`).
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/ReceivedSharesEngine.kt:28`).
 
 Via notification: the caller lists the inbox once — reading, typing and the anti-impersonation
 gate are the notification layer's job ([Notifications](notifications.md#reading-the-inbox)) —
-and hands the same batch to `syncReceivedShares` (`ReceivedSharesEngine.kt:153`). The batch is
+and hands the same batch to `syncReceivedShares` (`ReceivedSharesEngine.kt:155`). The batch is
 collapsed to the newest presence-changing event per canonical `(owner, resource)` pair —
 `OFFER`, `ACCEPTED`, `UPDATED` and `UNDO` count; on a timestamp tie a grant beats a revoke
-(`SharingManagerImplementation.kt:436`, `:447`). Each survivor is applied
-(`ReceivedSharesEngine.kt:167`): a grant probes the resource, skips on a definitive denial, and
+(`SharingManagerImplementation.kt:417`, `:428`). Each survivor is applied
+(`ReceivedSharesEngine.kt:169`): a grant probes the resource, skips on a definitive denial, and
 otherwise upserts the row — owner from the probe else the notification, mode from the
 notification else the probe else Read, `addedAt` from the offer's `as:published` so the stored
 time is the owner's share time, and the notification's `resourceType` / `resourceName` carried
@@ -488,13 +488,13 @@ onto the row. An `UNDO` removes the pair. `REJECT` and the owner's own decision 
 rows. Every item is individually best-effort: one failure is logged and skipped, never failing
 the batch.
 
-Via link or QR: `addReceivedShare` (`ReceivedSharesEngine.kt:86`) probes the resource from the
-receiver's side (`WAC-Allow`, `SharingManagerHelper.kt:585`). Granted → the row is written with
+Via link or QR: `addReceivedShare` (`ReceivedSharesEngine.kt:88`) probes the resource from the
+receiver's side (`WAC-Allow`, `SharingManagerHelper.kt:537`). Granted → the row is written with
 the strongest probed mode, `addedAt = now`, and the owner resolved in trust order: the link's
 `ownerHint` first (the sender put it there), then the probe's `solid:owner`, then the
 `dcterms:creator` stamp from share time, then the storage description's `solid:owner`, and as a
 last resort the pod origin, logged as a display-only identifier rather than a real WebID
-(`ReceivedSharesEngine.kt:221`). The same call is the re-verifier: scanning a QR after the
+(`ReceivedSharesEngine.kt:223`). The same call is the re-verifier: scanning a QR after the
 sender revoked finds Denied and removes the stale row.
 
 </details>
@@ -504,39 +504,39 @@ sender revoked finds Denied and removes the stale row.
 
 
 - **A deleted resource never strands its bookkeeping.** `revokeShare`
-  (`GivenSharesEngine.kt:317`) tolerates the revoke failing when `resourceIsGone` confirms a
+  (`GivenSharesEngine.kt:319`) tolerates the revoke failing when `resourceIsGone` confirms a
   404 — there is no authorization left to narrow, so only the stale index row is removed
-  (`TypedShareEngineTest.kt:188`). `getGivenSharesForResource` on a gone resource returns the
+  (`TypedShareEngineTest.kt:189`). `getGivenSharesForResource` on a gone resource returns the
   stored rows instead of erroring, precisely so a caller can still clear them
-  (`GivenSharesEngine.kt:108`). And `purgeGivenShares` is the fast path for the common case —
+  (`GivenSharesEngine.kt:110`). And `purgeGivenShares` is the fast path for the common case —
   the owner just deleted the resource: it drops the rows for the resource and, by default, every
   descendant (deleting a container deleted its members' shares too), touches no access control
   because the authorizations died with the resource, and sends each WebID receiver a
   best-effort `as:Undo` so their list drops the entry without waiting for its next
-  re-validation (`GivenSharesEngine.kt:125`).
+  re-validation (`GivenSharesEngine.kt:127`).
 - **Transient failure is never treated as absence.** `resourceIsGone` demands a 404; refresh
   skips pruning unobserved resources; the pod scanner marks partial walks and preserves the
   unobserved rows. The bias is uniform: a wrongly kept row costs a stale list entry, a wrongly
   pruned row silently forgets who has access.
 - **An unresolvable receiver does not block the share.** When canonicalization can read no
   profile and find no `foaf:primaryTopic`, the engine shares with the given IRI as-is and logs
-  that the WAC rule may not match the receiver's real WebID (`GivenSharesEngine.kt:365`) — the
+  that the WAC rule may not match the receiver's real WebID (`GivenSharesEngine.kt`) — the
   grant and index row exist and are revocable, and the fix is to re-share once the profile
   resolves. On the receiving side the equivalent is typed, not silent: `addReceivedShare` throws
   `SharingException.AccessDenied` on a definitive denial with no stored row, and
   `AccessIndeterminate` when the probe cannot answer and nothing is stored
-  (`api/src/main/java/com/erfangholami/androidsolidservices/api/exceptions/SharingException.kt:34`,
+  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/exceptions/SharingException.kt:34`,
   `:106`) — the caller can distinguish "revoked" from "try again on network".
 - **Index writes are compare-and-set, and divergence has a direction.** Every index mutation is
   an exact-diff N3 PATCH under `If-Match`, retried three times on 412
-  (`SharingManagerHelper.kt:561`); the received index adds the per-WebID mutex. When the given
+  (`SharingManagerHelper.kt:537`); the received index adds the per-WebID mutex. When the given
   index still cannot be written, the ACL is the thing that must never end up wrong: new share →
   grant rolled back, mode change → live access kept (`SharingEngineTest.kt:40`, `:53`).
 - **One logical mode per pair — the strongest.** A grant writes several `acl:mode`s ("Add" is
   Read+Append — the expansion is documented in
   [Access control](access-control.md#implied-modes)), and hand-written ACLs can say anything.
   Reading folds all of it back: `collapseByReceiver` / `collapseByOwner`
-  (`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/sharing/ShareCollapse.kt:12`,
+  (`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareCollapse.kt:12`,
   `:31`) reduce every `(receiver, resource)` — or `(owner, resource)` — group to one row at
   `ShareMode.strongest` (Write > Append > Read), keeping the earliest timestamp and the first
   known typing. A receiver therefore never appears twice on one resource, and the received index
@@ -555,7 +555,7 @@ sender revoked finds Denied and removes the stale row.
   `TypeIndexResolver` utility used to register the bookkeeping container. A new module's
   entities become shareable without the sharing engine changing at all.
 - **`ShareableEntityStore` is the contract a module implements**
-  (`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt:24`):
+  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt:24`):
   `entityTypeIri` (the class written on typed records), `shareTarget(entityUri)` (the entity's
   own container, so one grant covers document plus attachments via inheritance),
   `publicShareTarget(entity)` (the single artifact an anyone-with-the-link share exposes, or
@@ -563,16 +563,16 @@ sender revoked finds Denied and removes the stale row.
   `findInContainer` (resolving the entity inside a granted foreign container by followed links).
   The sharing engine never calls this interface — the consumer wires a store's answers into
   `createShare` — which is exactly what keeps the dependency arrow pointing one way. Tickets and
-  contacts implement it (`api/.../datamodule/tickets/TicketStore.kt`,
-  `api/.../datamodule/contacts/ContactStore.kt`); implementing it is step five of
+  contacts implement it (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketStore.kt`,
+  `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactStore.kt`); implementing it is step five of
   [adding a data module](../project/adding-a-data-module.md#adding-a-module).
 - **`SharingProfile` rebrands the whole pipeline**
-  (`api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/SharingProfile.kt:17`):
+  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/SharingProfile.kt:17`):
   the RDF vocabulary (`ShareVocabulary`,
-  `Shared/src/main/java/com/erfangholami/androidsolidservices/shared/vocab/ShareVocabulary.kt:10`),
+  `Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/vocab/ShareVocabulary.kt:10`),
   the pod layout including the scan exclusions (`ShareStorageLayout`), the link codec
   (`ShareLinkCodec`,
-  `api/src/main/java/com/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec.kt:13`),
+  `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/ShareLinkCodec.kt:13`),
   and whether the catalog exists at all. The default `SolidShareProfile` reproduces SolidShare's
   on-pod format byte for byte, so existing pods keep working unchanged — the same seam pattern
   as the notification layer's `ShareNotificationProfile`.
@@ -583,13 +583,13 @@ sender revoked finds Denied and removes the stale row.
 <summary>Tests</summary>
 
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/sharing/` holds the suite, on two
-purpose-built fakes. `InMemorySharingPod` (`InMemorySharingPod.kt:18`) serves WebID and ACL
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/sharing/` holds the suite, on two
+purpose-built fakes. `InMemorySharingPod` (`InMemorySharingPod.kt:19`) serves WebID and ACL
 reads but **fails every given-index patch on purpose**, which is how `SharingEngineTest.kt`
 pins the rollback asymmetry: a failed index write on a new share leaves the receiver with no
 access, and the same failure on a mode change leaves the live grant standing
 (`SharingEngineTest.kt:40`, `:53`). `PatchApplyingSharingPod`
-(`TypedShareEngineTest.kt:274`) is the round-trip complement — it actually applies N3 patches
+(`TypedShareEngineTest.kt`) is the round-trip complement — it actually applies N3 patches
 to both indexes, can delete everything under a prefix the way removing a container does, and
 can fail HEADs transiently.
 

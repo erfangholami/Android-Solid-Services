@@ -80,6 +80,7 @@ nav:
       - Client or API?: start/client-or-api.md
       - How it works: start/how-it-works.md
       - Install Solid Share: start/install-app.md
+      - Use it on iOS: start/ios.md
   - Build with it:
       - build/index.md
       - Sign in & accounts: build/auth.md

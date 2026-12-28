@@ -434,17 +434,18 @@ three interlinked documents at its root.
 
 New books are allocated under the framework root: `CONTACTS_DIRECTORY_SUFFIX` is
 `DATA_MODULE_ROOT + "contacts/"`
-(`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/model/contacts/Constants.kt:8`).
+(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/contacts/Constants.kt:8`).
 Books are found through the type index, never through the path, so pods that registered a book
 under the older `{storage}contacts/` root keep working untouched — the same
 [no-relocation decision](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision)
 the toolkit makes for every module.
 
 The document names keep SolidOS's `.ttl` convention because the layout is SolidOS's, but the
-module writes and reads `application/ld+json` bodies and lets the server negotiate the
-representation. The excerpts below render the exact quads the codecs write, pinned by
-`Shared/src/test/java/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDFDataTest.kt`
-and `api/src/test/java/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`,
+module creates its documents as `application/ld+json` and lets the server negotiate the
+representation. An update keeps the syntax of the read. The excerpts below render the exact quads
+the codecs write, pinned by
+`Shared/src/commonTest/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDFDataTest.kt`
+and `api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`,
 as Turtle for readability.
 
 #### The book root
@@ -482,7 +483,7 @@ the *book* is the subject of `vcard:inAddressBook`. `groups.ttl` is the same pat
 
 #### A contact
 
-The maximal contact from `ContactRDFDataTest.kt:30` (a fixture that predates the `datamodule/`
+The maximal contact from `ContactRDFDataTest.kt:31` (a fixture that predates the `datamodule/`
 root — discovery does not care), exactly as `ContactRDF.setContactData` writes it:
 
 ```turtle
@@ -550,21 +551,21 @@ _:url1 a vcard:Homepage ; vcard:value <https://jane.example> .
 That is the full coverage the model round-trips — `ContactRDFDataTest` asserts this snapshot
 survives both an in-memory rewrite and a serialize-parse wire trip. The write forms worth
 knowing, all in
-`Shared/src/main/java/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDF.kt`:
+`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDF.kt`:
 
 | Property | Stored form |
 |---|---|
-| Structured name | Fragment node `{document}#name`, not a blank node (`ContactRDF.kt:151`) |
-| Phones | `_:phone{n}` typed `Cell/Home/Work/Fax/Pager/Voice/Text/Video/TextPhone`; value normalized to a real `tel:` IRI — RFC 3966 visual separators stripped, the rest percent-encoded (`ContactRDF.kt:312`) |
+| Structured name | Fragment node `{document}#name`, not a blank node (`ContactRDF.kt:152`) |
+| Phones | `_:phone{n}` typed `Cell/Home/Work/Fax/Pager/Voice/Text/Video/TextPhone`; value normalized to a real `tel:` IRI — RFC 3966 visual separators stripped, the rest percent-encoded (`ContactRDF.kt:313`) |
 | Emails | `_:email{n}` typed `Home/Work`; value a `mailto:` IRI |
 | Instant messaging | `_:im{n}` typed `Home/Work`; handle kept verbatim — schemes vary too much to normalize |
 | Addresses | `_:addr{n}`, always `vcard:Address` plus `Home/Work` when classified; six postal parts |
 | URLs | `_:url{n}` typed `Home/Work/Homepage/WebId/PublicId`; the value is an IRI object, unlike the literal `vcard:value` of phones and emails |
 | Dates | `bday`/`anniversary` verbatim, typed `xsd:dateTime` when the value contains a `T`, `xsd:date` otherwise |
 | Gender | One of the five ontology classes as an IRI, never a literal |
-| Geo | Direct IRI object per the TR; a bare `lat,lng` gains the `geo:` scheme on write; a foreign entry on a value node still reads (`ContactRDF.kt:516`) |
+| Geo | Direct IRI object per the TR; a bare `lat,lng` gains the `geo:` scheme on write; a foreign entry on a value node still reads (`ContactRDF.kt:517`) |
 | Languages | `_:lang{n}` carrying `vcard:language` BCP-47 tags; list order carries vCard `PREF` order |
-| UID | An IRI: absolute IRIs verbatim, anything else wrapped `urn:uid:{percent-encoded}` so the object is always valid; unwrapped on read (`ContactRDF.kt:483`) |
+| UID | An IRI: absolute IRIs verbatim, anything else wrapped `urn:uid:{percent-encoded}` so the object is always valid; unwrapped on read (`ContactRDF.kt:484`) |
 
 Two compatibility rules run through all of it: entries of type `OTHER` are written **without** a
 type triple, byte-compatible with older writers, and untyped or unrecognized foreign nodes read
@@ -577,7 +578,7 @@ back as `OTHER` instead of being dropped. Blank-node labels are counter-based (`
 <summary>The public surface in full</summary>
 
 `SolidContactsDataModule`
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule.kt:19`)
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule.kt:19`)
 is a facade over three role interfaces, obtained via `getInstance(authenticator)` or
 `getInstance(resourceManager)`:
 
@@ -603,7 +604,7 @@ WebId-typed URL at a cost of one fetch per contact; its KDoc says O(books × con
 it — it exists for duplicate-checking a scanned profile, not for hot paths.
 
 `ContactStore` is also the module's `ShareableEntityStore<SolidContact>` implementation
-(`api/src/main/java/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt`):
+(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt`):
 `entityTypeIri` is `vcard:Individual`, and `shareTarget` maps a contact URI to its `Person/{uuid}/`
 container (`ContactStore.kt:31`) so one grant covers the document and its photo.
 `publicShareTarget` returns `null` unconditionally (`ContactStore.kt:38`): **contacts are never
@@ -621,7 +622,7 @@ access. Shares of contacts are always person-to-person grants.
 #### Bootstrapping a book
 
 `AddressBookEngine.createBook`
-(`api/.../datamodule/contacts/implementation/AddressBookEngine.kt:136`) is the part the toolkit
+(`api/.../datamodule/contacts/implementation/AddressBookEngine.kt:137`) is the part the toolkit
 does not do for contacts, because a book is three documents, not one:
 
 1. `ensureContainer` creates `{storage}datamodule/contacts/{uuid}/` bottom-up (the storage root
@@ -633,15 +634,15 @@ does not do for contacts, because a book is three documents, not one:
 3. `TypeIndexResolver.addInstance` registers the root in the private (default) or public type
    index for `vcard:AddressBook`.
 
-`ensureDefault` (`AddressBookEngine.kt:102`) returns the first private-index book or creates one
-titled "Contacts"; `ensureContainer` (`AddressBookEngine.kt:30`) just provisions
+`ensureDefault` (`AddressBookEngine.kt:103`) returns the first private-index book or creates one
+titled "Contacts"; `ensureContainer` (`AddressBookEngine.kt:31`) just provisions
 `{storage}datamodule/contacts/` and returns the (possibly empty) book list, so a consumer can call
 it on every read of an unprovisioned pod without failing.
 
 #### Creating a contact with a photo
 
-`ContactEngine.create` (`api/.../implementation/ContactEngine.kt:66`) then `setPhoto`
-(`ContactEngine.kt:150`):
+`ContactEngine.create` (`api/.../implementation/ContactEngine.kt:67`) then `setPhoto`
+(`ContactEngine.kt:151`):
 
 1. A UUID is minted and `{book}Person/{uuid}/` created (`ensureContainer`, which also provisions
    the intermediate `Person/` on servers that do not auto-create parents).
@@ -655,12 +656,12 @@ it on every read of an unprovisioned pod without failing.
    tolerantly afterwards.
 
 Renames ripple: when an `update` changes the display name, `ContactsPodAccess.refreshCachedName`
-(`ContactsPodAccess.kt:54`) rewrites the cached `vcard:fn` in the people index and in every group
+(`ContactsPodAccess.kt:55`) rewrites the cached `vcard:fn` in the people index and in every group
 document of the book, each under CAS.
 
 #### Deleting a contact and its group memberships
 
-`ContactEngine.delete` (`ContactEngine.kt:125`) runs strictly in this order:
+`ContactEngine.delete` (`ContactEngine.kt:126`) runs strictly in this order:
 
 1. Read the contact once, best-effort, so the removed entity can be returned.
 2. `deleteTolerant` the whole `Person/{uuid}/` container — document and photo in one stroke.
@@ -677,7 +678,7 @@ and the data still findable.
 #### Finding a contact inside a shared container
 
 A receiver granted someone's `Person/{uuid}/` container calls
-`contacts.findInContainer(ownerWebId, containerUri)` (`ContactEngine.kt:38`), which is the
+`contacts.findInContainer(ownerWebId, containerUri)` (`ContactEngine.kt:39`), which is the
 toolkit's `findEntityInContainer` parameterized with document name `index.ttl`, fragment `#this`
 and type `vcard:Individual`: membership is listed, the conventional name wins when present
 (followed by a typed re-read), otherwise every member document is scanned for a subject typed
@@ -692,14 +693,14 @@ path.
 - **A partially written or foreign book root does not crash.** `AddressBookRDF.getOwner`,
   `getTitle`, `getNameEmailIndex` and `getGroupsIndex` all return `null` when the triple is
   absent (`Shared/.../shared/rdf/contacts/AddressBookRDF.kt:39`), and every caller treats absence
-  as empty: `readBook` substitutes empty index codecs (`AddressBookEngine.kt:123`), `fetchAll`
-  returns an empty list (`ContactEngine.kt:229`), and the index-update helpers silently skip a
-  book that declares no index (`ContactsPodAccess.kt:75`). These reads used to be non-null and a
+  as empty: `readBook` substitutes empty index codecs (`AddressBookEngine.kt:124`), `fetchAll`
+  returns an empty list (`ContactEngine.kt:230`), and the index-update helpers silently skip a
+  book that declares no index (`ContactsPodAccess.kt:76`). These reads used to be non-null and a
   book root missing its links crashed the listing; the null path is now pinned explicitly by
   `AddressBookRDFTest`.
 - **A missing people index means "no contacts", not an error.** `contacts.list` returns empty
   when the book or its people index reads `NOT_FOUND` (`ContactsPodAccess.dataOrNullIfMissing`,
-  `ContactsPodAccess.kt:114`) — only genuinely other errors surface. Likewise `books.list`
+  `ContactsPodAccess.kt:115`) — only genuinely other errors surface. Likewise `books.list`
   returns empty lists when a type index is unreadable, and `findByWebId` skips an unreadable book
   instead of sinking the whole lookup, returning a clean `ContactMatch()` miss.
 - **A photo that will not load fails only the photo.** `vcard:hasPhoto` is just a link, so the
@@ -746,7 +747,7 @@ the `Person/` segment, for callers that hold only the contact.
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-`api/src/test/java/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`
+`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`
 runs all three engines against the shared `inMemoryPod` fixture and pins the decisions: that
 `create` registers the row in the people index and assigns a `urn:uuid:` uid; that `update`
 refreshes the cached name in the people index *and* in group documents while preserving the photo
@@ -758,7 +759,7 @@ that a missing people index, book root or type index reads as empty rather than 
 container plus registration, keeping the registration when the container delete fails; and that
 `findInContainer` and the `shareTarget` mapping honor the shareable-entity contract.
 
-`Shared/src/test/java/com/erfangholami/androidsolidservices/shared/rdf/contacts/AddressBookRDFTest.kt`
+`Shared/src/commonTest/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/AddressBookRDFTest.kt`
 pins the codec's failure posture: a book that declares nothing reads as all-null rather than
 throwing, a fully described book reads every link back, and the legacy `https`
 `dcterms:title` variant still reads.

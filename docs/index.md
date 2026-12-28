@@ -28,6 +28,12 @@ For your app, that is one dependency and no authentication code at all.
 
     The one decision to make up front. Takes a minute.
 
+-   :material-apple-ios: **[Use it on iOS](start/ios.md)**
+
+    ---
+
+    `api` is a Kotlin Multiplatform library: one code for the pod, for Android and iOS.
+
 -   :material-toolbox-outline: **[Build with it](build/index.md)**
 
     ---
@@ -113,7 +119,7 @@ Contacts and tickets as standard RDF, laid out so other Solid apps read the same
 |---|---|---|
 | [Solid Share](https://solidshare.app) | The app that holds the accounts and hosts the IPC services | [Google Play](https://play.google.com/store/apps/details?id=com.erfangholami.solidshare) · [F-Droid](https://f-droid.org/packages/com.erfangholami.solidshare/) |
 | [`client`](start/client-or-api.md) | For apps that go through Solid Share | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/client) |
-| [`api`](start/client-or-api.md) | For apps that talk to pods directly | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/api) |
+| [`api`](start/client-or-api.md) | For apps that talk to pods directly, on Android and [on iOS](start/ios.md) | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/api) |
 | `host` | For apps that host the services themselves, as Solid Share does | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/host) |
 
 There is also a [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample)
