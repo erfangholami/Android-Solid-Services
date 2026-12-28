@@ -13,8 +13,9 @@ import com.erfangholami.androidsolidservices.shared.result.ExceptionsErrorCode
  *
  * A pod entry covers everything. A resource entry covers its IRI and, for a container, the
  * subtree. A module entry covers the module's verbs and the containers [moduleRoots] reports
- * for it, which are only resolved when the grant holds a module entry. A denial names what the
- * caller holds and what the verb needs, so a developer can see which scope to ask for.
+ * for it, which are only resolved when the grant holds a module entry and no other entry is
+ * sufficient. A denial names what the caller holds and what the verb needs, so a developer can
+ * see which scope to ask for.
  */
 public class ScopedAccessPolicy(
     private val grants: AppGrantStore,
@@ -32,7 +33,7 @@ public class ScopedAccessPolicy(
                 ExceptionsErrorCode.NOT_PERMISSION,
                 "$callerPackage holds no grant for $webId.",
             )
-        val held = heldLevel(grant, target, webId)
+        val held = heldLevel(grant, target, level, webId)
             ?: return AccessCheck.Denied(
                 ExceptionsErrorCode.NOT_PERMISSION,
                 "Nothing in the grant for $callerPackage covers ${describe(target)}.",
@@ -46,17 +47,29 @@ public class ScopedAccessPolicy(
         return AccessCheck.Allowed
     }
 
-    private suspend fun heldLevel(grant: AppGrant, target: VerbTarget, webId: String): AccessLevel? =
-        when (target) {
-            is VerbTarget.Resource -> {
-                val roots = resolveModuleRoots(grant, webId)
-                grant.levelOn(target.uri) { moduleId -> roots[moduleId].orEmpty() }
-            }
+    private suspend fun heldLevel(
+        grant: AppGrant,
+        target: VerbTarget,
+        needed: AccessLevel,
+        webId: String,
+    ): AccessLevel? = when (target) {
+        is VerbTarget.Resource -> levelOnResource(grant, target.uri, needed, webId)
+        is VerbTarget.Module -> grant.levelOnModule(target.id)
+        VerbTarget.Pod -> grant.podLevel()
+        VerbTarget.AnyEntry -> AccessLevel.strongest(grant.entries.map { it.level })
+    }
 
-            is VerbTarget.Module -> grant.levelOnModule(target.id)
-            VerbTarget.Pod -> grant.podLevel()
-            VerbTarget.AnyEntry -> AccessLevel.strongest(grant.entries.map { it.level })
-        }
+    private suspend fun levelOnResource(
+        grant: AppGrant,
+        uri: String,
+        needed: AccessLevel,
+        webId: String,
+    ): AccessLevel? {
+        val withoutModules = grant.levelOn(uri) { emptyList() }
+        if (withoutModules?.includes(needed) == true) return withoutModules
+        val roots = resolveModuleRoots(grant, webId)
+        return grant.levelOn(uri) { moduleId -> roots[moduleId].orEmpty() }
+    }
 
     private suspend fun resolveModuleRoots(grant: AppGrant, webId: String): Map<String, List<String>> =
         grant.entries

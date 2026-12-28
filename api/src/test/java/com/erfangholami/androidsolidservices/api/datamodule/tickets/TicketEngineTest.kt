@@ -13,6 +13,7 @@ import com.erfangholami.androidsolidservices.shared.model.tickets.Ticket
 import com.erfangholami.androidsolidservices.shared.model.tickets.TicketCategory
 import com.erfangholami.androidsolidservices.shared.model.tickets.TicketImages
 import com.erfangholami.androidsolidservices.shared.model.typeindex.PrivateTypeIndex
+import com.erfangholami.androidsolidservices.shared.rdf.tickets.TicketRDF
 import com.erfangholami.androidsolidservices.shared.rdf.tickets.TicketsIndexRDF
 import com.erfangholami.androidsolidservices.shared.result.SolidErrorCode
 import com.erfangholami.androidsolidservices.shared.vocab.LDP
@@ -239,4 +240,17 @@ class TicketEngineTest {
             )
             assertEquals("${ticketDir}artifact.pkpass", refreshed.artifactUri)
         }
+
+    @Test
+    fun `putArtifact does not write to an address outside the container of the ticket`() = runBlocking {
+        val outside = "https://alice.pod/private/secret.pdf"
+        val created = engine.create(webId, NewTicket(title = "Concert"), storage).getOrThrow()
+        (fake.store[created.uri] as TicketRDF).setArtifactUri(outside)
+
+        val refreshed = engine.putArtifact(webId, created.uri, byteArrayOf(9), "application/pdf").getOrThrow()
+
+        val artifact = "${created.uri.removeSuffix("ticket#this")}artifact.pdf"
+        assertEquals(artifact, refreshed.artifactUri)
+        assertEquals(setOf(artifact), fake.rawPuts.keys)
+    }
 }

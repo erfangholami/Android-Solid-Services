@@ -2,6 +2,7 @@ package com.erfangholami.androidsolidservices.api.datamodule.contacts.implementa
 
 import com.erfangholami.androidsolidservices.api.datamodule.contacts.ContactStore
 import com.erfangholami.androidsolidservices.api.datamodule.core.containerOf
+import com.erfangholami.androidsolidservices.api.datamodule.core.deleteOwnAttachment
 import com.erfangholami.androidsolidservices.api.datamodule.core.deleteTolerant
 import com.erfangholami.androidsolidservices.api.datamodule.core.findEntityInContainer
 import com.erfangholami.androidsolidservices.api.datamodule.core.putAttachment
@@ -153,10 +154,11 @@ internal class ContactEngine(
         photo: ByteArray,
         contentType: String,
     ): SolidResult<SolidContact> = solidCatching {
+        val container = containerOf(contactUri.substringBefore('#'))
         val photoUri = putAttachment(
             resourceManager = pod.solidResourceManager,
             ownerWebId = ownerWebId,
-            container = contactUri.substringBefore(INDEX_FILE_NAME),
+            container = container,
             role = PHOTO_ROLE,
             contentType = contentType,
             body = photo,
@@ -173,7 +175,7 @@ internal class ContactEngine(
         ).getOrThrow()
         val previousPhotoUri = previous
         if (previousPhotoUri != null && previousPhotoUri != photoUri) {
-            deleteTolerant(pod.solidResourceManager, ownerWebId, previousPhotoUri)
+            deleteOwnAttachment(pod.solidResourceManager, ownerWebId, container, previousPhotoUri)
         }
         SolidContact.createFromRdf(updated)
     }
@@ -197,7 +199,9 @@ internal class ContactEngine(
                 }
             },
         ).getOrThrow()
-        removedPhoto?.let { deleteTolerant(pod.solidResourceManager, ownerWebId, it) }
+        removedPhoto?.let { photoUri ->
+            deleteOwnAttachment(pod.solidResourceManager, ownerWebId, containerOf(contactUri.substringBefore('#')), photoUri)
+        }
         SolidContact.createFromRdf(updated)
     }
 

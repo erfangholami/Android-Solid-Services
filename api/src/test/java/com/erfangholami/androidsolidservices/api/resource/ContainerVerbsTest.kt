@@ -193,4 +193,36 @@ class ContainerVerbsTest {
         assertEquals("n", pod.bodyAt("https://alice.pod/notes/new.txt"))
         assertFalse("https://alice.pod/notes/old.txt" in pod.files.keys)
     }
+
+    @Test
+    fun `rename keeps a container a container`() {
+        val pod = FsPod().apply {
+            putContainer("https://alice.pod/old/")
+            putFile("https://alice.pod/old/a.txt", "n")
+        }
+
+        val result = runBlocking { pod.rename(webId, "https://alice.pod/old/", "new") }
+
+        assertEquals("https://alice.pod/new/", (result as SolidResult.Success).value)
+        assertEquals("n", pod.bodyAt("https://alice.pod/new/a.txt"))
+    }
+
+    @Test
+    fun `rename refuses a name that is a path and changes nothing`() {
+        val pod = FsPod().apply { putFile("https://alice.pod/notes/old.txt", "n") }
+
+        listOf("../old.txt", "sub/new.txt", "..", "").forEach { name ->
+            val result = runBlocking { pod.rename(webId, "https://alice.pod/notes/old.txt", name) }
+
+            assertTrue(name, (result as SolidResult.Failure).error is SolidError.Malformed)
+        }
+        assertEquals(setOf("https://alice.pod/notes/old.txt"), pod.files.keys)
+    }
+
+    @Test
+    fun `a storage root cannot be renamed`() {
+        val result = runBlocking { FsPod().rename(webId, "https://alice.pod/", "new") }
+
+        assertEquals("https://alice.pod/", (result as SolidResult.Success).value)
+    }
 }

@@ -10,8 +10,10 @@ import com.erfangholami.androidsolidservices.shared.model.resource.SolidNonRDFRe
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidSourceReference
 import com.erfangholami.androidsolidservices.shared.model.sharing.ShareMode
 import com.erfangholami.androidsolidservices.shared.rdf.patch.N3Patch
+import com.erfangholami.androidsolidservices.shared.result.SolidError
 import com.erfangholami.androidsolidservices.shared.result.SolidErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.androidsolidservices.shared.util.IriUtils
 import com.erfangholami.androidsolidservices.shared.util.encodeUriString
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -240,17 +242,18 @@ public interface SolidResourceManager {
     /**
      * Renames the resource (or container) at [sourceUri] to [newName], keeping it in the same
      * parent container — a [move] to the sibling URI. Returns the source URI unchanged when it
-     * has no parent (a storage root can't be renamed).
+     * has no parent (a storage root can't be renamed). A [newName] that is not the name of one
+     * resource, for example `../a.txt`, gives a [SolidError.Malformed] failure.
      */
     public suspend fun rename(
         webId: String,
         sourceUri: String,
         newName: String,
     ): SolidResult<String> {
-        val isContainer = sourceUri.endsWith("/")
-        val parent = parentContainerOfUri(sourceUri) ?: return SolidResult.Success(encodeUriString(sourceUri).toString())
-        val name = if (isContainer && !newName.endsWith("/")) "$newName/" else newName
-        return move(webId, sourceUri, "$parent$name")
+        if (IriUtils.parentContainer(sourceUri) == null) return SolidResult.Success(encodeUriString(sourceUri).toString())
+        val destination = IriUtils.sibling(sourceUri, newName)
+            ?: return SolidResult.Failure(SolidError.Malformed("The new name is not the name of one resource."))
+        return move(webId, sourceUri, destination)
     }
 
     /**

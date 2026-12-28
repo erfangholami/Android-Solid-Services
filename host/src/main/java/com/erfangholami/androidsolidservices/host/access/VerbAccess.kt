@@ -7,9 +7,9 @@ import com.erfangholami.androidsolidservices.shared.model.grant.AccessLevel
  * docs read the same table.
  *
  * Resource verbs are checked on the resource they name. Data-module verbs are checked on the
- * module, or on the container a verb takes explicitly. Sharing verbs that name a resource are
- * checked on it; sharing and inbox verbs that touch the account as a whole are checked on the
- * whole pod.
+ * module and on each address in the call, or on the container a verb takes explicitly. Sharing
+ * verbs that name a resource are checked on it; sharing and inbox verbs that touch the account
+ * as a whole are checked on the whole pod.
  */
 public object VerbAccess {
 

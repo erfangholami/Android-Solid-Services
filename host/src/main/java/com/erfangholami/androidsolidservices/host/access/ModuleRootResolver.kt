@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Where a data module lives on an account's pod, so a grant on the module can cover the
- * module's resources when a raw resource verb names one of them.
+ * module's resources when a call names one of them.
  *
  * Only the host knows: the containers come from the type-index registrations, which can differ
  * per pod. [invalidate] drops what is remembered for a WebID after a verb that may have added a
@@ -15,7 +15,12 @@ import java.util.concurrent.ConcurrentHashMap
  */
 public interface ModuleRootResolver {
 
-    /** The containers [moduleId] occupies on [webId]'s pod; empty for a module the host does not know. */
+    /**
+     * The containers [moduleId] occupies on [webId]'s pod; empty for a module the host does not know.
+     *
+     * Throws a [SolidResultException][com.erfangholami.androidsolidservices.shared.result.SolidResultException]
+     * when the pod does not answer, because an empty list means "nothing to cover" and not "unknown".
+     */
     public suspend fun rootContainers(moduleId: String, webId: String): List<String>
 
     /** Forgets anything remembered for [webId]. */
@@ -37,8 +42,8 @@ public class DataModuleRootResolver(
 ) : ModuleRootResolver {
 
     override suspend fun rootContainers(moduleId: String, webId: String): List<String> = when (moduleId) {
-        DataModuleId.CONTACTS -> contacts.rootContainers(webId).getOrDefault(emptyList())
-        DataModuleId.TICKETS -> tickets.rootContainers(webId).getOrDefault(emptyList())
+        DataModuleId.CONTACTS -> contacts.rootContainers(webId).getOrThrow()
+        DataModuleId.TICKETS -> tickets.rootContainers(webId).getOrThrow()
         else -> emptyList()
     }
 }

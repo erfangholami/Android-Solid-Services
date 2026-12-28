@@ -3,8 +3,11 @@ package com.erfangholami.androidsolidservices.host.access
 import com.erfangholami.androidsolidservices.host.testing.ALICE
 import com.erfangholami.androidsolidservices.host.testing.FakeModuleRoots
 import com.erfangholami.androidsolidservices.shared.model.datamodule.DataModuleId
+import com.erfangholami.androidsolidservices.shared.result.SolidError
+import com.erfangholami.androidsolidservices.shared.result.SolidResultException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class CachingModuleRootResolverTest {
@@ -30,6 +33,23 @@ class CachingModuleRootResolverTest {
         resolver.rootContainers(DataModuleId.CONTACTS, ALICE)
 
         assertEquals(2, delegate.resolved.size)
+    }
+
+    @Test
+    fun `a failure is not remembered`() = runBlocking {
+        var isDown = true
+        val flaky = object : ModuleRootResolver {
+            override suspend fun rootContainers(moduleId: String, webId: String): List<String> =
+                if (isDown) throw SolidError.fromHttp(503).asException() else listOf(root)
+        }
+        val overFlaky = CachingModuleRootResolver(flaky, ttlMillis = 100, clock = { now })
+
+        assertThrows(SolidResultException::class.java) {
+            runBlocking { overFlaky.rootContainers(DataModuleId.CONTACTS, ALICE) }
+        }
+        isDown = false
+
+        assertEquals(listOf(root), overFlaky.rootContainers(DataModuleId.CONTACTS, ALICE))
     }
 
     @Test

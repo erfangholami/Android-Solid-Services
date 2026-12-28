@@ -30,8 +30,11 @@ public interface SolidContactsDataModule {
 
     /**
      * The containers this module occupies on [ownerWebId]'s pod: one per registered address
-     * book, plus the root a new book is allocated in. A host uses them to decide whether a
-     * resource named by a raw resource verb belongs to the module.
+     * book, plus the root a new book is allocated in, for each storage of the user. A host uses
+     * them to decide whether an address that a call names belongs to the module.
+     *
+     * A type index that is missing or closed counts as empty. When the pod does not answer, the
+     * result is a failure.
      */
     public suspend fun rootContainers(ownerWebId: String): SolidResult<List<String>>
 

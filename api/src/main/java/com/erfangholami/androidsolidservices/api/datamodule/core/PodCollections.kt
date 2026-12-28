@@ -9,6 +9,8 @@ import com.erfangholami.androidsolidservices.shared.model.typeindex.SettingTypeI
 import com.erfangholami.androidsolidservices.shared.result.SolidError
 import com.erfangholami.androidsolidservices.shared.result.SolidErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.androidsolidservices.shared.result.solidCatching
+import com.erfangholami.androidsolidservices.shared.util.IriUtils
 import com.erfangholami.androidsolidservices.shared.vocab.LDP
 import com.erfangholami.androidsolidservices.shared.vocab.RDF
 
@@ -73,15 +75,41 @@ internal suspend fun registeredInstances(
     resourceManager: SolidResourceManager,
     ownerWebId: String,
     classIri: String,
-): List<String> = typeIndexes(resourceManager, ownerWebId).flatMap { it.getInstances(classIri) }
+): List<String> = BOTH_INDEXES.flatMap { isPrivate -> typeIndex(resourceManager, ownerWebId, isPrivate).getInstances(classIri) }
 
-private suspend fun typeIndexes(
+/**
+ * The containers that a data module occupies: the container of each registered document, and the place
+ * [rootSuffix] in each storage of the user, where the module puts a new collection.
+ *
+ * A type index that is missing or closed counts as empty. A failure that can pass, for example no
+ * network, is thrown, because a host must not read it as "the module has no containers".
+ */
+internal suspend fun moduleContainers(
     resourceManager: SolidResourceManager,
     ownerWebId: String,
-): List<SettingTypeIndex> = listOf(
-    TypeIndexResolver.getPrivateTypeIndex(resourceManager, ownerWebId),
-    TypeIndexResolver.getPublicTypeIndex(resourceManager, ownerWebId),
-)
+    classIri: String,
+    rootSuffix: String,
+): List<String> {
+    val registered = BOTH_INDEXES.flatMap { isPrivate ->
+        solidCatching { typeIndex(resourceManager, ownerWebId, isPrivate).getInstances(classIri) }
+            .getOrElse { error -> if (error.isAnswer()) emptyList() else throw error.asException() }
+    }
+    val newCollections = StorageDiscovery.discoverAll(resourceManager, ownerWebId)
+        .map { storage -> storage.ensureTrailingSlash() + rootSuffix }
+    return (registered.map { containerOf(it.substringBefore('#')) } + newCollections).distinct()
+}
+
+private fun SolidError.isAnswer(): Boolean = !retryable && code != SolidErrorCode.TLS && code != SolidErrorCode.NOT_AUTHENTICATED
+
+private suspend fun typeIndex(
+    resourceManager: SolidResourceManager,
+    ownerWebId: String,
+    isPrivate: Boolean,
+): SettingTypeIndex =
+    if (isPrivate) TypeIndexResolver.getPrivateTypeIndex(resourceManager, ownerWebId)
+    else TypeIndexResolver.getPublicTypeIndex(resourceManager, ownerWebId)
+
+private val BOTH_INDEXES = listOf(true, false)
 
 /**
  * Stores a binary beside an entity as `{container}{role}{ext}` and returns its URI.
@@ -144,6 +172,27 @@ internal suspend fun readAttachment(
     return PodAttachment(uri, resource.getContentType(), resource.getEntity().use { it.readBytes() })
 }
 
+/** Returns `true` when [uri] lies in [container], also after a server removed `.` and `..` from the address. */
+internal fun isInContainer(container: String, uri: String): Boolean {
+    val place = IriUtils.canonical(container)
+    return IriUtils.canonical(uri).let { it != place && it.startsWith(place) }
+}
+
+/**
+ * Deletes [attachment] when it lies in [container], the container of its entity.
+ *
+ * A document can name each address as its photo or its artifact. An address outside the container is not
+ * a part of the entity, thus the library only removes the link and leaves the resource.
+ */
+internal suspend fun deleteOwnAttachment(
+    resourceManager: SolidResourceManager,
+    ownerWebId: String,
+    container: String,
+    attachment: String,
+) {
+    if (isInContainer(container, attachment)) deleteTolerant(resourceManager, ownerWebId, attachment)
+}
+
 /** Deletes [uri], treating "already gone" as success — deletion is idempotent by intent. */
 internal suspend fun deleteTolerant(
     resourceManager: SolidResourceManager,
@@ -162,8 +211,7 @@ internal suspend fun requireStorage(
     resourceManager: SolidResourceManager,
     ownerWebId: String,
     storage: String?,
-): String = storage
-    ?: StorageDiscovery.discover(resourceManager, ownerWebId)
+): String = (storage ?: StorageDiscovery.discover(resourceManager, ownerWebId))?.ensureTrailingSlash()
     ?: error("Could not discover a storage for $ownerWebId")
 
 /**

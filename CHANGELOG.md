@@ -2,6 +2,49 @@
 
 All notable changes to this project are documented here.
 
+## [0.8.2] — unreleased
+
+A security release for host apps. The check of app grants had faults, thus an app with a small grant
+could reach other resources of the same pod. **Update the host app.** Each host with `host` 0.8.0 or 0.8.1
+has these faults. There is no wire change, and an app with `client` does not need an update.
+
+### Security
+
+- **A grant on a resource no longer covers an address with `.` or `..` segments.** The check compared
+  the text of the address. The HTTP client then removed the dots and sent the request to a resource
+  outside the grant. `GrantTarget.Resource.covers` now refuses such an address, also when the dots are
+  escaped (`%2e`).
+- **A rename needs a grant for the old and for the new address.** The host checked only the old one, and
+  the new name could be a path that leads out of the grant. `SolidResourceManager.rename` now accepts
+  only a name: a path gives `SolidError.Malformed`.
+- **The copy of a container needs a grant for the new container.** The host checked the address without
+  the `/` at the end. A grant for one file thus allowed a new container with the same name. The same is
+  true for a move.
+- **A call to a data module needs a grant for each address in it.** The host checked only the module. An
+  app with View on contacts could thus read each file of the pod with `getPhoto`, and an app with Edit
+  could delete a container outside the module. A read now needs the level on the address, and a change
+  needs the level on the container of the address. A grant on a module covers the containers of the
+  module, thus the normal calls continue to work.
+- **The data modules change only their own attachments.** `setPhoto` and `removePhoto` deleted the old
+  photo at each address that the contact named. `putArtifact` wrote to each address that the ticket named.
+  A resource outside the container of the contact or the ticket now stays as it is.
+
+### Improvements
+
+- **An app gets the real error when the pod does not answer.** To check a grant on a module, the host reads
+  where the module lives. If this read fails, `ModuleRootResolver.rootContainers` now throws the error, and
+  the app no longer gets "no permission" for a problem of the network.
+- **`rootContainers` names the place of the module in each storage of the user**, not only in the first one.
+
+### Bug fixes
+
+- **`setPhoto` no longer overwrites a contact.** When the document of a contact had another name than
+  `index.ttl`, the address of the photo was the address of the document. The photo then replaced the contact.
+
+### Features
+
+- **`IriUtils.sibling`** gives the address of a name in the container that holds a resource.
+
 ## [0.8.1] — 18th September 2026
 
 A one-fix release: a host can read a granted app's name and icon again. The `api` consumer R8

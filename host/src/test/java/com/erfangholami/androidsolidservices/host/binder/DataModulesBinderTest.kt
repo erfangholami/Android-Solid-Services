@@ -7,22 +7,30 @@ import com.erfangholami.androidsolidservices.api.datamodule.contacts.SolidContac
 import com.erfangholami.androidsolidservices.api.datamodule.tickets.SolidTicketsDataModule
 import com.erfangholami.androidsolidservices.api.datamodule.tickets.TicketStore
 import com.erfangholami.androidsolidservices.host.access.AccessGuard
+import com.erfangholami.androidsolidservices.host.access.ModuleRootResolver
+import com.erfangholami.androidsolidservices.host.access.ScopedAccessPolicy
 import com.erfangholami.androidsolidservices.host.access.VerbTarget
 import com.erfangholami.androidsolidservices.host.testing.ALICE
 import com.erfangholami.androidsolidservices.host.testing.CALLER
 import com.erfangholami.androidsolidservices.host.testing.CapturingCallback
 import com.erfangholami.androidsolidservices.host.testing.FakeHostSession
 import com.erfangholami.androidsolidservices.host.testing.FakeModuleRoots
+import com.erfangholami.androidsolidservices.host.testing.InMemoryGrantStore
 import com.erfangholami.androidsolidservices.host.testing.Outcome
 import com.erfangholami.androidsolidservices.host.testing.Recorder
 import com.erfangholami.androidsolidservices.host.testing.RecordingPolicy
 import com.erfangholami.androidsolidservices.host.testing.VerbTable
+import com.erfangholami.androidsolidservices.host.testing.entry
+import com.erfangholami.androidsolidservices.host.testing.grant
 import com.erfangholami.androidsolidservices.host.testing.recording
 import com.erfangholami.androidsolidservices.host.testing.verb
 import com.erfangholami.androidsolidservices.shared.model.contacts.contactData
 import com.erfangholami.androidsolidservices.shared.model.datamodule.DataModuleId
 import com.erfangholami.androidsolidservices.shared.model.grant.AccessLevel
+import com.erfangholami.androidsolidservices.shared.model.grant.GrantTarget
 import com.erfangholami.androidsolidservices.shared.model.tickets.NewTicket
+import com.erfangholami.androidsolidservices.shared.result.ExceptionsErrorCode
+import com.erfangholami.androidsolidservices.shared.result.SolidError
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,15 +38,16 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Module verbs are checked on their module at View, Add or Edit; a verb that takes an explicit
- * container is checked on that container instead; and a verb that can add a container tells
- * the root resolver to forget the account.
+ * Module verbs are checked on their module at View, Add or Edit, and then on each address in the
+ * call; a verb that takes an explicit container is checked on that container instead; and a verb
+ * that can add a container tells the root resolver to forget the account.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [34])
@@ -73,14 +82,23 @@ class DataModulesBinderTest {
     private val contacts = binder.contactsDataModuleInterface
     private val tickets = binder.ticketsDataModuleInterface
 
-    private val book = "https://alice.pod/datamodule/contacts/b1/index.ttl#this"
-    private val contact = "https://alice.pod/datamodule/contacts/b1/Person/p1/index.ttl#this"
-    private val group = "https://alice.pod/datamodule/contacts/b1/Group/g1/index.ttl#this"
-    private val ticket = "https://alice.pod/datamodule/tickets/t1/ticket#this"
+    private val bookContainer = "https://alice.pod/datamodule/contacts/b1/"
+    private val contactContainer = "${bookContainer}Person/p1/"
+    private val groupContainer = "${bookContainer}Group/"
+    private val ticketContainer = "https://alice.pod/datamodule/tickets/t1/"
+    private val book = "${bookContainer}index.ttl#this"
+    private val contact = "${contactContainer}index.ttl#this"
+    private val photo = "${contactContainer}photo.png"
+    private val group = "${groupContainer}g1.ttl"
+    private val ticket = "${ticketContainer}ticket#this"
+    private val artifact = "${ticketContainer}artifact.pdf"
     private val data = contactData { fullName = "Jane Doe" }
 
     private fun contactsAt(level: AccessLevel) = VerbTarget.Module(DataModuleId.CONTACTS) to level
     private fun ticketsAt(level: AccessLevel) = VerbTarget.Module(DataModuleId.TICKETS) to level
+    private fun viewOf(uri: String) = VerbTarget.Resource(uri) to AccessLevel.VIEW
+    private fun addTo(container: String) = VerbTarget.Resource(container) to AccessLevel.ADD
+    private fun editOf(container: String) = VerbTarget.Resource(container) to AccessLevel.EDIT
 
     private fun single(call: (CapturingCallback) -> Unit): Outcome = CapturingCallback().also(call).await()
 
@@ -89,63 +107,71 @@ class DataModulesBinderTest {
         verb("ensureAddressBookContainer", contactsAt(AccessLevel.ADD), managerVerb = "ensureContainer") {
             single { contacts.ensureAddressBookContainer(ALICE, null, null, it) }
         },
-        verb("getAddressBook", contactsAt(AccessLevel.VIEW), managerVerb = "get") { single { contacts.getAddressBook(ALICE, book, it) } },
+        verb("getAddressBook", contactsAt(AccessLevel.VIEW), viewOf(book), managerVerb = "get") { single { contacts.getAddressBook(ALICE, book, it) } },
         verb("createAddressBook", contactsAt(AccessLevel.ADD), managerVerb = "create") {
             single { contacts.createAddressBook(ALICE, "Friends", true, null, null, it) }
         },
-        verb("renameAddressBook", contactsAt(AccessLevel.EDIT), managerVerb = "rename") {
+        verb("renameAddressBook", contactsAt(AccessLevel.EDIT), editOf(bookContainer), managerVerb = "rename") {
             single { contacts.renameAddressBook(ALICE, book, "Family", it) }
         },
-        verb("deleteAddressBook", contactsAt(AccessLevel.EDIT), managerVerb = "delete") { single { contacts.deleteAddressBook(ALICE, book, it) } },
+        verb("deleteAddressBook", contactsAt(AccessLevel.EDIT), editOf(bookContainer), managerVerb = "delete") {
+            single { contacts.deleteAddressBook(ALICE, book, it) }
+        },
         verb("ensureDefaultAddressBook", contactsAt(AccessLevel.ADD), managerVerb = "ensureDefault") {
             single { contacts.ensureDefaultAddressBook(ALICE, null, "Contacts", it) }
         },
-        verb("getContact", contactsAt(AccessLevel.VIEW), managerVerb = "get") { single { contacts.getContact(ALICE, contact, it) } },
-        verb("listContacts", contactsAt(AccessLevel.VIEW), managerVerb = "list") { single { contacts.listContacts(ALICE, book, it) } },
-        verb("createContact", contactsAt(AccessLevel.ADD), managerVerb = "create") {
-            single { contacts.createContact(ALICE, book, data, mutableListOf(), it) }
+        verb("getContact", contactsAt(AccessLevel.VIEW), viewOf(contact), managerVerb = "get") { single { contacts.getContact(ALICE, contact, it) } },
+        verb("listContacts", contactsAt(AccessLevel.VIEW), viewOf(book), managerVerb = "list") { single { contacts.listContacts(ALICE, book, it) } },
+        verb("createContact", contactsAt(AccessLevel.ADD), addTo(bookContainer), addTo(groupContainer), managerVerb = "create") {
+            single { contacts.createContact(ALICE, book, data, mutableListOf(group), it) }
         },
-        verb("updateContact", contactsAt(AccessLevel.EDIT), managerVerb = "update") {
+        verb("updateContact", contactsAt(AccessLevel.EDIT), editOf(bookContainer), editOf(contactContainer), managerVerb = "update") {
             single { contacts.updateContact(ALICE, book, contact, data, it) }
         },
-        verb("deleteContact", contactsAt(AccessLevel.EDIT), managerVerb = "delete") { single { contacts.deleteContact(ALICE, book, contact, it) } },
-        verb("setContactPhoto", contactsAt(AccessLevel.EDIT), managerVerb = "setPhoto") {
+        verb("deleteContact", contactsAt(AccessLevel.EDIT), editOf(bookContainer), editOf(contactContainer), managerVerb = "delete") {
+            single { contacts.deleteContact(ALICE, book, contact, it) }
+        },
+        verb("setContactPhoto", contactsAt(AccessLevel.EDIT), editOf(contactContainer), managerVerb = "setPhoto") {
             single { contacts.setContactPhoto(ALICE, contact, byteArrayOf(), "image/png", it) }
         },
-        verb("removeContactPhoto", contactsAt(AccessLevel.EDIT), managerVerb = "removePhoto") {
+        verb("removeContactPhoto", contactsAt(AccessLevel.EDIT), editOf(contactContainer), managerVerb = "removePhoto") {
             single { contacts.removeContactPhoto(ALICE, contact, it) }
         },
-        verb("getContactPhoto", contactsAt(AccessLevel.VIEW), managerVerb = "getPhoto") {
-            single { contacts.getContactPhoto(ALICE, "$contact/photo.png", it) }
+        verb("getContactPhoto", contactsAt(AccessLevel.VIEW), viewOf(photo), managerVerb = "getPhoto") {
+            single { contacts.getContactPhoto(ALICE, photo, it) }
         },
         verb("findContactByWebId", contactsAt(AccessLevel.VIEW), managerVerb = "findByWebId") {
             single { contacts.findContactByWebId(ALICE, "https://bob.pod/profile/card#me", it) }
         },
-        verb("createGroup", contactsAt(AccessLevel.ADD), managerVerb = "create") {
-            single { contacts.createGroup(ALICE, book, "Team", mutableListOf(), it) }
+        verb("createGroup", contactsAt(AccessLevel.ADD), addTo(bookContainer), viewOf(contact), managerVerb = "create") {
+            single { contacts.createGroup(ALICE, book, "Team", mutableListOf(contact), it) }
         },
-        verb("getGroup", contactsAt(AccessLevel.VIEW), managerVerb = "get") { single { contacts.getGroup(ALICE, group, it) } },
-        verb("deleteGroup", contactsAt(AccessLevel.EDIT), managerVerb = "delete") { single { contacts.deleteGroup(ALICE, book, group, it) } },
-        verb("addGroupMember", contactsAt(AccessLevel.EDIT), managerVerb = "addMember") {
+        verb("getGroup", contactsAt(AccessLevel.VIEW), viewOf(group), managerVerb = "get") { single { contacts.getGroup(ALICE, group, it) } },
+        verb("deleteGroup", contactsAt(AccessLevel.EDIT), editOf(bookContainer), editOf(groupContainer), managerVerb = "delete") {
+            single { contacts.deleteGroup(ALICE, book, group, it) }
+        },
+        verb("addGroupMember", contactsAt(AccessLevel.EDIT), editOf(groupContainer), viewOf(contact), managerVerb = "addMember") {
             single { contacts.addGroupMember(ALICE, group, contact, it) }
         },
-        verb("removeGroupMember", contactsAt(AccessLevel.EDIT), managerVerb = "removeMember") {
+        verb("removeGroupMember", contactsAt(AccessLevel.EDIT), editOf(groupContainer), managerVerb = "removeMember") {
             single { contacts.removeGroupMember(ALICE, group, contact, it) }
         },
         verb("listTickets", ticketsAt(AccessLevel.VIEW), managerVerb = "list") { single { tickets.listTickets(ALICE, it) } },
-        verb("getTicket", ticketsAt(AccessLevel.VIEW), managerVerb = "get") { single { tickets.getTicket(ALICE, ticket, it) } },
+        verb("getTicket", ticketsAt(AccessLevel.VIEW), viewOf(ticket), managerVerb = "get") { single { tickets.getTicket(ALICE, ticket, it) } },
         verb("createTicket", ticketsAt(AccessLevel.ADD), managerVerb = "create") {
             single { tickets.createTicket(ALICE, NewTicket(title = "Concert"), null, null, null, null, true, null, it) }
         },
-        verb("updateTicket", ticketsAt(AccessLevel.EDIT), managerVerb = "update") {
+        verb("updateTicket", ticketsAt(AccessLevel.EDIT), editOf(ticketContainer), managerVerb = "update") {
             single { tickets.updateTicket(ALICE, ticket, NewTicket(title = "Concert"), it) }
         },
-        verb("putTicketArtifact", ticketsAt(AccessLevel.EDIT), managerVerb = "putArtifact") {
+        verb("putTicketArtifact", ticketsAt(AccessLevel.EDIT), editOf(ticketContainer), managerVerb = "putArtifact") {
             single { tickets.putTicketArtifact(ALICE, ticket, byteArrayOf(), "application/pdf", null, it) }
         },
-        verb("deleteTicket", ticketsAt(AccessLevel.EDIT), managerVerb = "delete") { single { tickets.deleteTicket(ALICE, ticket, it) } },
-        verb("getTicketArtifact", ticketsAt(AccessLevel.VIEW), managerVerb = "getArtifact") {
-            single { tickets.getTicketArtifact(ALICE, "https://alice.pod/datamodule/tickets/t1/artifact.pdf", it) }
+        verb("deleteTicket", ticketsAt(AccessLevel.EDIT), editOf(ticketContainer), managerVerb = "delete") {
+            single { tickets.deleteTicket(ALICE, ticket, it) }
+        },
+        verb("getTicketArtifact", ticketsAt(AccessLevel.VIEW), viewOf(artifact), managerVerb = "getArtifact") {
+            single { tickets.getTicketArtifact(ALICE, artifact, it) }
         },
     )
 
@@ -157,7 +183,7 @@ class DataModulesBinderTest {
     }
 
     @Test
-    fun `every verb asks for its level on its module, then reaches the store`() {
+    fun `every verb asks for its level on its module and on its addresses, then reaches the store`() {
         table.assertEveryVerbIsGuardedAndReachesItsManager()
     }
 
@@ -180,6 +206,86 @@ class DataModulesBinderTest {
     }
 
     @Test
+    fun `an explicit container without a slash at the end is a container`() {
+        single { contacts.ensureAddressBookContainer(ALICE, null, "https://alice.pod/custom", it) }
+
+        assertEquals(listOf(addTo("https://alice.pod/custom/")), policy.checks.map { it.target to it.level })
+    }
+
+    @Test
+    fun `an explicit storage is checked at the place of the module in it`() {
+        single { contacts.ensureDefaultAddressBook(ALICE, "https://alice.pod/second", "Contacts", it) }
+        single { tickets.createTicket(ALICE, NewTicket(title = "Concert"), "https://alice.pod/second/", null, null, null, true, null, it) }
+
+        assertEquals(
+            listOf(
+                contactsAt(AccessLevel.ADD),
+                addTo("https://alice.pod/second/datamodule/contacts/"),
+                ticketsAt(AccessLevel.ADD),
+                addTo("https://alice.pod/second/datamodule/tickets/"),
+            ),
+            policy.checks.map { it.target to it.level },
+        )
+    }
+
+    @Test
+    fun `an app with a grant on a module cannot name a resource outside the module`() {
+        val moduleRoots = FakeModuleRoots(mapOf(DataModuleId.CONTACTS to listOf(bookContainer), DataModuleId.TICKETS to listOf(ticketContainer)))
+        val grants = InMemoryGrantStore(
+            listOf(
+                grant(
+                    entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.FULL),
+                    entry(GrantTarget.Module(DataModuleId.TICKETS), AccessLevel.FULL),
+                    entry(GrantTarget.Resource(GRANTED_FILE), AccessLevel.FULL),
+                ),
+            ),
+        )
+        val guarded = AccessGuard(session, ScopedAccessPolicy(grants, moduleRoots)) { CALLER }
+        val scoped = DataModulesBinder(contactsModule, ticketsModule, guarded, moduleRoots, scope, Dispatchers.Default)
+        val books = scoped.contactsDataModuleInterface
+        val wallet = scoped.ticketsDataModuleInterface
+        val calls = mapOf<String, (CapturingCallback) -> Unit>(
+            "read a file as a photo" to { books.getContactPhoto(ALICE, SECRET, it) },
+            "read a file as an artifact" to { wallet.getTicketArtifact(ALICE, SECRET, it) },
+            "read a file on another pod" to { books.getContactPhoto(ALICE, "https://bob.pod/shared/a.jpg", it) },
+            "leave the module with dots" to { books.getContact(ALICE, "$bookContainer../../../private/secret.ttl", it) },
+            "delete a container as a book" to { books.deleteAddressBook(ALICE, "https://alice.pod/private/index.ttl#this", it) },
+            "delete a container as a contact" to { books.deleteContact(ALICE, book, "https://alice.pod/private/index.ttl#this", it) },
+            "delete a container as a ticket" to { wallet.deleteTicket(ALICE, "https://alice.pod/private/ticket#this", it) },
+            "delete the container of a granted file" to { wallet.deleteTicket(ALICE, GRANTED_FILE, it) },
+            "write a photo beside a granted file" to { books.setContactPhoto(ALICE, GRANTED_FILE, byteArrayOf(), "image/png", it) },
+            "write into a foreign group" to { books.createContact(ALICE, book, data, mutableListOf("https://alice.pod/private/g.ttl"), it) },
+            "make a book in a foreign storage" to { books.createAddressBook(ALICE, "Friends", true, "https://alice.pod/private/", null, it) },
+        )
+
+        calls.forEach { (what, call) ->
+            val outcome = single(call)
+            assertEquals(what, ExceptionsErrorCode.NOT_PERMISSION, (outcome as? Outcome.Error)?.code)
+        }
+        assertEquals(emptyList<String>(), recorder.calls)
+
+        assertTrue(single { books.deleteContact(ALICE, book, contact, it) } is Outcome.Result)
+        assertTrue(single { wallet.getTicketArtifact(ALICE, artifact, it) } is Outcome.Result)
+        assertTrue(single { books.getContactPhoto(ALICE, GRANTED_FILE, it) } is Outcome.Result)
+    }
+
+    @Test
+    fun `a pod that does not answer gives its own error and not a refusal`() {
+        val unreachable = object : ModuleRootResolver {
+            override suspend fun rootContainers(moduleId: String, webId: String): List<String> =
+                throw SolidError.fromHttp(503, "The pod is down.").asException()
+        }
+        val grants = InMemoryGrantStore(listOf(grant(entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.VIEW))))
+        val guarded = AccessGuard(session, ScopedAccessPolicy(grants, unreachable)) { CALLER }
+        val scoped = DataModulesBinder(contactsModule, ticketsModule, guarded, unreachable, scope, Dispatchers.Default)
+
+        val outcome = single { scoped.contactsDataModuleInterface.getContact(ALICE, contact, it) }
+
+        assertEquals(Outcome.Error(503, "The pod is down."), outcome)
+        assertEquals(emptyList<String>(), recorder.calls)
+    }
+
+    @Test
     fun `verbs that can add a container tell the resolver to forget the account`() {
         single { contacts.ensureAddressBookContainer(ALICE, null, null, it) }
         single { contacts.createAddressBook(ALICE, "Friends", true, null, null, it) }
@@ -191,3 +297,6 @@ class DataModulesBinderTest {
         assertEquals(listOf(ALICE, ALICE, ALICE, ALICE), roots.invalidated)
     }
 }
+
+private const val SECRET = "https://alice.pod/private/secret.ttl"
+private const val GRANTED_FILE = "https://alice.pod/pictures/one.jpg"

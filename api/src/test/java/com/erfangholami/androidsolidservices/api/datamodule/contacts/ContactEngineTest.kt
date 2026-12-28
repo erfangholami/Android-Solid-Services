@@ -13,6 +13,7 @@ import com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidContainer
 import com.erfangholami.androidsolidservices.shared.model.typeindex.PrivateTypeIndex
 import com.erfangholami.androidsolidservices.shared.rdf.contacts.AddressBookRDF
+import com.erfangholami.androidsolidservices.shared.rdf.contacts.ContactRDF
 import com.erfangholami.androidsolidservices.shared.rdf.contacts.GroupRDF
 import com.erfangholami.androidsolidservices.shared.rdf.contacts.GroupsIndexRDF
 import com.erfangholami.androidsolidservices.shared.rdf.contacts.NameEmailIndexRDF
@@ -95,6 +96,37 @@ class ContactEngineTest {
         assertTrue(created.data.uid!!.startsWith("urn:uuid:"))
         val people = fake.store[peopleUri] as NameEmailIndexRDF
         assertEquals("Jane", people.getContacts(bookUri).single().name)
+    }
+
+    @Test
+    fun `a picture outside the container of the contact loses its link and stays on the pod`() = runBlocking {
+        val picture = "https://alice.pod/pictures/jane.jpg"
+        val created = createJane()
+        val document = fake.store[created.uri] as ContactRDF
+        fake.rawPuts[picture] = byteArrayOf(1)
+
+        document.setPhoto(picture)
+        val withoutPhoto = contactEngine.removePhoto(webId, created.uri).getOrThrow()
+        document.setPhoto("${created.uri.substringBeforeLast('/')}/../../../../../pictures/jane.jpg")
+        contactEngine.removePhoto(webId, created.uri).getOrThrow()
+        document.setPhoto(picture)
+        val withNewPhoto = contactEngine.setPhoto(webId, created.uri, byteArrayOf(2), "image/png").getOrThrow()
+
+        assertNull(withoutPhoto.photoUri)
+        assertEquals("${created.uri.substringBeforeLast('/')}/photo.png", withNewPhoto.photoUri)
+        assertEquals(emptyList<String>(), fake.deletedUris)
+        assertTrue(picture in fake.rawPuts)
+    }
+
+    @Test
+    fun `the photo of a contact with another document name goes beside the document`() = runBlocking {
+        val contactUri = "${bookContainer}Person/p1/card.ttl#me"
+        fake.put(ContactRDF(contactUri).apply { setContactData(contactData { fullName = "Jane" }) })
+
+        val updated = contactEngine.setPhoto(webId, contactUri, byteArrayOf(1), "image/png").getOrThrow()
+
+        assertEquals(setOf("${bookContainer}Person/p1/photo.png"), fake.rawPuts.keys)
+        assertEquals("${bookContainer}Person/p1/photo.png", updated.photoUri)
     }
 
     @Test

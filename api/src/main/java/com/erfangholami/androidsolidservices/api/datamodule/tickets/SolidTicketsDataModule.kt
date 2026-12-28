@@ -39,8 +39,11 @@ public interface SolidTicketsDataModule {
 
     /**
      * The containers this module occupies on [ownerWebId]'s pod: one per registered ticket
-     * index, plus the root a new collection is allocated in. A host uses them to decide whether
-     * a resource named by a raw resource verb belongs to the module.
+     * index, plus the root a new collection is allocated in, for each storage of the user. A host
+     * uses them to decide whether an address that a call names belongs to the module.
+     *
+     * A type index that is missing or closed counts as empty. When the pod does not answer, the
+     * result is a failure.
      */
     public suspend fun rootContainers(ownerWebId: String): SolidResult<List<String>>
 }

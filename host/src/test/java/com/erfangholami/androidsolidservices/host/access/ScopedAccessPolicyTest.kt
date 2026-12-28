@@ -68,6 +68,20 @@ class ScopedAccessPolicyTest {
     }
 
     @Test
+    fun `an address with a dot segment leaves the scope of a resource and of a module entry`() {
+        val policy = policyWith(
+            grant(
+                entry(GrantTarget.Resource("https://alice.pod/notes/"), AccessLevel.FULL),
+                entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.FULL),
+            ),
+        )
+
+        assertDenied(policy.check(VerbTarget.Resource("https://alice.pod/notes/../private/x"), AccessLevel.VIEW))
+        assertDenied(policy.check(VerbTarget.Resource("https://alice.pod/notes/%2e%2e/private/x"), AccessLevel.VIEW))
+        assertDenied(policy.check(VerbTarget.Resource("${contactsRoot}../../private/x"), AccessLevel.VIEW))
+    }
+
+    @Test
     fun `a module entry covers the module's verbs and the containers the host resolves`() {
         val policy = policyWith(grant(entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.VIEW)))
 
@@ -85,6 +99,20 @@ class ScopedAccessPolicyTest {
         policy.check(VerbTarget.Resource("https://alice.pod/notes/a"), AccessLevel.VIEW)
 
         assertTrue(roots.resolved.isEmpty())
+    }
+
+    @Test
+    fun `module roots are not resolved when another entry is sufficient`() {
+        val policy = policyWith(
+            grant(
+                entry(GrantTarget.Resource("https://alice.pod/notes/"), AccessLevel.VIEW),
+                entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.EDIT),
+            ),
+        )
+
+        assertEquals(AccessCheck.Allowed, policy.check(VerbTarget.Resource("https://alice.pod/notes/a"), AccessLevel.VIEW))
+        assertTrue(roots.resolved.isEmpty())
+        assertDenied(policy.check(VerbTarget.Resource("https://alice.pod/notes/a"), AccessLevel.EDIT), "VIEW", "EDIT")
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.erfangholami.androidsolidservices.shared.result.ExceptionsErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidError
 import com.erfangholami.androidsolidservices.shared.result.SolidErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.androidsolidservices.shared.result.SolidResultException
 import com.erfangholami.androidsolidservices.shared.telemetry.Telemetry
 import com.erfangholami.androidsolidservices.shared.telemetry.TelemetryAttribute
 import kotlinx.coroutines.CancellationException
@@ -101,6 +102,8 @@ private fun CoroutineScope.dispatchGuarded(
         }
     } catch (c: CancellationException) {
         throw c
+    } catch (failure: SolidResultException) {
+        onError(failure.error.toExceptionsErrorCode(), failure.error.message)
     } catch (t: Throwable) {
         Telemetry.recordException(
             t,

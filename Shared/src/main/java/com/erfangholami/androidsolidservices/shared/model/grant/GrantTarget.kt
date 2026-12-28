@@ -1,6 +1,7 @@
 package com.erfangholami.androidsolidservices.shared.model.grant
 
 import android.os.Parcelable
+import com.erfangholami.androidsolidservices.shared.util.IriUtils
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -27,7 +28,8 @@ public sealed class GrantTarget : Parcelable {
 
     /**
      * One resource by IRI. A container (an IRI ending in `/`) covers its whole subtree; any
-     * other resource covers itself only.
+     * other resource covers itself only. An IRI with a `.` or `..` segment is never covered,
+     * because the request for it can leave the container.
      */
     @Parcelize
     @Serializable
@@ -36,7 +38,8 @@ public sealed class GrantTarget : Parcelable {
 
         /** `true` when [resourceUri] is this resource or, for a container, lies anywhere below it. */
         public fun covers(resourceUri: String): Boolean =
-            resourceUri == uri || (uri.endsWith('/') && resourceUri.startsWith(uri))
+            (resourceUri == uri || (uri.endsWith('/') && resourceUri.startsWith(uri))) &&
+                !IriUtils.hasDotSegment(resourceUri)
     }
 
     /**

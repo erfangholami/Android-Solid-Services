@@ -149,8 +149,11 @@ The check runs in the host, on every verb of every service.
     | `create`, `createTicket` | **Add** on the module |
     | `update`, `rename`, `delete`, `setPhoto`, `removePhoto`, `addMember`, `removeMember`, `updateTicket`, `deleteTicket`, `putTicketArtifact` | **Edit** on the module |
 
-    A verb that names a container explicitly is checked against that container as a resource too,
-    so a module grant does not become a way to write anywhere.
+    A grant on a module covers the containers of the module, and nothing else. Thus the host also checks
+    each address in the call: a read needs the level on the address, and a change needs it on the
+    container of the address. For a photo in another place, ask for that resource too.
+
+    A verb that names a container explicitly is checked against that container instead of the module.
 
 === "Sharing"
 

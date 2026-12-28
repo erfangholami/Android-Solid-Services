@@ -5,6 +5,7 @@ import com.erfangholami.androidsolidservices.api.datamodule.core.CollectionSpec
 import com.erfangholami.androidsolidservices.api.datamodule.core.EntityCollection
 import com.erfangholami.androidsolidservices.api.datamodule.core.deleteTolerant
 import com.erfangholami.androidsolidservices.api.datamodule.core.extensionForContentType
+import com.erfangholami.androidsolidservices.api.datamodule.core.isInContainer
 import com.erfangholami.androidsolidservices.api.datamodule.core.putAttachment
 import com.erfangholami.androidsolidservices.api.datamodule.core.putBinary
 import com.erfangholami.androidsolidservices.api.datamodule.core.readAttachment
@@ -184,7 +185,7 @@ internal class SolidTicketsDataModuleHelper {
         val documentUri = ticketUriString.substringBefore('#')
         val holder = collection.entityContainerOf(documentUri)
         val existing = getTicket(ownerWebId, ticketUri)
-        val artifactUri = existing.getArtifactUri()
+        val artifactUri = existing.getArtifactUri()?.takeIf { isInContainer(holder, it) }
             ?: "$holder$ARTIFACT_ROLE${extensionForContentType(artifactContentType)}"
         putBinary(solidResourceManager, ownerWebId, artifactUri, artifactContentType, artifact)
         val storedImages = images

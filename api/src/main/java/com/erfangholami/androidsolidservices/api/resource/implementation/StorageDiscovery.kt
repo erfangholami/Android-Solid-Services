@@ -7,19 +7,18 @@ internal object StorageDiscovery {
 
     private const val MAX_ANCESTOR_WALK = 32
 
-    suspend fun discover(rm: SolidResourceManager, webId: String): String? {
-        profileStorage(rm, webId)?.let { return it }
-        return walkUpForStorage(rm, webId)
-    }
+    suspend fun discover(rm: SolidResourceManager, webId: String): String? = discoverAll(rm, webId).firstOrNull()
 
-    private suspend fun profileStorage(rm: SolidResourceManager, webId: String): String? {
-        val profile = rm.read(webId, webId, WebId::class.java).getOrNull() ?: return null
-        profile.getStorages().firstOrNull()?.let { return it }
+    suspend fun discoverAll(rm: SolidResourceManager, webId: String): List<String> =
+        profileStorages(rm, webId).ifEmpty { listOfNotNull(walkUpForStorage(rm, webId)) }
+
+    private suspend fun profileStorages(rm: SolidResourceManager, webId: String): List<String> {
+        val profile = rm.read(webId, webId, WebId::class.java).getOrNull() ?: return emptyList()
+        profile.getStorages().takeIf { it.isNotEmpty() }?.let { return it }
         (profile.getPrimaryTopicDocuments() + profile.getRelatedResources()).distinct().forEach { doc ->
-            rm.read(webId, doc, WebId::class.java).getOrNull()
-                ?.getStorages()?.firstOrNull()?.let { return it }
+            rm.read(webId, doc, WebId::class.java).getOrNull()?.getStorages()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
-        return null
+        return emptyList()
     }
 
     private suspend fun walkUpForStorage(rm: SolidResourceManager, webId: String): String? {

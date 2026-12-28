@@ -81,6 +81,28 @@ public object IriUtils {
     }
 
     /**
+     * Returns the IRI of [name] in the container that holds [iri]. The sibling of a container is a
+     * container, with or without a `/` at the end of [name].
+     *
+     * Returns `null` when [iri] has no parent, or when [name] is not one path segment: it is blank, it
+     * is `.` or `..`, or it has a `/` in it.
+     */
+    public fun sibling(iri: String, name: String): String? {
+        val segment = stripTrailingSlash(name)
+        if (segment.isBlank() || segment.any { it in PATH_SEPARATORS } || hasDotSegment(segment)) return null
+        return parentContainer(iri)?.let { parent -> parent + if (isContainer(iri)) toContainerIri(segment) else segment }
+    }
+
+    /**
+     * Returns `true` when the path of [iri] has a `.` or `..` segment, also an escaped one.
+     *
+     * A server or an HTTP client removes such a segment, and then the request goes to another resource
+     * than the text of [iri] shows.
+     */
+    internal fun hasDotSegment(iri: String): Boolean =
+        DOT_SEGMENT.containsMatchIn(iri.substringBefore('#').substringBefore('?').filterNot { it.isISOControl() })
+
+    /**
      * Attempts to parse [iri] as a [URI], returning `null` on failure instead
      * of throwing.
      */
@@ -122,6 +144,10 @@ public object IriUtils {
      */
     public fun sameIri(a: String, b: String): Boolean =
         a == b || canonical(a) == canonical(b)
+
+    private const val PATH_SEPARATORS = "/\\"
+
+    private val DOT_SEGMENT = Regex("""(?:^|[/\\]|%2F|%5C)(?:\.|%2E){1,2}(?:[/\\]|%2F|%5C|$)""", RegexOption.IGNORE_CASE)
 
     private const val IRI_FORBIDDEN = "<>\"{}|^`\\"
 

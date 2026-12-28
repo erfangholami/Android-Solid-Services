@@ -93,8 +93,9 @@ val guard = AccessGuard(
 
 `ScopedAccessPolicy` implements the rules the [App access](app-access.md) page documents, and
 `VerbAccess` is that verb table in code. `ModuleRootResolver` answers where a data module lives on
-a given pod, so a grant on Contacts can cover a raw resource call that names one of its containers;
-only the host can know that, which is why it is an interface you supply.
+a given pod, so a grant on Contacts can cover a call that names one of its containers; only the host
+can know that, which is why it is an interface you supply. When the pod does not answer, let the
+resolver throw: the app then gets this error, and not "no permission".
 
 The caller's package comes from `Binder.getCallingUid()`, which is trustworthy — but it is readable
 only while the binder transaction is on the stack. `AccessGuard.gate(...)` captures it for you at

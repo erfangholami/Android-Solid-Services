@@ -40,6 +40,32 @@ class GrantTargetTest {
     }
 
     @Test
+    fun `an address that leaves the container by a dot segment is not covered`() {
+        listOf(
+            "../private/x.ttl",
+            "a/../../private/x.ttl",
+            "./x.ttl",
+            "..",
+            "%2e%2E/private/x.ttl",
+            ".%2e/private/x.ttl",
+            "..%2Fprivate/x.ttl",
+            "a%2f..%2f..%2fprivate/x.ttl",
+            "..\\private\\x.ttl",
+            "..%5cprivate%5Cx.ttl",
+            ".\t./private/x.ttl",
+            "a//../../private/x.ttl",
+            "../private/x.ttl?q#f",
+        ).forEach { assertFalse(it, container.covers("https://alice.pod/notes/$it")) }
+        assertFalse(GrantTarget.Resource("https://alice.pod/notes/../").covers("https://alice.pod/notes/../"))
+    }
+
+    @Test
+    fun `dots in a name are not a dot segment`() {
+        listOf("a..b", "...", ".hidden", "v1.", "a/.meta", "2026..", "x?from=../y", "x#../y")
+            .forEach { assertTrue(it, container.covers("https://alice.pod/notes/$it")) }
+    }
+
+    @Test
     fun `coverage never crosses hosts`() {
         assertFalse(container.covers("https://bob.pod/notes/todo.txt"))
     }

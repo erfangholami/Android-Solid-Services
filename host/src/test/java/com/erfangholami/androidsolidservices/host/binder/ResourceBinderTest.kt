@@ -103,9 +103,15 @@ class ResourceBinderTest {
         verb("ensureContainer", write(container)) { single { binder.ensureContainer(ALICE, container, it) } },
         verb("putRaw", write(file)) { single { binder.putRaw(ALICE, file, "text/plain", byteArrayOf(), null, null, it) } },
         verb("writeStream", write(file)) { single { binder.writeStream(ALICE, file, "text/plain", -1, upload(), null, it) } },
-        verb("rename", write(file)) { single { binder.rename(ALICE, file, "b.txt", it) } },
+        verb("rename", write(file), write("${container}b.txt")) { single { binder.rename(ALICE, file, "b.txt", it) } },
         verb("copy", read(file), write(other)) { single { binder.copy(ALICE, file, other, it) } },
         verb("move", write(file), write(other)) { single { binder.move(ALICE, file, other, it) } },
+        verb("copy of a container", read(container), write("$other/"), managerVerb = "copy") {
+            single { binder.copy(ALICE, container, other, it) }
+        },
+        verb("move of a container", write(container), write("$other/"), managerVerb = "move") {
+            single { binder.move(ALICE, container, other, it) }
+        },
         verb("post", append(container)) { single { binder.post(ALICE, container, "text/plain", byteArrayOf(), null, it) } },
         verb("createInContainer", append(container)) { single { binder.createInContainer(ALICE, container, nonRdf(), it) } },
         verb("createInContainerRdf", append(container), managerVerb = "createInContainer") {

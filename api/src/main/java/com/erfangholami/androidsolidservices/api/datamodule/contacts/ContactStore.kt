@@ -101,7 +101,8 @@ public interface ContactStore : ShareableEntityStore<SolidContact> {
 
     /**
      * Uploads (or overwrites) the contact's photo as a binary resource next to the
-     * contact document and links it via `vcard:hasPhoto`.
+     * contact document and links it via `vcard:hasPhoto`. Deletes the previous photo when it
+     * lies in the container of the contact.
      */
     public suspend fun setPhoto(
         ownerWebId: String,
@@ -110,7 +111,10 @@ public interface ContactStore : ShareableEntityStore<SolidContact> {
         contentType: String,
     ): SolidResult<SolidContact>
 
-    /** Deletes the contact's photo binary and removes its `vcard:hasPhoto` link. */
+    /**
+     * Removes the contact's `vcard:hasPhoto` link, and deletes the photo binary when it lies in the
+     * container of the contact. A picture in another place is not a part of the contact, thus it stays.
+     */
     public suspend fun removePhoto(
         ownerWebId: String,
         contactUri: String,

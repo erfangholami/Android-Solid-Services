@@ -15,6 +15,25 @@ Library versions are published to Maven Central:
     [The upgrade guide](upgrading.md) is the route from any version to 0.8.1, with the build
     requirements and the order to do things in. This page is the detail behind it.
 
+## v0.8.2 — unreleased
+
+A security release for host apps. The check of app grants had faults, thus an app with a small grant
+could reach other resources of the same pod. There is no wire change, and an app with `client` does not
+need an update.
+
+!!! warning "Update the host app"
+    Each host with `host` 0.8.0 or 0.8.1 has these faults. An app that uses only `client` or `api` does not
+    have them.
+
+- A grant on a resource no longer covers an address with `.` or `..` segments, also when they are escaped.
+- A rename needs a grant for the old and for the new address, and it accepts only a name.
+- The copy or the move of a container needs a grant for the new container.
+- A call to a data module needs a grant for each address in it. A grant on the module covers the containers
+  of the module.
+- The data modules delete or overwrite a photo or an artifact only in the container of its contact or ticket.
+- When the pod does not answer, the app gets this error, and not "no permission".
+- `setPhoto` no longer overwrites a contact whose document has another name than `index.ttl`.
+
 ## v0.8.1 — 18th September 2026
 
 A one-fix release: a host can read a granted app's name and icon again. No API or wire change.

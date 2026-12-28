@@ -27,6 +27,7 @@ import com.erfangholami.androidsolidservices.shared.model.resource.SolidNonRDFRe
 import com.erfangholami.androidsolidservices.shared.model.resource.SolidRDFResource
 import com.erfangholami.androidsolidservices.shared.result.ExceptionsErrorCode
 import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.androidsolidservices.shared.util.IriUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -38,10 +39,11 @@ import java.io.File
  * The `IASSResourceService` binder: the full resource surface, each verb guarded on the
  * resource it names at the level [VerbAccess] gives it.
  *
- * The two derived container verbs `copy` and `move` carry two requirements, one per end. The
- * three public reads carry none: they send no credentials and fetch what any app could fetch
- * itself. Streaming never parcels a body: a read pipes the bytes across, and a write spools
- * them into [spoolDirectory] first because the HTTP request may legitimately be re-sent.
+ * The derived verbs `copy`, `move` and `rename` carry two requirements, one per end. The copy of a
+ * container is a container, thus the check of its destination has a `/` at the end. The three public
+ * reads carry none: they send no credentials and fetch what any app could fetch itself. Streaming never
+ * parcels a body: a read pipes the bytes across, and a write spools them into [spoolDirectory] first
+ * because the HTTP request may legitimately be re-sent.
  */
 public class ResourceBinder(
     private val resourceManager: SolidResourceManager,
@@ -187,29 +189,36 @@ public class ResourceBinder(
     }
 
     override fun copy(webId: String, sourceUri: String, destinationUri: String, callback: IASSParcelableCallback) {
+        val destination = sameKind(sourceUri, destinationUri)
         val gate = guard.gate(
             webId,
             Requirement(VerbTarget.Resource(sourceUri), VerbAccess.READ),
-            Requirement(VerbTarget.Resource(destinationUri), VerbAccess.WRITE),
+            Requirement(VerbTarget.Resource(destination), VerbAccess.WRITE),
         )
         scope.dispatchString(dispatcher, callback, gate) {
-            resourceManager.copy(webId, sourceUri, destinationUri)
+            resourceManager.copy(webId, sourceUri, destination)
         }
     }
 
     override fun move(webId: String, sourceUri: String, destinationUri: String, callback: IASSParcelableCallback) {
+        val destination = sameKind(sourceUri, destinationUri)
         val gate = guard.gate(
             webId,
             Requirement(VerbTarget.Resource(sourceUri), VerbAccess.WRITE),
-            Requirement(VerbTarget.Resource(destinationUri), VerbAccess.WRITE),
+            Requirement(VerbTarget.Resource(destination), VerbAccess.WRITE),
         )
         scope.dispatchString(dispatcher, callback, gate) {
-            resourceManager.move(webId, sourceUri, destinationUri)
+            resourceManager.move(webId, sourceUri, destination)
         }
     }
 
+    private fun sameKind(sourceUri: String, destinationUri: String): String =
+        if (IriUtils.isContainer(sourceUri)) IriUtils.toContainerIri(destinationUri) else destinationUri
+
     override fun rename(webId: String, sourceUri: String, newName: String, callback: IASSParcelableCallback) {
-        scope.dispatchString(dispatcher, callback, write(webId, sourceUri)) {
+        val ends = listOfNotNull(sourceUri, IriUtils.sibling(sourceUri, newName))
+        val gate = guard.gate(webId, *ends.map { Requirement(VerbTarget.Resource(it), VerbAccess.WRITE) }.toTypedArray())
+        scope.dispatchString(dispatcher, callback, gate) {
             resourceManager.rename(webId, sourceUri, newName)
         }
     }

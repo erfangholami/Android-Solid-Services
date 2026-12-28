@@ -113,6 +113,9 @@ public interface TicketStore : ShareableEntityStore<Ticket> {
      * artifact and, when [images] is non-null, the provided pass-image roles — refreshing the
      * document's links and `dcterms:modified`. Used when an issuer publishes an updated pass
      * (the pkpass web service). Roles absent from [images] keep their stored files.
+     *
+     * An artifact link that leads out of the container of the ticket is replaced: the new artifact
+     * goes into the container, and the resource at the old address stays as it is.
      */
     public suspend fun putArtifact(
         ownerWebId: String,

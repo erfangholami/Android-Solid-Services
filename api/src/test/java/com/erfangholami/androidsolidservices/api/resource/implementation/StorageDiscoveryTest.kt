@@ -27,6 +27,15 @@ class StorageDiscoveryTest {
     }
 
     @Test
+    fun `discovers each storage that the profile names`() {
+        val second = "https://alice.pod/second/"
+        val profile = profile(RdfQuad(webId, PIM.STORAGE, root), RdfQuad(webId, PIM.STORAGE, second))
+        val rm = FakeSolidResourceManager(onRead = { SolidResult.Success(profile) })
+
+        assertEquals(listOf(root, second), runBlocking { StorageDiscovery.discoverAll(rm, webId) })
+    }
+
+    @Test
     fun `walks up to the container advertising pim Storage when the profile has no triple`() {
         val profile = profile()
         val rm = FakeSolidResourceManager(
