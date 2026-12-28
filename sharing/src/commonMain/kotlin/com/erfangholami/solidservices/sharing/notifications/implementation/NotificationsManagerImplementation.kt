@@ -77,10 +77,7 @@ internal class NotificationsManagerImplementation internal constructor(
 
         val revoked = notifications
             .groupBy { it.ownerWebId to it.resourceUri }.values
-            .filter { items ->
-                items.any { it.type == ShareNotificationType.UNDO } && items.any { it.type == ShareNotificationType.OFFER }
-            }
-            .flatten()
+            .flatMap { takenBack(it) }
             .map { it.notificationUri }
 
         val cutoff = olderThanIso?.let { instantOrNull(it) }
@@ -92,6 +89,14 @@ internal class NotificationsManagerImplementation internal constructor(
         }
 
         (revoked + old).distinct().count { deleteItem(webId, it) }
+    }
+
+    private fun takenBack(items: List<ShareNotification>): List<ShareNotification> {
+        val undos = items.filter { it.type == ShareNotificationType.UNDO }
+        if (undos.isEmpty()) return emptyList()
+        val lastUndo = undos.mapNotNull { undo -> undo.publishedAt?.let { instantOrNull(it) } }.maxOrNull()
+        val ended = items.filter { it in undos || lastUndo == null || it.publishedAt == null || isBefore(it.publishedAt, lastUndo) }
+        return if (ended.any { it.type == ShareNotificationType.OFFER }) ended else emptyList()
     }
 
     private fun isBefore(published: String?, cutoff: Instant): Boolean {

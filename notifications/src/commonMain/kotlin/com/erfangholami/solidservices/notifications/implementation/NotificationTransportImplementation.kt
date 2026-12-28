@@ -2,7 +2,6 @@ package com.erfangholami.solidservices.notifications.implementation
 
 import com.erfangholami.solidservices.core.InternalSolidApi
 import com.erfangholami.solidservices.core.concurrent.SingleInstance
-import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
@@ -69,8 +68,8 @@ public class NotificationTransportImplementation private constructor(
         webId: String,
         inbox: String,
     ): SolidResult<List<RawNotification>> = onIo {
-        rm.read<SolidContainer>(webId, inbox).map { container ->
-            container.getContained().mapNotNull { readRaw(webId, it.identifier).getOrNull() }
+        rm.listContainer(webId, inbox).map { members ->
+            members.mapNotNull { readRaw(webId, it.identifier).getOrNull() }
         }
     }
 

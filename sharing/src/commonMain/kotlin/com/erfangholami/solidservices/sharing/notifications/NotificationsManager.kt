@@ -77,21 +77,21 @@ public interface NotificationsManager {
     ): SolidResult<List<ShareRequest>>
 
     /**
-     * Compacts the user's LDN inbox by deleting items that are no longer
-     * useful to keep around:
+     * Deletes the messages in the inbox of [webId] that have no more use:
      *
-     *  - **Offer/Undo pairs**: when an `as:Undo` cancels a prior
-     *    `as:Offer` for the same `(actor, resource)` pair, both items are
-     *    deleted. The net effect on `received_shares.ttl` is already
-     *    reflected on the next [listNotifications] call.
-     *  - **Stale items**: items whose `as:published` is older than
-     *    [olderThanIso] (an ISO-8601 instant string) are deleted.
+     *  - **A share that ended.** When the inbox has an `as:Undo` and an older `as:Offer` of the same
+     *    sender for the same resource, both go away, together with the other messages about this share
+     *    up to the `as:Undo`. An offer that came after the `as:Undo` stays: it is a new share.
+     *  - **Old messages.** With [olderThanIso], an instant such as `2026-01-01T00:00:00Z`, each message
+     *    with an older `as:published` goes away.
      *
-     * Items the library doesn't recognise (e.g. non-SolidShare LDN
-     * notifications) are left alone. Items missing `as:published` are
-     * never deleted by age — only by pair-cancellation.
+     * Read the messages with [SharingManager.syncReceivedShares][com.erfangholami.solidservices.sharing.SharingManager.syncReceivedShares]
+     * first: the list of the received shares changes only there.
      *
-     * Returns the number of inbox items deleted.
+     * Messages of a type that this library does not know stay. A message without `as:published` never
+     * goes away because of its age.
+     *
+     * Returns the number of the messages that were deleted.
      */
     public suspend fun compactInbox(
         webId: String,

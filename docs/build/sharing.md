@@ -26,8 +26,8 @@ read the complete pod to show what the user shares.
 ## Setup
 
 !!! info "Needs Full access"
-    Through Solid Share, each of these calls needs a grant at the level **Full access**: for the resource in
-    the call, or for the complete pod when the call reads the lists of shares. Ask for it in your
+    Through Solid Share, each of these calls needs a grant at the level **Full access**. The grant must be for the
+    resource in the call. When the call reads the lists of shares, it must be for the complete pod. Ask for it in your
     `AccessRequest`: see [App access](app-access.md).
 
 === "Through Solid Share"
@@ -76,9 +76,9 @@ sealed class ShareReceiver {
 }
 ```
 
-`APPEND` is the drop-box mode: the receiver can add new items but cannot read or change what is
-already there. A grant writes the full set of implied modes — Add is Read + Append, Edit is
-Read + Write — and the index collapses them back to one mode per receiver when you read it.
+With `APPEND`, the receiver can read the resource and add new items, but cannot change what is there. A level includes
+the lower ones: *Add* is Read and Append, and *Edit* is Read and Write. When you read the shares, you get one level for
+each receiver.
 
 ## Recipes
 
@@ -120,9 +120,8 @@ sharing.createShare(webId, resourceUri, ShareMode.READ, ShareReceiver.Public)
 ```
 
 !!! warning "Public means public"
-    The resource becomes readable by anyone who learns the URL — there is no second factor. Some
-    entity types refuse this outright: a contact can never be shared publicly, because it is a
-    document about a third person.
+    Each person who knows the address can read the resource. Some kinds of data refuse this. For example, you cannot
+    make a contact public, because it has the data of a different person.
 
 ### List what you have shared
 
@@ -131,8 +130,8 @@ val given = sharing.getStoredGivenShares(webId)      // fast: reads the on-pod i
 val fresh = sharing.refreshGivenShares(webId)        // re-validates against live ACLs
 ```
 
-Use the stored read for rendering and the refresh for a pull-to-refresh. For one resource,
-`getGivenSharesForResource` skips the index and reads the ACL directly — the authoritative answer.
+Use the stored list for your screen, and the refresh when the user asks for new data. For one resource,
+`getGivenSharesForResource` reads the access rules themselves, thus its answer is always correct.
 
 ### List what has been shared with you
 
@@ -152,12 +151,12 @@ sharing.revokeShare(webId, resourceUri, receiver)                    // remove e
 sharing.makePrivate(webId, resourceUri)                              // strip every share at once
 ```
 
-Revoking sends a best-effort withdrawal notification so the other side's list updates too.
+`revokeShare` also sends a message to the receiver. The share then goes away from their list too.
 
 ### Clean up shares for resources you are deleting
 
-Deleting a resource takes its ACL with it, but the share index sits beside the pod root and would
-outlive it, leaving records pointing at URIs that no longer resolve:
+When you delete a resource, its access rules go away with it. But the list of your shares is a different document. It
+keeps the entries for this resource until you remove them:
 
 ```kotlin
 sharing.purgeGivenShares(
@@ -168,12 +167,12 @@ sharing.purgeGivenShares(
 )
 ```
 
-Run this **before** the delete, so receivers are told while the resource still exists.
+Call this function **before** the delete. The receivers then get their message while the resource is still there.
 
 ### Publish what others may ask for
 
-A public catalogue of things you own. The entries are public; the resources stay private until you
-grant access:
+A catalog is a public list of things that you own. Each person can read the list, but the resources stay private until
+you give access:
 
 ```kotlin
 sharing.publishCatalogEntry(
@@ -253,53 +252,50 @@ with the ending `Exception`: for example, `NoInbox` is `NoInboxException`. `Forb
 
 ## Under the hood
 
-Sharing is the engine that turns "give Bob access to this" into durable, revocable state: it
-writes the access grant through the pluggable WAC/ACP backend (see
-[Access control](access-control.md)), records what was shared in a private bookkeeping index on
-the owner's pod, mirrors what was received in a matching index on the receiver's pod, and posts
-the courtesy notification (see [Notifications](notifications.md)). The engine is
-`SharingManager`, implemented as two engines behind one facade — `GivenSharesEngine` for shares you created,
-`ReceivedSharesEngine` for shares created for you — over a `SharingManagerHelper` that owns the
-index documents. A share can carry a *data identity*: an optional RDF class IRI and title mark a
-row as "a ticket named X" rather than "a folder", and those marks travel from the owner's index
-through the notification into the receiver's index. The app-facing flows built on top — screens,
-QR scanning, the copy-to-own receive path — are documented in the
-[repository of Solid Share](https://github.com/erfangholami/SolidShare/tree/main/documents). This page covers
-the library.
+The module does these things for a share:
+
+1. It writes the access rule, with WAC or with ACP. See [Access control](access-control.md).
+2. It writes the share into a private list on the pod of the owner.
+3. It sends a message to the receiver. See [Notifications](notifications.md).
+4. On the side of the receiver, it writes the share into a list of received shares.
+
+`SharingManager` is the public interface. `GivenSharesEngine` has the code for the shares that a user gives, and
+`ReceivedSharesEngine` has the code for the shares that a user gets. `SharingManagerHelper` reads and writes both lists.
+
+A share can also have a type and a title. The receiver then sees "a ticket with the name X", and not only "a folder".
+
+The screens, for example the QR scanner, are in Solid Share. Its
+[repository](https://github.com/erfangholami/SolidShare/tree/main/documents) describes them.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
 
-
-Sharing bookkeeping lives under `{podRoot}solidshare/` — beside, not inside, the `datamodule/`
-tree, because it is per-account state rather than a typed collection:
+The lists are in the container `{podRoot}solidshare/`. They are not in `datamodule/`, because they are the data of one
+account and not a collection:
 
 ```
 {podRoot}
 └── solidshare/
-    ├── shares/                     ← owner-only ACL, asserted on every bootstrap
-    │   ├── given_shares.ttl        ← what this account has shared
-    │   └── received_shares.ttl     ← what has been shared with this account
-    └── catalog.ttl                 ← public-read; only when the profile enables the catalog
+    ├── shares/                     ← only the owner has access
+    │   ├── given_shares.ttl        ← the shares that this account gave
+    │   └── received_shares.ttl     ← the shares that this account got
+    └── catalog.ttl                 ← public, and only when the profile has a catalog
 ```
 
-The paths come from `ShareStorageLayout`.
-The container is `solidshare/` rather than a dot-prefixed name because Community Solid Server
-reserves the `/.*` namespace for itself and answers 403 for anything under it. Bootstrap
-(`SharingManagerHelper.ensurePrivateSharesContainer`)
-creates the containers, resets `shares/` to owner-only, creates both index documents empty, and
-registers the container in the private type index for `solidshare:Share` — so another client of
-the same account can discover the bookkeeping instead of re-deriving the path.
+`ShareStorageLayout` has these paths. The name does not start with a dot, because the Community Solid Server keeps the
+names `/.*` for itself, and answers `403` for them.
 
-Two honest notes on the names. The `.ttl` suffix is historical: the empty documents are created
-as JSON-LD and every later write is an N3 PATCH, so the name
-never encodes the representation — the same rule as the data modules' extension-less documents.
-And each record's node IRI is deterministic, `#share-` plus twenty hex characters of
-`SHA-1(counterpart|resourceUri)`, so concurrent writers converge
-on the same node and a patch can delete exactly the triples it once inserted.
+Before the first use, `SharingManagerHelper.ensurePrivateSharesContainer` makes the containers and two empty lists. It
+gives the container `shares/` only to the owner. It also puts the container into the private type index, for the class
+`solidshare:Share`. Other apps of the same user can thus find it.
 
-Each share is a reified record node, because a bare grant triple has nowhere to put a timestamp
-or a type. A typed given share, with the values `TypedShareEngineTest` pins:
+- The ending `.ttl` does not tell the format. The library makes the empty lists as JSON-LD, and then it changes them with
+  patches.
+- The name of an entry is always the same for the same receiver and resource. It is `#share-` and 20 characters of
+  `SHA-1(counterpart|resourceUri)`. Two devices thus write to the same entry, and a patch can remove exactly what an older
+  patch wrote.
+
+Each share is an entry with a name, because one triple has no place for a date or a type. This is a share of a ticket:
 
 ```turtle
 @prefix rdf:        <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -319,294 +315,224 @@ or a type. A typed given share, with the values `TypedShareEngineTest` pins:
     dcterms:title           "Coldplay — Music of the Spheres" .
 ```
 
-The received index is symmetric with one substitution: `solidshare:owner` names the sender in
-place of `solidshare:receiver`.
-Where each term comes from:
+In the list of received shares, an entry has `solidshare:owner` in place of `solidshare:receiver`.
+
+The terms come from these vocabularies:
 
 | Term | Vocabulary |
 |---|---|
-| `solidshare:Share`, `solidshare:resource`, `solidshare:receiver`, `solidshare:owner`, `solidshare:resourceType` | **Minted** under `https://solidshare.app/ns#` — no published vocabulary reifies a share record |
-| `acl:mode` and the `acl:Read/Append/Write` IRIs | Web Access Control |
+| `solidshare:Share`, `solidshare:resource`, `solidshare:receiver`, `solidshare:owner`, `solidshare:resourceType` | `https://solidshare.app/ns#`, made for this library. No public vocabulary has a term for an entry about a share. |
+| `acl:mode`, `acl:Read`, `acl:Append`, `acl:Write` | Web Access Control |
 | `dcterms:created`, `dcterms:title` | Dublin Core terms |
 | `rdf:type` | RDF |
-| `vcard:Group` (marker on a group receiver's IRI) | vCard ontology |
+| `vcard:Group`, for a receiver that is a group | vCard ontology |
 
-`solidshare:resourceType` and `dcterms:title` appear only on typed entity shares; a plain
-file/folder share carries neither, and readers render absent or unknown types generically — the
-vocabulary is open by decision. A `ShareReceiver.Public` share stores `foaf:Agent` as the
-receiver IRI,
-and a group receiver keeps the extra `<receiver> rdf:type vcard:Group` marker so a group URI is
-distinguishable from a WebID on read. One record holds every `acl:mode` granted to a
-`(receiver, resource)` pair, which is why the pair has exactly one `dcterms:created`.
+Only the share of an entity, for example a ticket, has `solidshare:resourceType` and `dcterms:title`. An app that does not
+know the type shows the share as a normal resource.
 
-Files written by earlier releases stored a share as a bare `<receiver> <acl:Read> <resource>`
-triple. Those legacy rows are still read (`GivenSharesIndexRDF.getLegacyFlatShares`,
-surfacing with `createdAt = null`) and migrated to node form the next time their pair is touched
-— the writer deletes the flat triple in the same patch that writes the node.
+The receiver of a public share is `foaf:Agent`. A group also has the type `vcard:Group`, because its address looks like a
+WebID.
+
+One entry has all modes of one receiver for one resource. Thus it also has only one date.
+
+Older versions wrote a share as one triple: `<receiver> <acl:Read> <resource>`. The library still reads these triples, and
+their `createdAt` is `null`. When you change such a share, the library writes an entry in place of the old triple.
 
 </details>
 
 <details class="info" markdown id="public-surface">
 <summary>Public surface</summary>
 
+`SharingManager.getInstance(session)` gives the manager. Each suspend function returns a `SolidResult`, and it moves its work
+to `Dispatchers.IO` itself. These are the most important functions:
 
-`SharingManager.getInstance(authenticator | resourceManager, profile)` — every suspend verb
-returns `SolidResult` and dispatches to `Dispatchers.IO` internally. The core verbs:
-
-| Verb | What it does |
+| Function | What it does |
 |---|---|
-| `createShare(webId, resourceUri, mode, receiver, notifyReceiver = true, resourceType?, resourceName?)` | Grants through the backend, records the index row, posts a best-effort `as:Offer`. |
-| `updateShare(…, notifyReceiver = false, …)` | The same write with a new mode, preserving the record's `dcterms:created`; posts `as:Update` when asked, so a silent re-grant stays silent. |
-| `revokeShare(webId, resourceUri, receiver)` | Removes the receiver's authorization and the index row; posts a best-effort `as:Undo`. |
-| `purgeGivenShares(webId, resourceUri, includeDescendants = true, notifyReceivers = true)` | Drops index rows for a resource — and everything beneath it — **without touching access control**; for calling right after deleting the resource. Returns the removed rows. |
-| `getGivenSharesForResource(webId, resourceUri)` | Reads straight from the live ACL/ACR — authoritative, may differ from the index. |
-| `refreshGivenShares(webId)` | Re-validates every stored given share against the live ACLs and returns the reconciled index. |
-| `addReceivedShare(webId, resourceUri, ownerHint?, resourceType?, resourceName?)` | Probes access from the receiver's side and records (or removes) the received row — the QR/link path. |
-| `syncReceivedShares(webId, notifications)` | Reconciles the received index against a batch of gate-verified inbox notifications — the notification path. |
-| `getShareDeepLink(resourceUri, ownerWebId?, resourceType?)` | Encodes the app link for QR codes; `parseShareDeepLink` reverses it, `getShareBareUrl` is the plain `https://` form for non-Solid scanners. |
+| `createShare` | Writes the access rule and the entry, and sends an `as:Offer`. |
+| `updateShare` | Does the same with a new level, and keeps the date of the share. It sends an `as:Update` only when you ask for it. |
+| `revokeShare` | Removes the access and the entry, and sends an `as:Undo`. |
+| `purgeGivenShares` | Removes the entries for a resource and for all resources in it. It does **not** change the access. Use it when you delete the resource. |
+| `getGivenSharesForResource` | Reads the access rules of one resource. The list can be different. |
+| `refreshGivenShares` | Compares the list with the access rules, and corrects the list. |
+| `addReceivedShare` | Checks the access to one resource, and corrects the list of received shares. Use it for a link or a QR code. |
+| `syncReceivedShares` | Does the same for the messages from the inbox. |
+| `getShareDeepLink` | Makes the link for a QR code. `parseShareDeepLink` reads it, and `getShareBareUrl` gives only the address. |
 
-The typing pair rides on the three verbs that write rows: `resourceType` is the RDF class IRI of
-the data-module entity the share carries (`https://schema.org/Ticket`,
-`…vcard/ns#Individual`) and `resourceName` its human title at share time. Both land on the index
-record as `solidshare:resourceType` and `dcterms:title`, and both are announced on the
-notification's `as:object` so the receiver can render "shared a ticket" before probing (see
-[Notifications](notifications.md#pod-shape)). Passing `null` records an untyped row on create —
-but never strips typing an existing record already carries: the diff treats `null` as "no
-change" (`SharingManagerHelper.tripleChange`), so a plain
-re-grant cannot demote a ticket back to a folder.
+**The type of an entity.** `resourceType` is the RDF class of the entity, for example `https://schema.org/Ticket`.
+`resourceName` is its title on the day of the share. The library writes both into the entry and into the message. The app of
+the receiver can thus show "a ticket" before it reads the resource. See [Notifications](notifications.md#pod-shape).
 
-The rest of the surface, briefly: `getStoredGivenShares` / `getStoredReceivedShares`
-are the fast single-read forms; `rebuildGivenIndex` walks the whole pod tree
-and rebuilds the given index from live ACLs — expensive by design, an explicit user action;
-`refreshReceivedShares` re-probes each received row via `WAC-Allow` and prunes what was
-revoked; `removeReceivedShare` drops one row without touching the resource;
-`makePrivate` and `repairOwnerControl` are the owner-safety verbs documented
-in [Access control](access-control.md#public-surface); `acceptShareRequest` /
-`rejectShareRequest` turn an inbox `interop:AccessRequest` into a grant-plus-
-`as:Accept` or an `as:Reject`, each mirrored into the owner's own inbox as a decision memo;
-`getAccessGrants` unifies both indexes, pending requests, and — best-effort, never
-failing the call — grants discovered through a pod's SAI registries.
-`publishCatalogEntry` / `removeCatalogEntry` / `getOwnerCatalog`
-maintain the owner's publicly readable `catalog.ttl` — `solidshare:CatalogEntry` nodes with
-`dcterms:title` / `dcterms:description` / `foaf:depiction`
-— which lets a requester discover what to ask for while the listed resources stay private.
+When you share the same resource again without a type, the entry keeps the type that it has.
 
-Share links are two encodings for two audiences. The deep link is
-`https://solidshare.app/s?resource=…&owner=…&type=…`:
-`owner` lets a receiver who scanned a QR name the sender without any notification, `type` hints
-the entity kind so the confirmation UI can render it before probing, and the title is never in
-the link — a URL is not a place for content. `parse` accepts both the HTTPS form and the
-legacy `solidshare://` custom scheme. The bare URL is just the resource URI, for a
-public share any browser can open.
+The other functions:
+
+- `getStoredGivenShares` and `getStoredReceivedShares` only read the list. This is one request.
+- `rebuildGivenIndex` reads the access rules of the complete pod, and writes the list again.
+- `refreshReceivedShares` checks the access to each received share. It removes the entries without access.
+- `removeReceivedShare` removes one entry. It does not change the resource.
+- `makePrivate` and `repairOwnerControl` protect the access of the owner. See
+  [Access control](access-control.md#public-surface).
+- `acceptShareRequest` and `rejectShareRequest` answer a request from the inbox with an `as:Accept` or an `as:Reject`. They
+  also write the decision into the inbox of the owner.
+- `getAccessGrants` joins both lists, the open requests, and the grants in the SAI registries of the pod. A problem with the
+  registries does not stop the call.
+- `publishCatalogEntry`, `removeCatalogEntry` and `getOwnerCatalog` are for the public list `catalog.ttl`. An entry there has
+  a title, a description and a picture.
+
+There are two kinds of links:
+
+- **The link for Solid apps** is `https://solidshare.app/s?resource=…&owner=…&type=…`. `owner` tells who shares the resource,
+  and `type` tells the kind of the entity. The title is not in the link, because it can be private. `parseShareDeepLink` also
+  reads the old form `solidshare://`.
+- **The address of the resource alone** is for a public share. Each browser can open it.
 
 </details>
 
 <details class="info" markdown id="how-it-flows">
 <summary>How it flows</summary>
 
-
 #### Creating a share
 
-`GivenSharesEngine.createShare`:
+`GivenSharesEngine.createShare` does these steps:
 
-1. The pod root is resolved from the profile's `pim:storage` (cached per WebID) and the
-   bookkeeping container is bootstrapped.
-2. **The receiver is canonicalized**. A WebID receiver without a
-   fragment is usually a profile-document URL, and WAC/ACP match the exact agent IRI — granting
-   to the document misses the person. The document is read (anonymously first, then with the
-   caller's session) and followed through `foaf:primaryTopic` — or the inverse
-   `foaf:isPrimaryTopicOf` — preferring a fragment on the same document, so
-   `https://bob.pod/profile/card` becomes `https://bob.pod/profile/card#me`. A receiver that already carries a fragment skips resolution.
-3. The engine notes whether this receiver already held a grant — that decides the rollback
-   direction if step 5 fails.
-4. The grant is written through the per-resource backend, with `acl:default` /
-   `acp:memberAccessControl` inheritance for containers and the implied-mode expansion — all of
-   which belongs to [Access control](access-control.md#how-it-flows). The engine also stamps
-   `dcterms:creator <ownerWebId>` onto the resource itself if absent, best-effort and skipped for non-RDF resources: it is the
-   provenance a link receiver resolves the owner from when no notification ever arrives.
-5. **The index row is written** as a diffed N3 PATCH: `setShareModesForReceiver`
-computes exactly the triples to insert and delete against the
-   record node — modes changed, `dcterms:created` filled only when absent, type/title replaced
-   only when a non-null value differs, legacy flat rows for the pair deleted — and applies it
-   under `If-Match`, retrying a 412 up to three times with jittered backoff.
-6. If the index write fails, the response is asymmetric on purpose: a brand-new share rolls the grant back, because a grant nobody
-   can see or revoke is worse than no grant; a mode change keeps the live grant, because
-   revoking somebody's existing access over bookkeeping would be destructive — the index
-   reconciles on the next successful write or `rebuildGivenIndex`. `SharingEngineTest` pins both
-   halves.
-7. If asked and the receiver is a WebID, a best-effort `as:Offer` carrying the mode and the
-   typed-object description is posted; delivery failure never fails
-   the share — the grant is the relationship, the notification is the courtesy. `updateShare`
-is `createShare` with the notification swapped for an
-   `as:Update`, so the receiver sees "your access changed" instead of a fresh share.
+1. It finds the pod in the profile of the user. It makes the containers for the lists when they are not there.
+2. **It finds the correct WebID of the receiver.** WAC and ACP compare the exact address. An address without a `#` is normally
+   the profile document, and not the person. The library reads this document, and `foaf:primaryTopic` or
+   `foaf:isPrimaryTopicOf` tells the WebID. For example, `https://bob.pod/profile/card` becomes
+   `https://bob.pod/profile/card#me`.
+3. It looks if the receiver already has access. Step 6 needs this answer.
+4. It writes the access rule. See [Access control](access-control.md#how-it-flows). It also writes the owner into the
+   resource, as `dcterms:creator`, when this is an RDF document without an owner. A person who has only a link can thus find
+   the owner.
+5. **It writes the entry into the list.** The patch has only the difference to the old entry, and it has the condition
+   `If-Match`. The library makes three attempts when the answer is `412`.
+6. If the library cannot write the list, the result depends on step 3. It takes the access of a new receiver away again,
+   because nobody could see this share in the list. An old receiver keeps the access with the new level.
+7. It sends the message, when the receiver is a WebID. The share is there also when the message does not arrive.
 
-#### Refreshing given shares
+`updateShare` does the same steps, and it sends an `as:Update` in place of the `as:Offer`. `SharingEngineTest` checks step 6.
 
-`refreshGivenShares` re-reads the live ACL of every distinct
-resource in the stored index, then reconciles the index and returns **the index's resulting
-state — never the ACL-derived rows**. The reason is what the ACL cannot know: a live grant
-carries a receiver and modes but no `dcterms:created` and no typed-entity marks, and an earlier
-version that returned ACL rows made every refresh drop the type and title — in the app, typed
-rows visibly reverted from ticket cards to plain file icons. So verified pairs are written back
-through `setShareModesForReceiver` carrying the stored `createdAt` / `resourceType` /
-`resourceName` forward, and the returned list matches `getStoredGivenShares` row for row.
+#### The refresh of the given shares
 
-Pruning is deliberately conservative. A stored pair is removed only when its resource was
-positively observed (ACL read succeeded and the pair is gone from it) or the resource is
-**definitively gone** — `resourceIsGone` is true only when the
-server answered 404; a 401, 403, 5xx or transport failure reads as "still there", so a flaky
-network never deletes bookkeeping. `rebuildGivenIndex`
-applies the same rule at pod scale: `PodShareScanner`
-walks the tree eight nodes at a time, skips the profile's excluded paths (its own bookkeeping,
-the LDN inbox, the public profile document — protocol-mandated access is not a share the user
-could revoke), and reports whether the walk was complete; rows for
-unobserved regions are preserved, rows for excluded paths are pruned, and stored timestamps and
-typing survive the rebuild.
+`refreshGivenShares` reads the access rules of each resource in the list. Then it corrects the list, and it returns **the
+list, and not the access rules**. The access rules have no date, no type and no title. Only the list has the complete data of a
+share.
+
+The library removes an entry only when it is sure:
+
+- The library read the access rules, and the receiver is not there any more.
+- Or the server answered `404`, thus the resource is gone. After a `401`, a `403`, a `5xx` or no answer, the entry stays.
+
+`rebuildGivenIndex` uses the same rule for the complete pod. `PodShareScanner` reads eight resources at the same time. It does
+not look at `solidshare/`, because the lists themselves are there. It also does not look at the inbox and at the profile
+document. Other people must have access to these two, thus the user cannot take it away.
+
+When the scanner cannot read a part of the pod, the entries for this part stay. All other entries keep their dates, types and
+titles.
 
 #### Receiving
 
-A received share becomes a row by one of two paths, both serialized per WebID by a mutex.
+A received share comes into the list in one of two ways. For each account, the library makes only one change of this list at the
+same time.
 
-Via notification: the caller lists the inbox once — reading, typing and the anti-impersonation
-gate are the notification layer's job ([Notifications](notifications.md#reading-the-inbox)) —
-and hands the same batch to `syncReceivedShares`. The batch is
-collapsed to the newest presence-changing event per canonical `(owner, resource)` pair —
-`OFFER`, `ACCEPTED`, `UPDATED` and `UNDO` count; on a timestamp tie a grant beats a revoke. Each survivor is applied: a grant probes the resource, skips on a definitive denial, and
-otherwise upserts the row — owner from the probe else the notification, mode from the
-notification else the probe else Read, `addedAt` from the offer's `as:published` so the stored
-time is the owner's share time, and the notification's `resourceType` / `resourceName` carried
-onto the row. An `UNDO` removes the pair. `REJECT` and the owner's own decision memos change no
-rows. Every item is individually best-effort: one failure is logged and skipped, never failing
-the batch.
+**From a message.** The app reads the inbox, and gives all messages to `syncReceivedShares`. The code for the inbox already
+removed the [false messages](notifications.md#reading-the-inbox).
 
-Via link or QR: `addReceivedShare` probes the resource from the
-receiver's side (`WAC-Allow`). Granted → the row is written with
-the strongest probed mode, `addedAt = now`, and the owner resolved in trust order: the link's
-`ownerHint` first (the sender put it there), then the probe's `solid:owner`, then the
-`dcterms:creator` stamp from share time, then the storage description's `solid:owner`, and as a
-last resort the pod origin, logged as a display-only identifier rather than a real WebID. The same call is the re-verifier: scanning a QR after the
-sender revoked finds Denied and removes the stale row.
+1. For each owner and resource, only the newest message counts. When two messages have the same time, a grant counts more than
+   an `UNDO`.
+2. For an `UNDO`, the library removes the entry.
+3. For an `OFFER`, an `ACCEPTED` or an `UPDATED`, the library checks the access. If the server refuses it, the library skips the
+   message. In all other cases, it writes the entry, with the date, the level, the type and the title of the message.
+4. A `REJECT` and the decisions of the user change nothing.
+
+A problem with one message does not stop the others.
+
+**From a link or a QR code.** `addReceivedShare` checks the access to the resource, and writes an entry with the strongest level.
+It looks for the owner in this order:
+
+1. the owner in the link
+2. `solid:owner` in the answer of the server
+3. `dcterms:creator` in the resource
+4. `solid:owner` in the description of the storage
+5. the address of the pod, only as a text for the screen, because it is not a WebID
+
+When there is no access any more, the function removes the old entry.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-
-- **A deleted resource never strands its bookkeeping.** `revokeShare`
-tolerates the revoke failing when `resourceIsGone` confirms a
-  404 — there is no authorization left to narrow, so only the stale index row is removed. `getGivenSharesForResource` on a gone resource returns the
-  stored rows instead of erroring, precisely so a caller can still clear them. And `purgeGivenShares` is the fast path for the common case —
-  the owner just deleted the resource: it drops the rows for the resource and, by default, every
-  descendant (deleting a container deleted its members' shares too), touches no access control
-  because the authorizations died with the resource, and sends each WebID receiver a
-  best-effort `as:Undo` so their list drops the entry without waiting for its next
-  re-validation.
-- **Transient failure is never treated as absence.** `resourceIsGone` demands a 404; refresh
-  skips pruning unobserved resources; the pod scanner marks partial walks and preserves the
-  unobserved rows. The bias is uniform: a wrongly kept row costs a stale list entry, a wrongly
-  pruned row silently forgets who has access.
-- **An unresolvable receiver does not block the share.** When canonicalization can read no
-  profile and find no `foaf:primaryTopic`, the engine shares with the given IRI as-is and logs
-  that the WAC rule may not match the receiver's real WebID — the
-  grant and index row exist and are revocable, and the fix is to re-share once the profile
-  resolves. On the receiving side the equivalent is typed, not silent: `addReceivedShare` fails with
-  `SolidError.AccessDenied` on a definitive denial with no stored row, and with
-  `SolidError.AccessIndeterminate` when the probe cannot answer and nothing is stored — the caller can
-  distinguish "revoked" from "try again on network".
-- **Index writes are compare-and-set, and divergence has a direction.** Every index mutation is
-  an exact-diff N3 PATCH under `If-Match`, retried three times on 412; the received index adds the per-WebID mutex. When the given
-  index still cannot be written, the ACL is the thing that must never end up wrong: new share →
-  grant rolled back, mode change → live access kept.
-- **One logical mode per pair — the strongest.** A grant writes several `acl:mode`s ("Add" is
-  Read+Append — the expansion is documented in
-  [Access control](access-control.md#implied-modes)), and hand-written ACLs can say anything.
-  Reading folds all of it back: `collapseByReceiver` / `collapseByOwner`
-reduce every `(receiver, resource)` — or `(owner, resource)` — group to one row at
-  `ShareMode.strongest` (Write > Append > Read), keeping the earliest timestamp and the first
-  known typing. A receiver therefore never appears twice on one resource, and the received index
-  stores a single strongest mode per pair.
+- **A resource that is gone leaves no entries.** After a `404`, `revokeShare` removes only the entry, and
+  `getGivenSharesForResource` returns the entries of the list. An app can thus remove them. `purgeGivenShares` removes the
+  entries of the resource and of all resources in it, and it sends an `as:Undo` to each receiver.
+- **A network problem never removes an entry.** Only a `404` means that a resource is gone. An old entry is only one line too
+  many on a screen. But without the entry, the user does not see who has access.
+- **A receiver gets the share also without a profile.** The library then uses the address as it is, and it writes a warning to
+  the log. WAC possibly does not know the person by this address. Share again when the profile is there.
+- **`addReceivedShare` tells why it failed.** `AccessDenied` means that there is no access. `AccessIndeterminate` means that the
+  library cannot find it out now, for example without a network.
+- **Each change of a list has a condition.** It is a patch with `If-Match`, and the library makes three attempts. The list and
+  the access rules can still become different. `refreshGivenShares` corrects this.
+- **A receiver has one level for each resource.** The access rules can have more than one mode for the same person.
+  `collapseByReceiver` and `collapseByOwner` join them: the strongest level, the first date, the first type and the first title.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
+- **The module does not know the kinds of data.** `resourceType` and `resourceName` are only texts for it. It does not depend on
+  `datamodule`, `contacts` or `tickets`, and `LayeringTest` checks this. Users can thus share the data of a new module without a
+  change here.
+- **`ShareableEntityStore` is the interface for a data module.** It has these members:
+    - `entityTypeIri`: the class of the entity.
+    - `shareTarget`: the container of the entity. One grant is thus for the document and its attachments.
+    - `publicShareTarget`: the one file for a public share. It is `null` when the entity must not be public.
+    - `displayName`: the title.
+    - `findInContainer`: finds the entity in a container of a different person.
 
-- **The engine is type-open, and stays that way by construction.** `resourceType` and
-  `resourceName` are threaded as opaque strings from the call site to the index record to the
-  notification's object description to the receiver's row. The module `sharing` does not depend on
-  `datamodule`, `contacts` or `tickets`, and `LayeringTest` keeps it so. The entities of a new module
-  become shareable without a change in the sharing engine.
-- **`ShareableEntityStore` is the contract a module implements**:
-  `entityTypeIri` (the class written on typed records), `shareTarget(entityUri)` (the entity's
-  own container, so one grant covers document plus attachments via inheritance),
-  `publicShareTarget(entity)` (the single artifact an anyone-with-the-link share exposes, or
-  `null` when none exists or the issuer prohibits it), `displayName(entity)`, and
-  `findInContainer` (resolving the entity inside a granted foreign container by followed links).
-  The sharing engine never calls this interface — the consumer wires a store's answers into
-  `createShare` — which is exactly what keeps the dependency arrow pointing one way. Tickets and
-  contacts implement it; implementing it is step five of
-  [adding a data module](../project/adding-a-data-module.md#adding-a-module).
-- **`SharingProfile` rebrands the whole pipeline**:
-  the RDF vocabulary (`ShareVocabulary`),
-  the pod layout including the scan exclusions (`ShareStorageLayout`), the link codec
-  (`ShareLinkCodec`),
-  and whether the catalog exists at all. The default `SolidShareProfile` reproduces SolidShare's
-  on-pod format byte for byte, so existing pods keep working unchanged — the same seam pattern
-  as the notification layer's `ShareNotificationProfile`.
+    The sharing engine never calls this interface: your app gives the values to `createShare`. Tickets and contacts have it, and
+    [Adding a data module](../project/adding-a-data-module.md#adding-a-module) shows how to write it.
+- **`SharingProfile` changes the names and the places.** It has the vocabulary (`ShareVocabulary`), the paths
+  (`ShareStorageLayout`) and the links (`ShareLinkCodec`). It also tells if there is a public catalog. The default,
+  `SolidShareProfile`, is the format of Solid Share. `ShareNotificationProfile` does the same for the messages.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
+The tests are in the module `sharing`, with two pods in memory:
 
-The suite is in the module `sharing`, on two purpose-built fakes. `InMemorySharingPod` serves WebID and ACL
-reads but **fails every given-index patch on purpose**, which is how `SharingEngineTest`
-pins the rollback asymmetry: a failed index write on a new share leaves the receiver with no
-access, and the same failure on a mode change leaves the live grant standing. `PatchApplyingSharingPod`
-is the round-trip complement — it actually applies N3 patches
-to both indexes, can delete everything under a prefix the way removing a container does, and
-can fail HEADs transiently.
+- `InMemorySharingPod` refuses each patch of the list. `SharingEngineTest` thus checks that a new share loses its access again,
+  and that a changed share keeps it.
+- `PatchApplyingSharingPod` does the patches. It can also delete a container, and it can fail for a short time.
 
-`TypedShareEngineTest` pins the typed-share and lifecycle decisions: create records type and
-title; an untyped re-grant never strips stored typing; `updateShare` refreshes the title in
-place; revoke leaves no orphaned `#share-` triples in the index; **refresh returns the typed
-index rows, not the bare ACL grants**, with `createdAt` surviving; purging a deleted container
-drops its rows and every row beneath it while sparing siblings; revoking against a gone
-resource still clears the row; refresh prunes gone resources but keeps transiently failing
-ones; and both receive paths carry `resourceType` / `resourceName` into the received index.
-`SolidShareLinkCodecTest` pins the link round-trip, the null type on untyped links, and that
-the legacy `solidshare://` scheme still parses. `SolidShareProfileTest` pins that the default
-profile reproduces the existing pod paths and namespace byte for byte, and that a custom layout
-actually retargets the engine. The backend write shapes are pinned one page over
-([Access control](access-control.md#tests)), and the typed notification wire format in
-[Notifications](notifications.md#tests).
+| File | What it checks |
+|---|---|
+| `TypedShareEngineTest` | The type and the title of a share in each step, the refresh, the end of old entries, and both ways to a received share. |
+| `SolidShareLinkCodecTest` | The links with and without a type, and the old form `solidshare://`. |
+| `SolidShareProfileTest` | The paths and the names of the default profile, and a layout of your own. |
+| `PodShareScannerTest` | The scan of a pod. It must stay inside each container. |
+
+The tests of the access rules are on the page [Access control](access-control.md#tests), and the tests of the messages are on the
+page [Notifications](notifications.md#tests).
 
 </details>
 
 <details class="info" markdown id="specifications">
 <summary>Specifications</summary>
 
-
-- [Web Access Control](https://solidproject.org/TR/wac) — the substance of every grant, and the
-  `acl:mode` IRIs reused inside index records so a record and the ACL it mirrors speak the same
-  mode language. Implementation details and deviations live in
-  [Access control](access-control.md#specifications).
-- [Access Control Policy](https://solidproject.org/TR/acp) — the second authorization dialect;
-  the sharing engine never knows which one answered, and that ignorance is the design.
-- [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/) — the
-  Offer/Update/Undo/Accept/Reject activities the engine sends and consumes; envelope, deviations
-  and the impersonation gate are documented in [Notifications](notifications.md).
-- [Linked Data Notifications](https://www.w3.org/TR/ldn/) — the inbox those activities travel
-  through; the engine only ever sees the typed `ShareNotification` result.
-- [Dublin Core terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) —
-  `dcterms:created` for share time, `dcterms:title` for the entity's name at share time,
-  `dcterms:creator` as the owner-provenance stamp, `dcterms:description` in the catalog. The
-  rule behind the vocabulary split: a published term is used wherever one exists, and
-  `solidshare:` mints only what nothing published can say — the reified share record itself and
-  its three links.
-
+- [Web Access Control](https://solidproject.org/TR/wac): the access rules, and the names of the levels in an entry. The details
+  are on the page [Access control](access-control.md#specifications).
+- [Access Control Policy](https://solidproject.org/TR/acp): the second kind of access rules. The code for sharing does not know
+  which of the two a pod has.
+- [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/): the messages Offer, Update, Undo, Accept and Reject. The
+  page [Notifications](notifications.md) describes them.
+- [Linked Data Notifications](https://www.w3.org/TR/ldn/): the inbox for these messages.
+- [Dublin Core terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/): the date, the title, the owner and the
+  description. The library uses a public vocabulary when there is one. `solidshare:` has only the terms that no public vocabulary
+  has.
 
 </details>

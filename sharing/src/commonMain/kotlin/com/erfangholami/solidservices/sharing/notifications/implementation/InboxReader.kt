@@ -2,7 +2,6 @@ package com.erfangholami.solidservices.sharing.notifications.implementation
 
 import com.erfangholami.solidservices.core.access.ShareMode
 import com.erfangholami.solidservices.core.profile.WebId
-import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.resource.SolidResourceTypes
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
@@ -87,9 +86,7 @@ internal class InboxReader(
 
     private suspend fun listInboxItems(webId: String): List<String> {
         val inboxUri = discovery.resolveOwnInbox(webId) ?: return emptyList()
-        val container = when (
-            val r = rm.read<SolidContainer>(webId, inboxUri)
-        ) {
+        val members = when (val r = rm.listContainer(webId, inboxUri)) {
             is SolidResult.Success -> r.value
             is SolidResult.Failure -> when (r.error.code) {
                 SolidErrorCode.UNAUTHORIZED ->
@@ -101,7 +98,7 @@ internal class InboxReader(
                 else -> return emptyList()
             }
         }
-        return container.getContained().map { it.identifier }
+        return members.map { it.identifier }
     }
 
     private fun reportSkippedItem(

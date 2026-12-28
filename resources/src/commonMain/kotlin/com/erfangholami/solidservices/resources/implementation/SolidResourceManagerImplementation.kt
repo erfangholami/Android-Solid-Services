@@ -71,6 +71,16 @@ internal class SolidResourceManagerImplementation(
         }
     }
 
+    override suspend fun listContainer(
+        webId: String,
+        containerUri: String,
+        enrichWithHead: Boolean,
+    ): SolidResult<List<SolidSourceReference>> = withContext(Dispatchers.IO) {
+        http.get(webId, containerUri, resourceClass<SolidContainer>())
+            .onSuccess { if (enrichWithHead) addMetadata(webId, containerUri, it) }
+            .map { it.getContained() }
+    }
+
     override suspend fun <T : Resource> create(
         webId: String,
         resource: T,

@@ -146,6 +146,31 @@ class SolidResourceManagerImplementationTest {
     }
 
     @Test
+    fun `the list of a container is one request`() = runBlocking {
+        members["/a/"] = listOf("1.txt", "2.txt")
+        files += listOf("/a/1.txt", "/a/2.txt")
+
+        val listed = manager.listContainer(webId, pod.url("/a/")).getOrThrow()
+
+        assertEquals(setOf(pod.url("/a/1.txt"), pod.url("/a/2.txt")), listed.map { it.identifier }.toSet())
+        assertEquals(listOf("GET /a/"), log)
+    }
+
+    @Test
+    fun `the list of a container has the headers of its members only on request`() = runBlocking {
+        members["/a/"] = listOf("1.txt", other.url("/a.txt"))
+        files += "/a/1.txt"
+
+        val listed = manager.listContainer(webId, pod.url("/a/"), enrichWithHead = true).getOrThrow()
+
+        val metadata = listed.associate { it.identifier to it.headMetadata }
+        assertNotNull(metadata[pod.url("/a/1.txt")])
+        assertNull(metadata[other.url("/a.txt")])
+        assertEquals(setOf("/a/1.txt"), requests("HEAD"))
+        assertEquals(0, other.requestCount)
+    }
+
+    @Test
     fun `create does not replace a resource`() = runBlocking {
         files += "/a.txt"
         fun file(path: String) = SolidNonRDFResource(pod.url(path), "text/plain", ByteArray(1).asInputStream())

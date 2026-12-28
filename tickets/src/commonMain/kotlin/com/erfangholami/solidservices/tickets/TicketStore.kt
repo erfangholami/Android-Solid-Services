@@ -12,14 +12,14 @@ import com.erfangholami.solidservices.tickets.model.TicketList
 /**
  * Manages the wallet tickets (`schema:Ticket` resources) of a pod user.
  *
- * The tickets container (`{storage}tickets/` by default) holds an index document that caches
+ * The tickets container (`{storage}datamodule/tickets/` by default) holds an index document that caches
  * the fields a wallet list needs, and one sub-container per ticket named by a random UUID.
  * Everything belonging to a ticket lives inside that sub-container — its RDF document, the
  * original imported artifact and any stored pass images — so granting access to the one
  * container shares the complete pass:
  *
  * ```
- * {storage}tickets/
+ * {storage}datamodule/tickets/
  *   index                  ← cached wallet rows (solidshare:TicketIndex); in the type index
  *   {uuid}/
  *     ticket#this          ← the schema:Ticket document

@@ -51,6 +51,14 @@ the pod, and an app with `resources` does not get contacts, tickets or sharing.
   `listContainer` now stay inside the container. A container that lists itself no longer causes a loop.
 - **The report about a damaged session file shows no text of this file.** The message of the exception
   could hold a part of the file, and the file holds tokens. An app gives this report to its telemetry.
+- **`revokeShare` takes the access away in each case.** On a server with weak ETags, for example a Node Solid
+  Server, the library did not see the rules of an ACL. On a pod with ACP, it did not see a matcher without a
+  type. The call reported success, but the access stayed. A share with a lower level kept the higher one, and
+  the person was not in the list of shares.
+- **`makePrivate` removes the other people also on a pod with ACP.** Before, it changed nothing there when the
+  owner had access.
+- **The list of shares names a second owner.** A rule of another app can give Read, Write and Control to the
+  user and to a second person. The library did not show this person, and `makePrivate` kept the rule.
 
 Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 
@@ -184,6 +192,28 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 - **`close()` of an RDF resource does nothing.** Before, it wrote the complete resource to a stream.
 - **`solidCatching` does not catch a cancellation.** It looked for a class name that does not exist, thus
   a cancelled coroutine continued with a `SolidError.Cancelled` result.
+- **A share and a revoke keep the access of other people.** Another app can write one rule for more than one
+  person. With a new share for one of them, the library removed the complete rule. On a pod with ACP, it did this
+  also at the end of a share. It now removes only this person from the rule.
+- **A problem of the server does not remove the access of other people.** When a pod with ACP could not give its
+  rules, for example with the status 503, the library started with an empty document and wrote it. With WAC, the
+  same was true for the rules of the container above. Now the call fails, and the rules stay as they are.
+- **The first ACL of a resource has the rules of the nearest container with an ACL.** Before, the library looked
+  further up when this container had no rules for its members. It could thus give access to more people.
+- **The end of a share keeps a policy that denies access.** On a pod with ACP, the library removed it. The person
+  could then get access from a policy for all people.
+- **A change of the access starts with the present rules.** The library could use rules from its cache that were
+  up to 60 seconds old. On a server with weak ETags, it could thus undo a change of another app. With ACP, it now
+  also tries again when another app changes the rules at the same time.
+- **The list of shares on a pod with ACP agrees with the policies.** It now has the people from `acp:anyOf`. It
+  no longer has denied modes, policies without a use, or names such as `acp:CreatorAgent`.
+- **Without the right to change the access, a share fails with `Forbidden`.** Before, the error was `Unknown`.
+- **SolidOS and this library see the same contacts.** In the people index of an address book, the library wrote
+  the relation `vcard:inAddressBook` in the opposite direction, and it read only this form. It now reads both
+  forms and writes both. When your app adds a contact, the older contacts of the address book get the new form too.
+- **A WebID that SolidOS wrote stays a WebID.** SolidOS uses the class `vcard:WebID`, and this library uses
+  `vcard:WebId`. Before, the library read it as an address of the home, and a change of the contact lost its
+  class. A group also loses a member that SolidOS added with its WebID.
 - **`delete` of a ticket or a contact keeps its neighbours.** Another app can put more than one ticket or
   contact into one container. The library then deleted this container with everything in it. It now deletes
   only the document and its attachment.
@@ -191,6 +221,11 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
   app, can be next to other tickets in one container. The library then wrote the original files and the
   pictures of all of them to the same addresses. The original file now has the name of its ticket, and such
   a ticket gets no pictures.
+- **`listContainer` is one request, as its documentation says.** Before, it also sent a `HEAD` for each
+  member, thus a folder with 500 files needed 501 requests. If your app needs `headMetadata`, use
+  `enrichWithHead = true`.
+- **`compactInbox` keeps an offer that came after an `Undo`.** Before, a new share of the same resource lost its
+  message.
 - **`move` and `rename` to the same address change nothing.** Before, they deleted the resource.
 - **The copy of a container into itself is refused.** Before, it did not end.
 - **An upload into a shared container works with each name.** A name outside ASCII, for example `é.txt`,

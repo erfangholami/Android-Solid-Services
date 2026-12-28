@@ -71,6 +71,28 @@ class CompactInboxTest {
     }
 
     @Test
+    fun `an offer that came after the Undo stays`() {
+        item("offer-1", AS.OFFER, "a", "2026-01-01T00:00:00Z")
+        item("update-1", AS.UPDATE, "a", "2026-01-02T00:00:00Z")
+        item("undo", AS.UNDO, "a", "2026-01-03T00:00:00Z")
+        item("offer-2", AS.OFFER, "a", "2026-01-04T00:00:00Z")
+        item("undo-b", AS.UNDO, "b", "2026-01-01T00:00:00Z")
+        item("offer-b", AS.OFFER, "b", "2026-01-02T00:00:00Z")
+
+        assertEquals(3, compact())
+
+        assertEquals(setOf("${inbox}offer-1", "${inbox}update-1", "${inbox}undo"), deleted.toSet())
+    }
+
+    @Test
+    fun `an offer without a time goes away with its Undo`() {
+        item("offer", AS.OFFER, "a", null)
+        item("undo", AS.UNDO, "a", "2026-01-03T00:00:00Z")
+
+        assertEquals(2, compact())
+    }
+
+    @Test
     fun `items before the given time go away`() {
         item("old", AS.OFFER, "a", "2026-01-01T00:00:00Z")
         item("other-zone", AS.OFFER, "b", "2026-02-01T00:30:00+01:00")

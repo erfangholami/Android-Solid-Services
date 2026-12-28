@@ -10,9 +10,10 @@ import com.erfangholami.solidservices.tickets.implementation.SolidTicketsDataMod
  *
  * A facade over the pod's ticket storage, mirroring the contacts module: reach the operations
  * through the [tickets] store (`module.tickets.list()`, `.get(uri)`, `.create(…)`, …). Tickets
- * live as one RDF document each inside a tickets container (`{storage}tickets/` by default),
- * registered in the user's type index as a `solid:instanceContainer` for `schema:Ticket` so
- * other Solid apps can discover it; the container and registration are bootstrapped on first use.
+ * live as one RDF document each inside a tickets container (`{storage}datamodule/tickets/` by default).
+ * The type index of the user has the index document of this container as a `solid:instance` for
+ * `schema:Ticket`, so other Solid apps can discover it; the container and registration are bootstrapped
+ * on first use.
  *
  * Obtain an instance via [SolidTicketsDataModule.getInstance].
  */

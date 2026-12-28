@@ -435,62 +435,59 @@ All errors, with both names, are on the page [Errors](../reference/errors.md).
 This part tells how the module works with a real pod. You do not need it to use the functions.
 
 <details class="info" markdown id="the-manager-and-the-pod-shape-it-reads-and-writes">
-<summary>The manager, and the pod shape it reads and writes</summary>
+<summary>The manager, and what it reads and writes</summary>
 
-`SolidResourceManager` is the library's whole conversation with a pod. Every read, write, patch,
-delete, container listing, copy and byte stream goes through it, and everything above it — sharing,
-notifications, the type index, the data modules — is written in terms of its verbs rather than its
-own HTTP requests. It takes a `webId` on every call because a device can hold several authorized
-identities at once: the WebID chooses which session signs the request, not which pod is addressed.
+`SolidResourceManager` does each read and each write of the library in a pod. Sharing, the inbox, the type index and
+the data modules use its functions, and they make no HTTP request of their own.
 
-It is an interface with thirteen abstract verbs and nine that ship with a working default, so a test
-double implements thirteen methods and inherits the rest, and the production manager overrides two of
-the defaults with streaming versions. Locations are plain `String` IRIs; the library encodes them at
-its own boundary (`encodeIri`, which is idempotent), so callers store decoded identifiers and never
-build a URI object at a call site.
+Each call has a `webId`, because a device can have more than one account. The WebID selects the session that signs
+the request. It does not select the pod.
 
-#### Pod shape
+The manager is an interface. It has 13 abstract functions, and 9 functions with a default. A test thus writes only
+the 13 functions.
 
-LDP gives a pod two kinds of thing, and the resource model mirrors them exactly rather than
-inventing a third:
+An address is a plain `String`. The library escapes it before each request, and it does not escape an address two
+times. Your app can keep the decoded addresses, and it never needs a URI object.
+
+#### What is on a pod
+
+The Linked Data Platform has two kinds of resources, and the types of the library are the same:
 
 | Type | What it is |
 |---|---|
-| `RDFResource` | An RDF source: triples held in memory as `RdfQuad`s. `getEntity()` writes them in the syntax of `getContentType()`. |
-| `NonRDFResource` | A non-RDF source: an opaque byte stream described only by its `Content-Type`. |
-| `SolidRDFResource` / `SolidNonRDFResource` | The same, plus the server's `SolidMetadata` parsed from the response headers. |
-| `SolidContainer` | An `ldp:BasicContainer`, i.e. a `SolidRDFResource` that also parses its own membership. |
-| `WebId`, `PrivateTypeIndex`, index documents, … | Domain subclasses of `RDFResource`; the manager reads any of them by class token. |
+| `RDFResource` | An RDF document: a list of `RdfQuad`. `getEntity()` writes them in the syntax of `getContentType()`. |
+| `NonRDFResource` | Any other file: bytes and a content type. |
+| `SolidRDFResource`, `SolidNonRDFResource` | The same, with the `SolidMetadata` from the headers of the answer. |
+| `SolidContainer` | A container. It is a `SolidRDFResource` that also knows its members. |
+| `WebId`, `PrivateTypeIndex`, … | An RDF document with functions for one purpose. |
 
-A container is identified by a trailing `/`, and that convention is load-bearing: `delete` treats a
-URI ending in `/` as a tree to remove recursively, `ensureContainer` walks up by trimming path segments,
-and `SolidSourceReference.isContainerByUri()` uses it as the fallback when a listing carries no
-`rdf:type`.
+The address of a container ends with `/`, and the library uses this rule:
+
+- `delete` removes a container with everything in it when the address ends with `/`.
+- `ensureContainer` finds the parent container in the address.
+- `SolidSourceReference.isContainerByUri()` helps when a server does not send the type of a member.
 
 #### The container representation
 
-`SolidContainer` builds its child references from the container's own RDF, reading `ldp:contains`
-and whatever stat metadata the server chose to include alongside it — `rdf:type`, `stat:size`,
-`dcterms:modified`, `stat:mtime`.
-That is the entire listing contract: one GET of the container yields the members and, on servers
-that enrich, their sizes and modification times, which is why the type is a *reference* rather than
-a resource. Anything the server did not volunteer stays `null` until someone HEADs the child.
+The RDF of a container names its members with `ldp:contains`. Many servers also write the type, the size and the date
+of each member: `rdf:type`, `stat:size`, `dcterms:modified` and `stat:mtime`.
 
-#### The headers that matter
+One request thus gives the complete list. `SolidContainer` has a `SolidSourceReference` for each member, and not the
+member itself. A value that the server did not send is `null`.
 
-Solid puts most of its protocol in HTTP headers, and `SolidMetadata.from(headers)` is the single
-place they are read. The four that drive behaviour rather than
-display:
+#### The important headers
 
-| Header | Read for | Written by |
+Solid uses HTTP headers for most of its protocol. `SolidMetadata.from(headers)` reads all of them. These have an
+effect on what the library does:
+
+| Header | What it tells | When the library sends it |
 |---|---|---|
-| `Link: rel="type"` | Is this a storage root (`pim:Storage`)? Is this child a container? | Every `PUT` and `POST` the library makes, declaring the LDP interaction model. |
-| `WAC-Allow` | What the caller may do, without writing anything — the basis of `probeAccess`. | — |
-| `ETag` | The validator for a conditional write; strong vs weak decides *which* precondition is sent. | `If-Match` on `update`, `putRaw`, `patch`, `delete`. |
-| `Accept-Patch` / `Accept-Post` / `Accept-Put` | Surfaced on `SolidMetadata`; PATCH format is settled by negotiation instead (see below). | — |
+| `Link: rel="type"` | Is this a storage, or a container? | with each new resource |
+| `WAC-Allow` | What can the user do here? `probeAccess` uses it. | – |
+| `ETag` | The version of the resource. | as `If-Match`, with `update`, `putRaw`, `patch` and `delete` |
+| `Accept-Patch`, `Accept-Post`, `Accept-Put` | Which formats does the server accept? The library only gives them to your app. | – |
 
-The request side is not guesswork — the library states the interaction model on every write, exactly
-as here:
+With each write of a resource, the library tells the server its type:
 
 ```kotlin
 private fun linkTypeOf(resource: Resource): String {
@@ -503,7 +500,7 @@ private fun linkTypeOf(resource: Resource): String {
 }
 ```
 
-On the response side, a HEAD of a container carries the headers that the code parses:
+The answer to a `HEAD` of a container has these headers:
 
 ```http
 Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"
@@ -513,9 +510,8 @@ Allow: GET, HEAD, OPTIONS, PUT, PATCH, DELETE
 ETag: W/"1234-abc"
 ```
 
-That `W/` prefix is not cosmetic. `getETag()` returns only *strong* tags, because `If-Match` uses the strong comparison function and a weak
-validator can never satisfy it — sending one guarantees a 412. `EntityTag.parse` keeps the strength
-so callers can tell the two apart.
+The mark `W/` in front of an ETag means that the tag is *weak*. `If-Match` never accepts a weak tag, thus a write with
+it always gives `412`. `getETag()` returns only a strong tag, and `EntityTag.parse` shows if a tag is weak.
 
 #### Accept, and the RDF syntaxes
 
@@ -538,38 +534,39 @@ A JSON-LD document can name a remote `@context`. The page about RDF tells
 <details class="info" markdown id="the-public-surface-in-full">
 <summary>The public surface in full</summary>
 
-The thirteen verbs an implementation must provide:
+An implementation must have these 13 functions:
 
-| Verb | Signature that matters |
+| Function | What it does |
 |---|---|
-| `head` | `head(webId, uri): SolidResult<SolidMetadata>` — headers only, no body. |
-| `read` | `read(webId, resource, clazz): SolidResult<T>` — the class token picks the codec. |
-| `create` | `create(webId, resource): SolidResult<T>` — PUT with `If-None-Match: *`. |
-| `update` | `update(webId, newResource, ifMatch, ifUnmodifiedSince): SolidResult<T>` — the conditional PUT. |
-| `patch` / `patchRaw` | `patch(webId, uri, patch: N3Patch, ifMatch)` and the pre-serialized `text/n3` twin for IPC. |
-| `delete` | `delete(webId, resource)` and `delete(webId, resourceUri, ifMatch): SolidResult<Boolean>`. |
-| `putRaw` / `post` | Opaque bodies, for a body that is not made from quads, and for LDN inbox writes. |
-| `createInContainer` | `createInContainer(webId, containerUri, resource): SolidResult<String?>` — POST, server allocates the URI. |
-| `readPublic` / `headPublic` | Unauthenticated reads, for world-readable documents like foreign WebID profiles. |
+| `head` | Gets only the headers. |
+| `read` | Reads a resource as an object of the class that you name. |
+| `create` | Writes a new resource, with `PUT` and `If-None-Match: *`. |
+| `update` | Writes a resource again. It can have a condition: `ifMatch` or `ifUnmodifiedSince`. |
+| `patch`, `patchRaw` | Changes a part of an RDF document. `patchRaw` takes the text of an N3 Patch. |
+| `delete` | Deletes an object of your app, or an address. The second one can have a condition. |
+| `putRaw` | Writes bytes to an address. |
+| `post` | Sends bytes to a container, for example a message to an inbox. |
+| `createInContainer` | Puts a resource into a container. The server selects the address, and the function returns it. |
+| `readPublic`, `headPublic` | Read without an account, for example the profile of a different person. |
 
-The nine that come with a default, so a fake gets them free: `exists`, `ensureContainer`, `probeAccess`, `listContainer`,
-`copy`, `move`, `rename`, `readStream`, `writeStream`. The production manager overrides only the
-last two, replacing the buffering fallbacks with real streaming.
+Nine functions have a default: `exists`, `ensureContainer`, `probeAccess`, `listContainer`, `copy`, `move`, `rename`,
+`readStream` and `writeStream`. The real manager replaces `listContainer`, `readStream` and `writeStream`. The defaults of
+the last two keep the complete file in memory.
 
-Three of the defaults exist to stop callers from re-deriving a subtle rule:
+Three of these functions have a rule that is easy to get wrong:
 
-- `exists` collapses only a 404 to `false`; a 403, an auth blip or a 5xx stays a `Failure`, because
-  "couldn't tell" is not "absent".
-- `probeAccess` returns `Accessible`/`Denied` for authoritative answers and a `Failure` for
-  indeterminate ones. A reachable resource that advertises no `WAC-Allow` is reported as View.
-- `ensureContainer` recurses to the parent before creating, so it works on servers that do not
-  auto-create intermediates, and stops at the first ancestor that exists.
+- `exists` gives `false` only for a `404`. For a `403`, a `5xx` or a problem with the sign-in, it gives a failure,
+  because nobody knows then if the resource is there.
+- `probeAccess` gives `Accessible` or `Denied` when the server gave a clear answer. In all other cases, it gives a
+  failure. When a server sends no `WAC-Allow`, the result is View.
+- `ensureContainer` makes the parent containers first, because not all servers do this. It stops at the first
+  container that is there.
 
-#### The reified read
+#### The read with a type parameter
 
-`read` takes a `ResourceClass<T>` because the parser must know what to build. On Android this is the
-`Class<T>` of Java, and on iOS the `KClass<T>` of Kotlin. Callers should not have to write class literals.
-This function passes the class on, and the call is the same on both platforms:
+`read` takes a `ResourceClass<T>`, because the parser must know what to make. On Android this is the `Class<T>` of Java,
+and on iOS the `KClass<T>` of Kotlin. This function gets the class from the type parameter, thus the call is the same on
+both platforms:
 
 ```kotlin
 public suspend inline fun <reified T : Resource> SolidResourceManager.read(
@@ -578,7 +575,7 @@ public suspend inline fun <reified T : Resource> SolidResourceManager.read(
 ): SolidResult<T> = read(webId, uri, resourceClass<T>())
 ```
 
-The same is there for `readPublic`. These functions add no behaviour.
+`readPublic` has the same function.
 
 #### How a read makes the object
 
@@ -593,229 +590,207 @@ On Android, a class that is not in the table also works when it has a public con
 
 #### The rest of the surface
 
-- `StreamingResource`, in the module `http` — an unbuffered body with a `close()` that releases the network
-  response; callers use `use { }`.
-- `readProfile`, `updateProfile`, `setAvatar` — extension functions over the core verbs. `readProfile` merges the WebID document with every extended profile document it
-  links, and reads all of them *unauthenticated*, because a foreign issuer's token is often rejected
-  against another pod's profile.
-- `SolidResourceManager.getInstance(session)` returns one instance for each session. The `Authenticator` of
-  the module `auth` is a session.
-- `SolidResourceManager.setHttpTrace(true)` turns on `→ METHOD URI` / `← STATUS METHOD URI` logging under the
-  tag `SolidHttp`, with a body excerpt for non-2xx only.
+- `StreamingResource`, in the module `http`, is a file that is not in memory. `close()` ends the connection, thus use it
+  with `use { }`.
+- `readProfile`, `updateProfile` and `setAvatar` are extension functions. `readProfile` joins the WebID document with
+  the other documents of the profile. It reads all of them *without an account*, because a pod often refuses the token
+  of a different provider.
+- `SolidResourceManager.getInstance(session)` returns one instance for each session. The `Authenticator` of the module
+  `auth` is a session.
+- `SolidResourceManager.setHttpTrace(true)` writes each request and each answer to the log, with the tag `SolidHttp`.
+  It writes a part of the body only for an answer that is not a success.
 
 </details>
 
 <details class="info" markdown id="how-it-flows-in-detail">
-<summary>How it flows in detail</summary>
+<summary>How the functions work</summary>
 
-#### A conditional write: `casUpdate`
+#### A safe change: `casUpdate`
 
-Anything that edits a shared document — a type index, a data-module index, a contact book — goes
-through `casUpdate`, and nothing else in the library open-codes read-modify-write. The loop is four steps:
+All code of the library that changes a shared document uses `casUpdate`. Examples are the type index and the index of a
+data module. The function has four steps:
 
-1. **Read** through the caller's own lambda, so the caller keeps its codec and its URI.
-2. **Mutate** the in-memory resource. The lambda returns a `Boolean`: `false` means "nothing
-   changed", and the write is skipped entirely — an idempotent caller costs zero requests.
-3. **Precondition.** The ETag from the *just-read* resource becomes `If-Match`. When the server gave
-   only a weak tag, `getETag()` returns `null` and the `Last-Modified` value is sent as
-   `If-Unmodified-Since` instead. Never both: a strong validator always
-   wins.
-4. **Retry on 412.** A `PRECONDITION_FAILED` re-enters the loop — re-reading, so the concurrent
-   writer's change is in hand before the mutation is applied again — with a jittered backoff and a
-   budget of four attempts. Any other failure returns immediately, because retrying a 403 is just a
-   slower 403.
+1. **Read.** The caller gives a function that reads the document.
+2. **Change.** The caller changes the document in memory. When the function returns `false`, nothing changed, and the
+   library sends no request.
+3. **Write with a condition.** The strong ETag from the read becomes `If-Match`. When the server gave only a weak tag,
+   the date of the last change becomes `If-Unmodified-Since`. The library never sends both.
+4. **Try again after a `412`.** The library starts again with the read, after a short time. It makes four attempts.
+   All other failures return immediately, because a second attempt cannot help.
 
-The important property is that the retry re-reads. Two devices adding rows to the same index both
-land: the loser of the race sees the winner's row before re-applying its own, which
-`CasUpdateTest` pins by asserting both predicates survive.
+The new read is the important part. Two devices can add a line to the same index at the same time. The second device
+reads the line of the first one before it adds its own, thus both lines stay.
 
-#### Creating inside a container: PUT versus POST
+#### A new resource: PUT or POST
 
-`create` PUTs to a URI the caller chose, with `If-None-Match: *` so an existing resource is not
-silently overwritten. `createInContainer` POSTs the same resource to
-the container and lets the **server** mint the URI, using the resource's identifier only to derive a
-`Slug` hint (`slugFrom`).
+`create` sends a `PUT` to the address that your app selects. The header `If-None-Match: *` protects a resource that is
+already there.
 
-The difference is not stylistic, it is the difference between working and not working on a shared
-container. WAC's `acl:Append` permits adding new members but not modifying existing ones; a PUT to a
-chosen URI is a write to *that* URI and demands `acl:Write`, so an Append-only recipient is refused
-even for a name nobody is using. A POST to the container is an append to the container, which is
-exactly the right the grant conveys. So the rule is: own the container, `create`; contributing to
-someone else's shared container, `createInContainer` and store whatever `Location` comes back — that
-URI, not the one you would have picked, is the resource's identity.
+`createInContainer` sends a `POST` to the container, and the **server** selects the address. The library sends the last
+part of your address as a `Slug`, and a server can use this as the name.
 
-`post` is the untyped sibling, used for LDN inbox writes where the body is an AS2 activity and the
-target is an inbox container; it returns the `Location` too.
+In a container of another person, this difference is important. With the access *Add* (`acl:Append`), a user can add
+members to a container, but cannot write to an address. A `PUT` needs `acl:Write`, thus the server refuses it, also for
+a new name. A `POST` needs only `acl:Append`.
 
-#### Storage discovery
+Thus use `create` in your own containers. In a shared container, use `createInContainer`, and keep the address that it
+returns.
 
-Several features need "where does this identity keep its data" before they can allocate anything.
-`StorageDiscovery.discover` answers in two passes and never guesses a path:
+`post` sends any body, for example a message to an inbox. It also returns the new address.
 
-1. Read the profile and take the first `pim:storage`. If the WebID document has none, follow
-   `foaf:isPrimaryTopicOf` / `rdfs:seeAlso` into the extended profile documents and look there.
-2. Failing that, walk up from the WebID document's own container, HEADing each ancestor and stopping
-   at the first that advertises `Link: rel="type" <pim:Storage>`, bounded to 32 hops.
+#### How the library finds the storage
 
-Returning `null` is a real answer, and callers treat it as one — `requireStorage` in the data-module
-toolkit throws with the WebID in the message rather than allocating somewhere plausible.
+Some functions must know where the pod of a user is. `StorageDiscovery.discover` does not guess. It looks in two places:
 
-#### Reads go through a short-lived cache
+1. The profile, for the first `pim:storage`. When the WebID document has none, the library looks into the documents that
+   `foaf:isPrimaryTopicOf` and `rdfs:seeAlso` name.
+2. The containers above the WebID document. The first one with the header `Link: <…#Storage>; rel="type"` is the storage.
+   The library looks at 32 addresses at most.
 
-GET and HEAD pass through `SolidResponseCache` keyed by principal, method, URL and `Accept`. Fresh entries are served directly;
-stale ones are revalidated with `If-None-Match` (or `If-Modified-Since`), and a `304` refreshes the
-stored entry rather than re-downloading it. Concurrent callers for the same key single-flight onto
-one request. TTL is 5 seconds for data and 60 for things that rarely move — WebID profiles and
-`.acl`/`.acr` documents (`ttlFor`). Responses carrying `no-store` or `Vary: *` are
-never stored, and 404/410 evicts.
+When the library finds no storage, the result is `null`. A data module then gives an error with the WebID, and it writes
+nothing.
 
-Every write invalidates the target **and its parent container**, because a create or delete changes
-the parent's `ldp:contains` listing as much as it changes the resource. A 412 invalidates too — a failed precondition means the cached
-validator is already wrong.
+#### The cache for reads
 
-One behaviour to know about listings: the production `read` of a container HEADs each child
-concurrently to fill `headMetadata`, so
-`listContainer(enrichWithHead = false)` is a single GET only over an implementation whose `read`
-does not enrich — which is what the fake in `ContainerVerbsTest` pins. The recursive delete
-path deliberately bypasses that by calling the HTTP client's `get` directly rather than `read`.
+The library keeps the answers to `GET` and `HEAD` for a short time. This is 5 seconds, and 60 seconds for a WebID document.
+Each account has its own answers. A change of the access rules does not use these answers: it always asks the server.
+
+After this time, the library asks the server with `If-None-Match` or `If-Modified-Since`. A `304` makes the old answer
+valid again. When some callers want the same resource at the same time, the library sends one request for all of them.
+
+It never keeps an answer with `no-store` or `Vary: *`. A `404` or a `410` removes the old answer.
+
+Each write removes the answers for the resource **and for its container**, because the list of the container also changes.
+A `412` removes them too: it shows that the old answer is wrong.
+
+When you `read` a `SolidContainer`, the library also sends a `HEAD` for each member, to get its headers. `listContainer`
+does this only with `enrichWithHead = true`. Thus use `listContainer` when the names, the sizes and the dates are enough.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-Every verb returns `SolidResult<T>`: `Success(value)` or `Failure(SolidError)`, and never a thrown
-domain exception, a nullable "maybe it worked", or an empty success. `SolidError` carries a stable `SolidErrorCode` to
-branch on, a developer-facing message that is explicitly *not* an end-user string, the `httpStatus`
-when a server answered, a `retryable` hint and the `cause`. Statuses are classified in exactly one
-place, `SolidError.fromHttp`, and throwables in `fromThrowable`; cancellation is rethrown rather than converted, at every catch site.
+Each function returns a `SolidResult<T>`: a `Success` with the value, or a `Failure` with a `SolidError`. It never throws an
+error of the pod.
 
-**404 means absent, and only that.** `exists` reports `false`, `probeAccess` reports `Denied`, the
-recursive delete treats a missing child as already deleted,
-and the data-module layer's tolerant delete calls it success. No other status is folded into
-absence.
+A `SolidError` has a `code` that your app can use for a decision. It also has the HTTP status, `retryable`, and the
+`cause`. Its `message` is a text for a developer, and not for a user.
 
-**Weak-ETag servers.** Node Solid Server emits only weak validators for RDF, so an `If-Match` there
-fails 100% of the time. Rather than sending a doomed precondition or dropping to an unconditional
-write, `casUpdate` falls back to `If-Unmodified-Since` — one-second granularity optimistic
-concurrency instead of none. `CasUpdateTest` runs the whole loop against a pod that emits
-`W/"…"` and asserts the fallback header is what went out.
+`SolidError.fromHttp` and `SolidError.fromThrowable` make all errors, thus the same problem always gives the same code. A
+cancelled coroutine stays cancelled: the library does not change this into an error.
 
-**412 is surfaced, not translated** — except in `create`, where a 412 from `If-None-Match: *` means
-the resource already exists, and is reported as `409 Conflict` because that is what actually
-happened.
+**Only a `404` means that a resource is not there.** `exists` gives `false`, and `probeAccess` gives `Denied`. A delete of a
+container counts a member with a `404` as deleted. No other status has this meaning.
 
-**Redirects, and re-signing DPoP.** The HTTP engine of each platform gives back a redirect as an answer,
-and the library follows it itself, up to five hops. It has to: a
-DPoP proof is bound to the method and URL it was minted for, so a proof carried over to the new
-`Location` would be rejected. Each hop rebuilds the auth headers for the URI it is about to request, and credentials are attached only while the hop stays on the origin the
-request started at — a cross-origin redirect is followed anonymously rather than leaking a
-token to whatever host the `Location` named. A 303 on a non-GET/HEAD request becomes a GET with the
-body dropped, per HTTP. `SolidHttpClientTest` pins both halves.
+**Servers with weak ETags.** Node Solid Server gives only weak tags for RDF documents, and `If-Match` never accepts them.
+`casUpdate` then uses `If-Unmodified-Since`. This condition is less exact, because the date has no parts of a second. But
+it is better than no condition.
 
-**The 401 classifier.** A 401 answers two unrelated questions with one status, and the library
-refuses to conflate them:
+**A `412` stays a `412`,** with one exception. `create` sends `If-None-Match: *`, and a `412` then means that the resource is
+already there. The library gives `409 Conflict` for this.
 
-| `WWW-Authenticate` says | Classified as | Response |
+**Redirects.** The library follows a redirect itself, five times at most. The HTTP engines of the platforms cannot do this,
+because a DPoP proof is only for one method and one address. The library thus makes a new proof for each address.
+
+It sends the credentials only to the origin of the first address. When a redirect leads to a different server, this server
+gets no token. After a `303`, the library continues with `GET` and without a body.
+
+**The two meanings of a `401`.** It can mean "your token is too old" or "you must not see this". The library looks at the
+header `WWW-Authenticate` to find the difference:
+
+| `WWW-Authenticate` has | Name in the code | What the library does |
 |---|---|---|
-| `use_dpop_nonce` (and no token complaint) | `NonceStale` | Retry with the server's nonce. No refresh. |
-| `invalid_token` / `expired_token` | `TokenExpired` | Force one token refresh, then retry. |
-| `insufficient_scope` / `invalid_request` | `NotAuthorized` | Return the 401. Refreshing cannot change the answer. |
-| Nothing machine-readable | `Unspecified` | Refresh **only** if the request was against the identity's own origin. |
+| `use_dpop_nonce`, and nothing about the token | `NonceStale` | tries again with the nonce of the server |
+| `invalid_token` or `expired_token` | `TokenExpired` | gets a new token one time, and tries again |
+| `insufficient_scope` or `invalid_request` | `NotAuthorized` | returns the `401` |
+| no reason | `Unspecified` | gets a new token **only** when the resource is on the server of the WebID |
 
-That last row is the one that matters. A bare 401 from a foreign pod is an authorization outcome, not
-an expiry: a server that meant "your token is stale" would have said so. Treating it as expiry turns
-every cross-pod read of a resource you cannot see into refresh traffic — which rate-limits a healthy
-token, and on providers that revoke a refresh-token family when a token is replayed, kills the
-session outright. So `warrantsTokenRefresh(requestIsOwnOrigin)` returns `false` there, and the
-manager logs "401 kept as authorization outcome" instead of spending a refresh. A refresh is attempted at most once per request, and the whole retry
-budget is three attempts.
+The last line is important. A `401` without a reason from the pod of a different person normally means "no access". A new
+token does not help then.
 
-**PATCH format negotiation, in both directions.** The Solid Protocol makes `text/n3` the mandatory
-PATCH format; Inrupt ESS deployments advertise only SPARQL Update and answer 415 for N3. So `patch`
-sends `application/sparql-update` first and retries as `text/n3` on a 415, while `patchRaw` — whose body arrived as N3 text across the AIDL
-boundary — sends N3 first and retries as SPARQL, translating via `N3PatchConverter`. When the converter cannot read a document with confidence it returns `null` and the
-server's original 415 is kept, rather than a guessed rewrite being sent. A 403 is never reinterpreted as a media
-type problem.
+If the library got a new token for each of these answers, a provider could block the account for some time. Some providers
+even end the session. `warrantsTokenRefresh` has this rule. The library makes three attempts for one request at most, and
+it gets a new token only one time.
 
-**Recursive delete.** Children are deleted with bounded concurrency (6) and each transient
-failure — 408, 429, 5xx, or no response at all — is retried up to four times with exponential
-backoff. If any child still fails, the container is
-**left intact** and a 409 naming the count is returned, because a half-emptied container the caller
-believes is gone is worse than a container that is still there.
+**The two formats of a patch.** The Solid Protocol says that each server must accept N3 Patch (`text/n3`). But some servers of
+Inrupt accept only SPARQL Update, and they answer `415` for N3.
+
+- `patch` sends SPARQL Update first, and N3 after a `415`.
+- `patchRaw` gets a text in N3 and sends it first. After a `415`, `N3PatchConverter` changes it to SPARQL Update.
+
+When the converter does not understand the text completely, it does not guess. The app then gets the `415` of the server.
+
+**The delete of a container.** The library deletes the members first, six at the same time. After a `408`, a `429`, a `5xx` or
+no answer, it tries again: four attempts for each member, with more time between them.
+
+When it cannot delete a member, it does **not** delete the container. The app gets a `409` with the number of these
+members.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
-- **`SolidResourceManager` is an interface, and most of it is defaults.** A fake implements thirteen
-  methods; `casUpdate`, `probeAccess`, `copy`, `ensureContainer` and the rest then run their real
-  logic over it. Every resource test in the library is written this way, which is why they exercise
-  the shipped code paths rather than a re-implementation.
-- **`HttpEngine` is the port to the network.** `OkHttpEngine` is the adapter for Android, and
-  `UrlSessionEngine` is the adapter for iOS. `HttpEngineTest` runs the same tests with each of them. The
-  port has the annotation `@InternalSolidApi` for now.
-- **`SolidHttpClient(auth, engine)`** takes a `SolidSession`, so a test can observe the DPoP/refresh
-  behaviour without an identity provider, against a small server inside the test (`LocalServer`).
-- **`SolidHttpClient.cacheEnabled`** and **`setHttpTrace`** are the two runtime switches: the first
-  lets a test see every request, the second is for diagnosing a bare 401/403/404 in the field.
-- **Resource subclasses are the codec seam.** Any `RDFResource` subclass can be read by its class. Register
-  it with `SolidResourceTypes`; on Android, the four-argument constructor is enough.
-- **The profile functions and the reified reads are extension functions**, not interface members, which is
-  the intended shape for new conveniences: they compose the verbs, so they cannot drift from them
-  and cost nothing to a fake.
-- **The IPC surface mirrors this API** — `SolidResourceClient` in the module `client` exposes the same
-  verbs across AIDL, including `probeAccess`, which is why `AccessProbe` is `Parcelable` and lives in
-  `core` and not in `resources`.
+- **`SolidResourceManager` is an interface.** A fake for a test needs only 13 functions. `casUpdate`, `probeAccess`, `copy`,
+  `ensureContainer` and the others then run with their real code.
+- **`HttpEngine` is the port to the network.** `OkHttpEngine` is the adapter for Android, and `UrlSessionEngine` is the
+  adapter for iOS. `HttpEngineTest` runs the same tests with each of them. The port has the annotation `@InternalSolidApi`
+  for now.
+- **`SolidHttpClient(auth, engine)`** takes a `SolidSession`. Thus a test needs no provider, only a small server inside the
+  test (`LocalServer`).
+- **`SolidHttpClient.cacheEnabled`** and **`setHttpTrace`** are switches. The first one lets a test see each request. The
+  second one helps to find the reason of a `401`, a `403` or a `404`.
+- **Your own types.** `read` can make each class that extends `RDFResource`. Register the class with `SolidResourceTypes`.
+  On Android, a constructor with four parameters is enough.
+- **Extension functions.** The profile functions are not in the interface, because they only use its functions. Make new
+  helpers in the same way: then each fake has them too.
+- **The same functions over IPC.** `SolidResourceClient` in the module `client` has the same functions. `AccessProbe` thus
+  is `Parcelable`, and it is in the module `core`.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-They are in the modules `http` and `resources`, and they run on the JVM and on iOS. A part of them checks the
-behaviour with a fake manager, and a part checks the requests with a small server (`LocalServer`).
+They are in the modules `http` and `resources`, and they run on the JVM and on iOS. Some of them use a fake manager, and some
+of them check the requests with a small server (`LocalServer`).
 
-| File | What it pins |
+| File | What it checks |
 |---|---|
-| `CasUpdateTest` | The whole conditional-write contract: strong ETag on the first attempt; the weak-ETag fallback to `If-Unmodified-Since`; re-read-and-retry on 412 preserving the concurrent writer's change; no write at all when `mutate` returns `false`; and a `PRECONDITION_FAILED` once the budget is spent. |
-| `ContainerVerbsTest` | Listing over an unenriched `read` costs zero HEADs; `copy` duplicates bytes verbatim and leaves the source; a container tree is recreated in full; `move` copies then deletes; `rename` lands on a sibling URI. |
-| `ProbeAccessTest` | `WAC-Allow` modes and owner; no header means View; 403/404 are `Denied`; a 5xx is a `Failure`, **not** `Denied`; an empty mode list is `Denied`. |
-| `SolidResourceManagerCapabilitiesTest` | `exists` on present and absent; `ensureContainer` creating the missing ancestor chain and doing nothing when the target is there. |
-| `StreamingFallbackTest` | The interface defaults: `writeStream` buffers and delegates to `putRaw` with progress; `readStream` wraps a buffered read. |
-| `ProfileOperationsTest` | The extended-profile merge, the safe-replace patch, the no-op when nothing is passed, the avatar upload, and that the reified read forwards to the token overload. |
-| `SolidHttpClientTest` | The wire: a nonce 401 retried without a refresh; an `expired_token` 401 refreshed exactly once; a persistent 401 returned rather than looped; a quoted `If-Match`; same-origin redirects re-signed and cross-origin redirects stripped of credentials; both PATCH fallbacks; streaming GET/PUT including re-opening the source on retry; the `Location` from a POST. |
-| `AuthChallengeTest` | The classifier one row at a time. The foreign-origin case is named `a bare 401 from a foreign pod is a denial, not an expiry`, and its assertion message records why the rule exists: "this is the cross-pod read that produced the refresh storm". |
-| `N3PatchConverterTest.kt` | Round-tripping the N3 documents the library itself emits into SPARQL, and refusing — rather than guessing at — ambiguous or unterminated ones. |
-| `SolidResponseCacheTest`, `SolidResponseCacheCancellationTest` | Freshness, 304 revalidation, LRU eviction, per-principal isolation, separate HEAD and GET entries, `no-store`/oversize/error responses staying uncached, concurrent identical reads coalescing into one fetch, and a cancelled single-flight follower throwing instead of busy-spinning. |
+| `CasUpdateTest` | `casUpdate`: the condition with a strong and with a weak ETag, and the new read after a `412`. Without a change, there is no write. |
+| `ContainerVerbsTest` | `listContainer`, `copy`, `move` and `rename`. A copy has the same bytes, and a `move` deletes only after the copy. |
+| `ProbeAccessTest` | `probeAccess`: the levels from `WAC-Allow`, `403` and `404` as `Denied`, and a `5xx` as a failure. |
+| `SolidResourceManagerCapabilitiesTest` | `exists`, and `ensureContainer` with parent containers that are not there. |
+| `StreamingFallbackTest` | The defaults of `readStream` and `writeStream`. |
+| `ProfileOperationsTest` | The join of the profile documents, the patch for a change, and the upload of the picture. |
+| `SolidResourceManagerImplementationTest`, `StorageDiscoveryTest` | The list and the delete of a container, and the search for the storage. |
+| `SolidHttpClientTest` | The requests: the nonce, a new token, `If-Match`, redirects without credentials for a different server, both formats of a patch, and streams. |
+| `AuthChallengeTest` | Each line of the table about the `401`. |
+| `N3PatchConverterTest` | The change from N3 to SPARQL Update, and the texts that the converter must refuse. |
+| `SolidResponseCacheTest`, `SolidResponseCacheCancellationTest` | The cache: its times, `304`, one request for more callers, and separate answers for each account. |
+| `HttpEngineTest` | Each adapter for the network, with the same tests. |
 
-Two fixtures of the module `testing` carry the rest: `InMemoryPodResourceManager` (a
-map-backed pod that records `rawPuts`, `patches` and `deletedUris`, and can be told to fail specific
-deletes) and `FakeSolidResourceManager` (lambda-per-verb, for tests that only care about one call).
+Two helpers are in the module `testing`. `InMemoryPodResourceManager` is a pod in memory. It records each write, and it can
+refuse a delete. `FakeSolidResourceManager` takes one function for each call that the test needs.
 
 </details>
 
 <details class="info" markdown id="specifications-implemented">
 <summary>Specifications implemented</summary>
 
-- [Solid Protocol](https://solidproject.org/TR/protocol) — resource identity, auxiliary resources
-  via `Link: rel="acl"`, storage discovery through `pim:Storage`, and the `solid:owner` link.
-- [Linked Data Platform](https://www.w3.org/TR/ldp/) — the RDF-source/non-RDF-source split the model
-  mirrors, `ldp:contains`, and the interaction model declared by `Link: rel="type"` on create.
-- [RFC 9110 §13, Conditional Requests](https://www.rfc-editor.org/rfc/rfc9110#section-13) —
-  `If-Match`, `If-None-Match`, `If-Unmodified-Since`, and the strong comparison function that makes
-  a weak ETag useless for `If-Match`. This is the whole basis of `casUpdate`'s fallback.
-- [Solid Protocol §N3 Patch](https://solidproject.org/TR/protocol#n3-patch) — the mandatory PATCH
-  format, which `N3Patch` builds and serializes. SPARQL Update is **not** a Solid requirement; the
-  library sends it because deployments demand it, and negotiates back to N3 on a 415.
-- [Web Access Control](https://solidproject.org/TR/wac) — the `WAC-Allow` header `probeAccess`
-  reads, and the `acl:Append`-versus-`acl:Write` distinction that makes `createInContainer` a
-  separate verb.
+- [Solid Protocol](https://solidproject.org/TR/protocol): the resources, the containers, the storage and its owner.
+- [Linked Data Platform](https://www.w3.org/TR/ldp/): the two kinds of resources, `ldp:contains`, and the header
+  `Link: rel="type"`.
+- [RFC 9110, section 13](https://www.rfc-editor.org/rfc/rfc9110#section-13): `If-Match`, `If-None-Match` and
+  `If-Unmodified-Since`. It also says why a weak ETag cannot work with `If-Match`.
+- [Solid Protocol, N3 Patch](https://solidproject.org/TR/protocol#n3-patch): the format that each server must accept. SPARQL
+  Update is not a part of this specification. The library sends it because some servers need it.
+- [Web Access Control](https://solidproject.org/TR/wac): the header `WAC-Allow`, and the difference between `acl:Append` and
+  `acl:Write`.
+- [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449): a DPoP proof is only for one method and one address.
 - [RDF 1.1 Turtle](https://www.w3.org/TR/turtle/), [N-Triples](https://www.w3.org/TR/n-triples/),
-  [N-Quads](https://www.w3.org/TR/n-quads/) and
-  [JSON-LD 1.1](https://www.w3.org/TR/json-ld11-api/) — read and write, in pure Kotlin. The W3C test
-  suites run with the unit tests of `rdf-turtle` and `rdf-jsonld`. For JSON-LD this is the `toRdf`
-  suite, without `expandContext`, generalized RDF and the JSON-LD 1.0 mode.
+  [N-Quads](https://www.w3.org/TR/n-quads/) and [JSON-LD 1.1](https://www.w3.org/TR/json-ld11-api/): the module `rdf-turtle`
+  and the module `rdf-jsonld` read and write them. The page [RDF, Turtle and JSON-LD](rdf.md) has the details.
 
 </details>

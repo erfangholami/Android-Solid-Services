@@ -1,10 +1,8 @@
 package com.erfangholami.solidservices.sharing.implementation
 
-import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.util.PlatformLog
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.implementation.pathInside
-import com.erfangholami.solidservices.resources.read
 import com.erfangholami.solidservices.sharing.SharingProfile
 import com.erfangholami.solidservices.sharing.model.GivenShare
 import kotlinx.coroutines.async
@@ -87,8 +85,8 @@ internal class PodShareScanner(
 
         if (!node.endsWith("/")) return NodeObservation(live, emptyList(), observed, complete)
 
-        val container = runCatching {
-            rm.read<SolidContainer>(webId, node).getOrThrow()
+        val members = runCatching {
+            rm.listContainer(webId, node).getOrThrow()
         }.onFailure { t ->
             PlatformLog.warning(
                 TAG,
@@ -98,7 +96,7 @@ internal class PodShareScanner(
             )
         }.getOrNull() ?: return NodeObservation(live, emptyList(), observed, complete = false)
 
-        val (children, others) = container.getContained().map { it.identifier }.partition { pathInside(node, it) != null }
+        val (children, others) = members.map { it.identifier }.partition { pathInside(node, it) != null }
         if (others.isNotEmpty()) {
             PlatformLog.warning(TAG, "scanPod: $node lists ${others.size} member(s) that are not inside it; scan is partial.")
             complete = false

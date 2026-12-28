@@ -102,8 +102,7 @@ Each message has the resource, the access mode and the sender. When the sender g
 val requests = notifications.listRequests(webId)
 ```
 
-Answer them through the sharing client, which creates the share and notifies the requester in one
-step:
+Give the answer with the sharing client. It makes the share, and it also tells the other person:
 
 ```kotlin
 sharing.acceptShareRequest(webId, requests.first())
@@ -157,7 +156,8 @@ notifications.compactInbox(webId, olderThanIso = "2026-01-01T00:00:00Z")
 notifications.deleteNotification(webId, message.notificationUri)   // one message
 ```
 
-When a person takes a share back, the inbox has an offer and an `Undo` for it. `compactInbox` removes both.
+When a person takes a share back, the inbox has an offer and an `Undo` for it. `compactInbox` removes both. A new offer
+that came after the `Undo` stays.
 
 ### Follow a resource live
 
@@ -243,44 +243,43 @@ the ending `Exception`.
 
 ## Under the hood
 
-The notifications layer is how one account's sharing decisions reach another account's
-attention: an offer of access, a changed access level, a revocation, a request for access and
-its answer. It is two layers, deliberately. `NotificationTransport` is pure Linked Data
-Notifications — discover an inbox, POST an opaque activity into it, list and read and delete
-what is there, subscribe to a live channel — with no opinion about what any notification means.
-`NotificationsManager` is SolidShare's sharing semantics on top: typed Activity Streams 2.0
-activities, an anti-impersonation gate on everything read, and inbox provisioning. The sharing
-layer is pull-only by decision: share notifications are infrequent enough that a periodic pull
-costs less battery than a persistent push connection, so callers refresh on demand or on a
-WorkManager schedule, and the transport's WebSocket channel exists for foreground live updates,
-not as a replacement.
+The decision of one user must arrive at a different user. It can be an offer, a new level, the end of a share, a request, or
+the answer to a request. The library sends each of them as a message to the inbox of the receiver. There are two layers:
+
+- `NotificationTransport` knows only the protocol, Linked Data Notifications. It finds an inbox, sends a message to it, and
+  reads, lists and deletes the messages. It also opens the WebSocket for live changes. It does not know what a message
+  means.
+- `NotificationsManager` knows the messages about shares. It writes them as Activity Streams 2.0, checks the sender of each
+  message, and makes an inbox when there is none.
+
+`NotificationsManager` does not keep a connection open. Such messages are rare, and an open connection needs power all the
+time. Your app reads the inbox when the user opens the screen, and with periodic work.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
 
-
-One LDN inbox per account, a plain LDP container whose members are the notifications:
+Each account has one inbox. It is a normal container, and each message is a resource in it:
 
 ```
 {podRoot}
-└── inbox/                            ← public acl:Append only; owner-read
+└── inbox/                            ← each person can add a message, and only the owner can read
     ├── solidshare-offer-{uuid}       ← as:Offer
     ├── solidshare-update-{uuid}      ← as:Update
     ├── solidshare-undo-{uuid}        ← as:Undo
     ├── solidshare-request-{uuid}     ← interop:AccessRequest
-    ├── solidshare-accept-{uuid}      ← as:Accept (sent by an owner to a requester)
-    └── solidshare-decision-accept-{uuid}  ← self-addressed as:Accept memo
+    ├── solidshare-accept-{uuid}      ← as:Accept
+    └── solidshare-decision-accept-{uuid}  ← the own decision of the owner
 ```
 
-The names are server-allocated from a `Slug` hint;
-the prefixes come from the active profile's `NotificationSlugs`. The inbox is advertised with an
-`ldp:inbox` triple on the WebID — or, when the WebID document is not writable (Inrupt manages
-its own), on the first writable extended profile document.
+The server gives the names. The library only suggests them, with the header `Slug`. `NotificationSlugs` has the first part of
+each name.
 
-An `as:Offer` is one activity document. For a typed entity share, `InboxNotifier` appends a
-description of the `as:object` — its RDF class and human title — so the receiver can render
-"shared a ticket" without dereferencing a resource it may not be able to read yet. The graph,
-with the values `TypedShareNotificationTest` pins:
+The triple `ldp:inbox` tells other apps where the inbox is. The library first tries to write it into a document that belongs
+to the profile, and then into the WebID document. Some providers do not let you change the WebID document, for example
+Inrupt.
+
+An `as:Offer` is a small document. For the share of an entity, `InboxNotifier` adds the class and the title of the entity. The
+app of the receiver can then show "a ticket" before it reads the resource. `TypedShareNotificationTest` checks these triples:
 
 ```turtle
 @prefix as:     <https://www.w3.org/ns/activitystreams#> .
@@ -302,14 +301,13 @@ with the values `TypedShareNotificationTest` pins:
     schema:name   "Coldplay — Music of the Spheres" .
 ```
 
-(The wire bytes are more verbose than this rendering: the builder declares only the `as:`,
-`rdf:` and `xsd:` prefixes and then writes every term except `rdf:type` and the datatype as an
-absolute IRI in angle brackets — see `buildOfferTurtle` and `objectDescriptionTurtle` in `InboxNotifier`. The
-graph is identical.)
+The real text is longer. It has prefixes only for `as:`, `rdf:` and `xsd:`, and it writes most names as complete addresses.
+The triples are the same.
 
-An `as:Update` is the same envelope with subject `<#update>` and type `as:Update`, carrying the *new* mode; it exists as a distinct verb so the receiver
-sees "your access changed" rather than a fresh share. It takes the same optional object
-description. An `as:Undo` retracts access:
+An `as:Update` looks the same. Its subject is `<#update>`, its type is `as:Update`, and its mode is the new one. The receiver
+thus sees "your access changed", and not a new share.
+
+An `as:Undo` ends the access:
 
 ```turtle
 <#undo>
@@ -320,282 +318,203 @@ description. An `as:Undo` retracts access:
     as:published  "2026-08-02T09:20:00Z"^^xsd:dateTime .
 ```
 
-This deviates from strict AS2 on purpose: `as:object` names the resource whose access was
-withdrawn, not the URI of the prior Offer activity, because the receiver keys its
-received-shares index by `(owner, resource)` and the prior Offer may already have been deleted
-from its inbox. `sendUndo` never writes `acl:mode`. The request/accept/reject family uses the
-same envelope — `interop:AccessRequest` (SAI) as the type for requests, `as:inReplyTo` linking
-an Accept back to the request it answers, `as:summary` carrying a rejection rationale. The
-`decision-*` items are the owner's own Accept/Reject mirrored into their *own* inbox as a
-read-only memo of the decision; the reader tells them apart from a genuine incoming
-accept/reject purely by the actor being the inbox owner.
+Here, the library does not do exactly what Activity Streams says. `as:object` is the resource, and not the older offer. The
+library finds a received share by its owner and its resource, and the offer is possibly not in the inbox any more. An `as:Undo`
+has no mode.
 
-The `acl:mode` triple on the activity is a WAC term inside an AS2 activity — an extension, not
-vocabulary invention. New notifications always carry it; a legacy `solidshare:mode` string
-literal is still accepted on read (`ShareNotificationRDF.mode`).
+The other messages have the same form:
+
+- **A request** has the type `interop:AccessRequest`.
+- **An `as:Accept`** names the request with `as:inReplyTo`.
+- **An `as:Reject`** can have a reason in `as:summary`.
+- **`decision-…`** is a copy of the own answer of the owner, in the own inbox. It only tells what the owner decided. The
+  library knows it by its sender, because the sender is the owner of the inbox.
+
+`acl:mode` is a term of Web Access Control in a message of Activity Streams. The library also reads the older form, a text in
+`solidshare:mode`.
 
 </details>
 
 <details class="info" markdown id="public-surface">
 <summary>Public surface</summary>
 
+#### `NotificationsManager`: the messages about shares
 
-#### `NotificationsManager` — the sharing semantics
+It is in the module `sharing`. `NotificationsManager.getInstance(session)` gives it to you, and a second parameter takes a
+`ShareNotificationProfile`. Each function returns a `SolidResult`.
 
-In the module `sharing`, obtained via `getInstance(authenticator | resourceManager, profile)`. Every verb
-returns `SolidResult`.
-
-| Verb | What it does |
+| Function | What it does |
 |---|---|
-| `listNotifications(webId)` | Every recognised activity in the inbox as typed `ShareNotification`s, ownership-gated. |
-| `listRequests(webId)` | Every `interop:AccessRequest` for a resource the reader owns, as `ShareRequest`s. |
-| `deleteNotification(webId, uri)` | Removes one inbox item — dismissal; the ACLs and share indexes stay the truth. |
-| `compactInbox(webId, olderThanIso?)` | Deletes cancelled Offer/Undo pairs and items older than the cutoff; returns the count. |
-| `ensureInbox(webId)` | Discovers or creates an append-enabled inbox and returns its URI; idempotent. |
-| `sendOffer(owner, receiver, resource, mode, type?, name?)` | Posts an `as:Offer`; the optional pair announces a typed entity share. |
-| `sendUpdate(…)` | Posts an `as:Update` with the new mode; same typed-object option. |
-| `sendUndo(owner, receiver, resource)` | Posts an `as:Undo`. |
-| `sendRequest(requester, owner, resource, mode, summary?)` | Posts an `interop:AccessRequest` to the owner. |
-| `sendAccept(owner, requester, resource, mode, requestUri?)` | Posts an `as:Accept`, linked back via `as:inReplyTo`. |
-| `sendReject(owner, requester, resource, reason?)` | Posts an `as:Reject` with the rationale in `as:summary`. |
-| `recordDecisionGranted / recordDecisionRejected` | The same Accept/Reject posted into the owner's **own** inbox as a memo. |
+| `listNotifications(webId)` | Reads each message about a share, and checks its sender. |
+| `listRequests(webId)` | Reads each request for a resource of this user. |
+| `deleteNotification(webId, uri)` | Deletes one message. The access and the lists of shares do not change. |
+| `compactInbox(webId, olderThanIso?)` | Deletes the messages of shares that ended, and the messages before the given time. It returns how many. |
+| `ensureInbox(webId)` | Finds the inbox or makes one, and returns its address. |
+| `sendOffer(owner, receiver, resource, mode, type?, name?)` | Sends an `as:Offer`. The type and the name are for the share of an entity. |
+| `sendUpdate(…)` | Sends an `as:Update` with the new mode. |
+| `sendUndo(owner, receiver, resource)` | Sends an `as:Undo`. |
+| `sendRequest(requester, owner, resource, mode, summary?)` | Asks the owner for access. |
+| `sendAccept(owner, requester, resource, mode, requestUri?)` | Tells that the owner said yes. |
+| `sendReject(owner, requester, resource, reason?)` | Tells that the owner said no, with a reason if there is one. |
+| `recordDecisionGranted`, `recordDecisionRejected` | Write the answer into the **own** inbox of the owner. |
 
-The sends are used internally by `SharingManager.createShare`, `updateShare` and `revokeShare`,
-which treat them as best-effort: the WAC/ACP grant is the access relationship, the notification
-is the courtesy, and a share succeeds even when its notification cannot be delivered.
+`SharingManager` calls the functions that send, for example in `createShare`. A share does not fail when its message does not
+arrive, because only the access rule gives the access.
 
-`ShareNotification`
-carries the notification URI, the `ShareNotificationType`, actor, resource, mode, summary,
-published timestamp, the target WebID (meaningful for decision memos), and — for typed entity
-shares — `resourceType` and `resourceName` read off the object description.
+A `ShareNotification` has its address, its type, the sender, the resource, the mode, the summary and the time. For a decision,
+`targetWebId` is the person who asked. For the share of an entity, `resourceType` and `resourceName` are there too.
 
-#### `NotificationTransport` — the protocol layer
+#### `NotificationTransport`: the protocol
 
-It has a module of its own, `notifications`, and it is public precisely so other domains — a chat message, a comment, a follow request — can ride
-the same machinery without inheriting sharing semantics.
+It is in the module `notifications`. Use it for messages of your own, for example a chat message or a comment.
 
-| Verb | What it does |
+| Function | What it does |
 |---|---|
-| `discoverInbox(webId)` | The advertised inbox URI, or null. |
-| `post(webId, inbox, contentType, body, slug?)` | POSTs an opaque body; returns the created `Location`. |
-| `list(webId, inbox)` | Every item decoded to a generic `RawNotification`; unparseable items are skipped, never fatal. |
-| `read(webId, notificationUri)` | One item, decoded. |
-| `delete(webId, notificationUri)` | `true` when the server confirmed. |
-| `subscribe(webId, resourceUri)` | A cold `Flow<RawNotification>` over a `WebSocketChannel2023` channel. |
+| `discoverInbox(webId)` | Returns the address of the inbox, or `null`. |
+| `post(webId, inbox, contentType, body, slug?)` | Sends a message, and returns its new address. |
+| `list(webId, inbox)` | Reads each message as a `RawNotification`. It skips the messages that it cannot read. |
+| `read(webId, notificationUri)` | Reads one message. |
+| `delete(webId, notificationUri)` | Deletes one message. |
+| `subscribe(webId, resourceUri)` | Returns a `Flow` with the live changes of a resource. |
 
-`RawNotification` is the AS2 envelope — subject, types, actor,
-object, target, summary, published, inReplyTo — plus every raw quad, with `objectsOf(predicate)`
-as the escape hatch for predicates the envelope does not model, which
-is exactly how a domain layer reads something like `acl:mode` without the transport knowing WAC
-exists.
+A `RawNotification` has the usual parts of Activity Streams: the types, the actor, the object, the target, the summary, the time
+and `inReplyTo`. It also has all triples of the message. `objectsOf(predicate)` reads a triple that has no property of its own.
+For example, `objectsOf(ACL.MODE)` gives the mode of an offer.
 
-`subscribe` lives only while collected — cancelling the collection closes the socket. On
-Android that means collecting under a lifecycle scope while a screen is visible; a persistent
-socket does not survive Doze, which is why it complements rather than replaces inbox polling.
+The socket of `subscribe` is open only while your code collects the `Flow`. Thus collect it only while a screen is visible.
+Android closes the connections of an app that sleeps, thus your app must also read the inbox from time to time.
 
 </details>
 
 <details class="info" markdown id="how-it-flows">
 <summary>How it flows</summary>
 
+#### The way of an offer
 
-#### Sending an Offer
-
-1. `sendOffer` encodes the resource IRI and hands off to `InboxNotifier.postOffer`.
-2. `InboxDiscovery.resolveInboxOf(receiver, sender)` finds the
-   receiver's inbox by following advertisements, never guessing a path: an anonymous read of the
-   receiver's profile for `ldp:inbox`, then an anonymous `HEAD` for a `Link: rel="…ldp#inbox"`
-   header, then each extended profile document (`rdfs:seeAlso` / `foaf:isPrimaryTopicOf`) read
-   anonymously and, failing that, with the sender's session.
-3. The body is built — envelope plus, for a typed share, the object description — and POSTed as
-   Turtle (`text/turtle`) with `Slug: solidshare-offer-{uuid}`.
-4. The outcome collapses into `InboxPostResult` — success with the
-   `Location`, or `NoInbox` / `Unauthorized` / `Forbidden` / `HttpError` / `NetworkError` — which
-   the manager maps onto variants of `SolidError`.
+1. `sendOffer` gives the message to `InboxNotifier`.
+2. `InboxDiscovery` looks for the inbox of the receiver, in this order:
+    1. `ldp:inbox` in the public profile
+    2. the header `Link: rel="…ldp#inbox"` of the profile
+    3. `ldp:inbox` in the documents that the profile names with `rdfs:seeAlso` or `foaf:isPrimaryTopicOf`
+3. When it finds no inbox, the library tries `inbox/` in the storage of the receiver. This is the usual place. If this address
+   refuses the message, the result is `NoInbox`.
+4. The library sends the message as Turtle, with the header `Slug: solidshare-offer-{uuid}`.
+5. When the server refuses the message, the result is one of the types of `SolidError`, for example `InboxForbidden`.
 
 #### Reading the inbox
 
-`InboxReader.listNotifications` resolves the reader's own inbox
-(`InboxDiscovery.resolveOwnInbox`, authenticated this time), lists the container, and parses
-each member as a `ShareNotificationRDF`.
-Only `as:Offer`, `as:Update`, `as:Accept`, `as:Undo` and `as:Reject` are recognised; anything
-else — including other apps' LDN traffic — parses to a null type and is skipped, and each item
-is wrapped in its own `runCatching` so one malformed notification never fails the listing.
-Parsing needs no network: the Activity Streams 2.0 `@context` every notification names is a part of
-`rdf-jsonld`, and any other remote context is fetched once and kept in an in-memory cache, so an
-inbox read does not depend on `www.w3.org` answering. An
-Accept or Reject whose actor is the inbox owner becomes `DECISION_GRANTED` /
-`DECISION_REJECTED`. The mode is the strongest of the `acl:mode` IRIs,
-falling back to the profile's legacy literal. Typed entity shares surface through
-`ShareNotificationRDF.objectType()` and `objectName()`, which read `rdf:type` and `schema:name` off the `as:object`
-node rather than the activity node.
+`InboxReader.listNotifications` finds the own inbox, lists it, and reads each message:
 
-Listing is a pure read: it does not delete inbox items (the inbox is the durable history —
-`deleteNotification` is the explicit dismissal) and it does not itself rewrite the
-received-shares index. The mirror is the caller's second step:
-`SharingManager.syncReceivedShares(webId, notifications)`
-takes the already-gated batch, collapses it to the newest presence-changing event per
-`(owner, resource)` — grant beats revoke on a timestamp tie
-— then applies OFFER/ACCEPTED/UPDATED as add-or-update
-and UNDO as removal, so one inbox read feeds both the
-notifications feed and the "shared with me" view.
+- It knows `as:Offer`, `as:Update`, `as:Accept`, `as:Undo` and `as:Reject`. It skips all other messages, for example those of
+  different apps.
+- One message that it cannot read does not stop the others.
+- When a message has more than one mode, the strongest one counts.
+- When the sender of an `as:Accept` or an `as:Reject` is the owner of the inbox, the type is `DECISION_GRANTED` or
+  `DECISION_REJECTED`.
+- The type and the title of an entity come from the triples of the **object**, `rdf:type` and `schema:name`.
 
-#### The anti-impersonation gate
+A message can be JSON-LD with a remote context. The context of Activity Streams is a part of the module `rdf-jsonld`, thus no
+request to `www.w3.org` is necessary. The library loads a different context one time, and keeps it in memory.
 
-An LDN inbox is world-appendable by design, so "the actor says they shared this" proves
-nothing: anyone can POST an Offer naming any actor and any resource. Before a notification is
-surfaced, `InboxReader.actorMatchesOwner` demands evidence that the
-claimed actor actually controls the resource:
+The functions that list messages only read. They delete no message, and they do not change the list of received shares. Your
+app does this in a second step: `SharingManager.syncReceivedShares(webId, notifications)`. One read of the inbox is thus enough
+for the list of messages and for the list of received shares. The page [Sharing](sharing.md#how-it-flows) describes this step.
 
-1. **`solid:owner` first.** A `HEAD` of the resource as the reader; if the server sends a
-   `Link: rel="solid:owner"` header (`SolidMetadata.ownerUri`), that WebID must equal the
-   claimed actor — decisive in both directions, kept or dropped.
-2. **Declared storage otherwise.** The claimed actor's WebID profile is read and the resource
-   must sit under one of its `pim:storage` roots: the canonical resource
-   IRI starts with the storage root, the resource host equals the storage host, and the storage
-   host is **same-site** with the WebID host — same registrable suffix, not same host. Same-site is what admits the legitimate multi-domain split
-   (`id.provider.example` identity, `storage.provider.example` storage) while the storage-prefix
-   check still stops a tenant on a shared host from forging offers about a neighbour's data.
+#### The check of the sender
 
-The foreign actor's profile is fetched with `readPublic` first and the authenticated session
-only as a fallback, and that order is load-bearing: some identity hosts
-— Inrupt's `id.inrupt.com` among them — refuse an authenticated read of a foreign WebID profile
-with a 401 while serving the same document anonymously, so authenticating first silently
-dropped every notification from those actors.
+Each person can write into an inbox. A message can thus tell a false sender and a resource of a different person. Before the
+library shows a message, `InboxReader` looks for a proof that the sender owns the resource:
 
-Two kinds skip the gate: the reader's own decision memos, and an
-incoming `as:Reject` — a rejection confers no access, so forging one gains nothing, and the
-reader frequently cannot probe a resource it has just been denied.
+1. **The server names the owner.** The library sends a `HEAD` for the resource. When the answer has the header
+   `Link: rel="solid:owner"`, this WebID must be the sender. No other check is necessary.
+2. **The profile names the storage.** Without this header, the library reads the profile of the sender. The resource must be in
+   one of the storages (`pim:storage`) of this profile. The storage must also be on the same site as the WebID.
 
-`listRequests` gates differently: an `interop:AccessRequest` is only surfaced when the
-requested resource belongs to the *reader* — under the reader's own declared storage, or on the
-reader's WebID host. A request about somebody else's resource is noise.
+"The same site" means that the last two parts of the host names are equal. Thus a provider can have the WebID at
+`id.provider.example` and the storage at `storage.provider.example`. The check of the storage stops a person on the same server
+who writes about the data of a neighbour.
+
+The library reads the profile of the sender first without the sign-in, and then with it. Some servers, for example
+`id.inrupt.com`, answer `401` when a user of a different provider reads a profile with a sign-in.
+
+Two kinds of messages need no proof: the own decisions of the owner, and an `as:Reject`. A false `as:Reject` gives no access.
+The reader also frequently cannot read a resource after the owner said no.
+
+`listRequests` has a different check. The resource of a request must belong to the **reader**: it is in a storage of their
+profile, or on the host of their WebID.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-
-- **No inbox discoverable on send** — `InboxPostResult.NoInbox` becomes
-  `SolidError.NoInbox` ("No inbox advertised for …").
-  `SharingManager` ignores it: the grant already stands, and the receiver can still discover the
-  share by probing access. The notifier never provisions somebody else's inbox — `ensureInbox`
-  is strictly for one's own account.
-- **Append-only is the working state, not a failure.** Senders POST blind and never read the
-  target inbox. On the reader's side, a 401/403 reading one's *own* inbox is loud —
-  `SolidError.InboxUnauthorized` / `InboxForbidden` — because that
-  is a misconfiguration, not a policy; any other read error lists as empty. `ensureInbox`
-  re-asserts public `acl:Append` on every call, so
-  an inbox created before the grant existed, or by another client, is repaired. The grant is
-  write-only on both backends — `includeImpliedModes = false` skips
-  the sharing UI's implied `acl:Read`, since WAC's `acl:Append` suffices to create a member and
-  LDN gates writing, not reading.
-- **An actor whose profile will not resolve** fails closed. When neither the anonymous nor the
-  authenticated profile read succeeds and no `solid:owner` header vouches for the resource, the
-  storage check cannot run and the notification is dropped and logged. Unverifiable is treated as forged.
-- **Multi-domain pods once broke the gate.** The earlier check required the resource host to
-  equal the WebID host, which dropped every legitimate notification from ESS-style deployments
-  that split identity and storage across sibling subdomains. The fix is the current two-step
-  gate — `solid:owner` first, then declared-`pim:storage` matching with the same-site rather
-  than same-host comparison — and `InboxReaderGateTest` pins the ESS-style split as kept.
-- **`compactInbox` deletes best-effort**: a
-  cancelled Offer/Undo pair for the same `(actor, resource)` deletes both sides, an age cutoff
-  removes stale items, per-item delete failures are logged and skipped, unrecognised foreign
-  notifications are left alone, and an item without `as:published` is never deleted by age —
-  only by pair-cancellation.
-- **`subscribe` fails early and typed**: without an authenticated session, or when the pod's
-  storage description advertises no `WebSocketChannel2023` service, it returns a failure rather
-  than a dead Flow. Channel negotiation retries a
-  401 once with a forced token refresh, honours DPoP nonces, and gives up after three attempts; undecodable frames are dropped, and socket failure
-  closes the Flow with the cause.
+- **The receiver has no inbox.** The error is `NoInbox`. `SharingManager` ignores it, because the access is there. The library
+  never makes an inbox for a different person.
+- **The own inbox refuses the read.** After a `401` or a `403`, the errors are `InboxUnauthorized` and `InboxForbidden`,
+  because something is wrong with the pod. After all other errors, the list is empty.
+- **Other people can write, but not read.** `ensureInbox` gives everybody the right to add a message (`acl:Append`), and not
+  the right to read. It does this each time, and thus also corrects an inbox that a different app made.
+- **Nobody can read the profile of the sender.** Then there is no proof, and the library skips the message. It writes this to
+  the log.
+- **`compactInbox` cannot delete a message.** It writes this to the log, and continues with the next one. It never deletes a
+  message of a type that it does not know. A message without a time never goes away because of its age.
+- **The pod has no WebSocket.** `subscribe` returns a failure. It also returns a failure without a signed-in user. After a
+  `401`, the library gets a new token and tries one more time.
+- **The socket closes with an error.** The `Flow` ends with this error. The library skips a text that it cannot read.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
-
-- **`ShareNotificationProfile`**
-  — the only two SolidShare-specific conventions in the layer, made pluggable: the legacy
-  mode-literal vocabulary accepted on read, and the `Slug` prefixes written on send. The wire
-  shape itself is standards-based (AS2 + WAC `acl:mode` + SAI `interop:AccessRequest`), so
-  passing a different profile to `getInstance` rebrands the flow without forking it.
-- **`NotificationTransport` as a foundation** — post and read your own activity kinds in your
-  own domain layer; `RawNotification.objectsOf` reaches any predicate the AS2 envelope does not
-  model, which is the same seam the sharing layer uses for `acl:mode`.
-- **Typed object descriptions** — `resourceType` / `resourceName` on `sendOffer` and
-  `sendUpdate` are how data modules announce "this is a ticket named X"; a new module passes its
-  own class IRI and display name and the reader surfaces both without changes.
-- **Live channels** — `subscribe` is the seam for foreground reactivity. Only
-  `WebSocketChannel2023` is implemented; the other channel types are named in the vocabulary `Notify` but
-  deliberately not built: webhooks need a public endpoint a phone does not have, and for a
-  foreground-only complement to polling one channel type suffices.
-- **Background push is deliberately absent.** The sharing layer polls (the KDoc on
-  `NotificationsManager` states the reasoning): sharing notifications are rare, Android's
-  effective periodic-work floor is 15 minutes, and a persistent connection buys latency nobody
-  asked for at a battery cost everybody pays.
+- **`ShareNotificationProfile` changes the names.** It has the first part of the names of the messages, and the old words for
+  the modes. All other parts of a message come from public vocabularies.
+- **`NotificationTransport` is the base for messages of your own.** `RawNotification.objectsOf` reads each triple of a message.
+- **A new kind of data needs no change here.** A data module gives its class as `resourceType` and a title as `resourceName`.
+  The receiver gets both.
+- **`subscribe` has only `WebSocketChannel2023`.** For example, a webhook needs a public address, and a phone does not have one.
+- **There is no push to a phone that sleeps.** Android starts periodic work at most each 15 minutes. This is enough for messages
+  that are rare, and it needs less power than an open connection.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
+The tests of the messages about shares are in the module `sharing`. The tests of the protocol are in the module
+`notifications`. Both use `FakeSolidResourceManager`, a pod in memory.
 
-The tests of the sharing semantics are in the module `sharing`, and the tests of the protocol layer are in
-`notifications`. Both use a `FakeSolidResourceManager` with injectable `onRead` / `onReadPublic` / `onHead`
-lambdas.
+| File in `sharing` | What it checks |
+|---|---|
+| `InboxReaderGateTest` | The check of the sender: false offers go away, and offers with a proof stay. |
+| `InboxReaderRequestsTest` | Only the requests for a resource of the reader stay. |
+| `TypedShareNotificationTest` | The type and the title of an entity in a message, for the sender and for the receiver. |
+| `CompactInboxTest` | Which messages `compactInbox` deletes. |
+| `EnsureInboxTest`, `InboxNotifierTest` | How the library makes, finds and guesses an inbox. |
+| `SolidShareNotificationProfileTest` | The names of the default profile, and a profile of your own. |
 
-`InboxReaderGateTest` pins the gate's decisions: a forged offer for another tenant's
-resource on a shared host is dropped; an offer under the actor's own declared storage is kept;
-a `solid:owner` header naming the actor keeps a notification that would otherwise fail the
-storage check, and one naming somebody else drops it; and the ESS-style identity/storage split
-across sibling subdomains is kept. `TypedShareNotificationTest` pins both halves of typed
-shares — the notifier writes the object description with `rdf:type` and `schema:name`, an
-untyped offer writes none, and the reader surfaces `resourceType` / `resourceName` on the
-parsed notification. `InboxReaderRequestsTest` pins the requests gate: own-resource requests
-surface, foreign-resource requests drop, untyped items are ignored.
-
-`NotificationTransportTest` pins the protocol layer: the created `Location` on success, HTTP
-error propagation, delete delegation, inbox discovery via a HEAD link and the null result when
-nothing is advertised, a listing that surfaces read errors without throwing, and both
-`subscribe` refusals. `WebSocketChannel2023ClientTest.kt` pins channel negotiation
-(`notify:receiveFrom` extraction) and that pushed frames decode into `RawNotification`s.
-`RawNotificationParserTest` and `RawNotificationTest` pin the envelope: AS2 field
-extraction, `as:inReplyTo`, empty documents, preferring an AS2-typed subject over a blank node,
-and `objectsOf` scoping to the activity subject. `JsonLdFormatTest` in `rdf-jsonld` pins that the
-bundled Activity Streams context needs no network. `SolidShareNotificationProfileTest` pins
-that the default profile reproduces SolidShare's literals and slugs exactly and that a custom
-profile rebrands them.
+| File in `notifications` | What it checks |
+|---|---|
+| `NotificationTransportTest` | Each function, and the errors of the server. |
+| `InboxDiscoveryTest` | All places where the address of an inbox can be. |
+| `WebSocketChannel2023ClientTest` | How a channel opens, and that the token goes only to the server of the pod. |
+| `RawNotificationParserTest`, `RawNotificationTest` | The parts of a message. |
 
 </details>
 
 <details class="info" markdown id="specifications">
 <summary>Specifications</summary>
 
-
-- [Solid Notifications Protocol](https://solidproject.org/TR/notifications-protocol) — the
-  subscription model behind `subscribe`; only the resource-change channel is used, not push
-  delivery of sharing notifications, which is the pull-only decision above.
-- [Linked Data Notifications](https://www.w3.org/TR/ldn/) — the inbox itself: sender (POST to
-  a discovered `ldp:inbox`) and consumer (list the container, read the members) are
-  implemented against any conformant receiver. One lean on a SHOULD: notifications are posted
-  as Turtle, which LDN receivers should accept alongside the mandatory JSON-LD, and every
-  Solid server is an RDF store anyway.
-- [Activity Streams 2.0 Core](https://www.w3.org/TR/activitystreams-core/) and
-  [Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/) — the activity envelope and
-  the Offer/Update/Accept/Undo/Reject types. Two
-  deliberate deviations: `as:Undo` targets the resource rather than the prior activity, and
-  WAC `acl:mode` rides on the activity as an extension predicate.
-- [WebSocketChannel2023](https://solid.github.io/notifications/websocket-channel-2023) — the
-  one channel type implemented. `EventSourceChannel2023`, `WebhookChannel2023`,
-  `StreamingHTTPChannel2023` and `LDNChannel2023` are named in the vocabulary and not
-  implemented — a decision, for the reasons under extension points.
-- [Web Access Control](https://solidproject.org/TR/wac) — the `acl:mode` IRIs inside
-  notifications and the append-only inbox grant.
-- [Solid Application Interoperability](https://solidproject.org/TR/sai) — the
-  `interop:AccessRequest` class for the request-to-share flow; the registries themselves are
-  the sharing feature's concern, not this layer's.
-
+- [Linked Data Notifications](https://www.w3.org/TR/ldn/): the inbox. The library finds the inbox of a receiver, sends messages
+  to it, and reads the own inbox. It sends Turtle, although the specification asks a receiver only for JSON-LD. Each Solid
+  server reads both.
+- [Solid Notifications Protocol](https://solidproject.org/TR/notifications-protocol): the live changes of a resource.
+- [WebSocketChannel2023](https://solid.github.io/notifications/websocket-channel-2023): the one kind of channel in this
+  library.
+- [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/) and its
+  [vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/): the form of the messages. There are two differences: an
+  `as:Undo` names the resource and not the offer, and a message can have an `acl:mode`.
+- [Web Access Control](https://solidproject.org/TR/wac): the modes in a message, and the right to write into an inbox.
+- [Solid Application Interoperability](https://solidproject.org/TR/sai): the class `interop:AccessRequest`.
 
 </details>
