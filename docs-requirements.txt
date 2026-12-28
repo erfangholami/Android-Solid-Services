@@ -20,6 +20,6 @@ mkdocs-redirects
 # "Last updated" dates, read from git history.
 mkdocs-git-revision-date-localized-plugin
 
-# Versioned docs. Before 1.0 the IPC wire protocol breaks between minors, so a reader whose
-# installed app is a version behind needs the docs that match it.
+# Versioned docs. The names of 1.0.0 are different from those of 0.8, so a reader with an older
+# version needs the docs that match it.
 mike

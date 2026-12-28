@@ -1,6 +1,6 @@
 ---
 title: Use it on iOS
-description: Sign in to a Solid pod from an iOS app, and share the code for the pod between Android and iOS.
+description: Sign in to a Solid pod from an iOS app, and use one code for the pod on Android and iOS.
 tags:
   - ios
   - kotlin-multiplatform
@@ -8,29 +8,43 @@ tags:
 
 # Use it on iOS
 
-`api` is a Kotlin Multiplatform library. An app for Android and iOS can share all its code for the pod:
-resources, sharing, notifications, contacts and tickets. Only the sign-in is different on each platform,
-because it opens a browser.
+All modules that go direct to the pod are Kotlin Multiplatform libraries. An app for Android and iOS can
+share all its code for the pod: resources, sharing, notifications, contacts and tickets. Only the sign-in
+is different on each platform, because it opens a browser.
 
 You need a Kotlin Multiplatform project with Kotlin 2.4 or later. There is no API for an app that is only
 in Swift.
 
-| Library | Android | iOS |
+| Modules | Android | iOS |
 |---|---|---|
-| `api` — straight to the pod | yes | yes, from iOS 15 |
-| `client` — through Solid Share | yes | no: iOS has no service that another app can use |
-| `host` | yes | no |
+| `auth`, `resources`, `sharing`, `notifications`, `contacts`, `tickets`, `datamodule` | yes | yes, from iOS 15 |
+| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | yes | yes |
+| `client`, `host` | yes | no: iOS has no service that another app can use |
+| `compose` | yes | no |
 
-## Setup
+## Add the modules
 
---8<-- "dependency-api-kmp.md"
+```kotlin title="build.gradle.kts"
+kotlin {
+    iosArm64()
+    iosSimulatorArm64()
 
-The versions up to 0.8.1 are only for Android.
+    sourceSets {
+        commonMain.dependencies {
+            --8<-- "bom-multiplatform.kts"
+            implementation("com.erfangholami.solidservices:auth")
+            implementation("com.erfangholami.solidservices:resources")
+        }
+    }
+}
+```
+
+Add `sharing`, `contacts` or `tickets` in the same way. See [Choose your modules](modules.md).
 
 ## Sign a user in
 
 ```kotlin title="iosMain"
-import com.erfangholami.androidsolidservices.api.auth.Authenticator
+import com.erfangholami.solidservices.auth.Authenticator
 
 val authenticator = Authenticator.getInstance()
 
@@ -69,9 +83,9 @@ Your shared code uses `SolidAccounts`. It has the accounts, the active user and 
 no browser. The `Authenticator` of each platform is a `SolidAccounts`.
 
 ```kotlin title="commonMain"
-import com.erfangholami.androidsolidservices.api.auth.SolidAccounts
-import com.erfangholami.androidsolidservices.api.resource.SolidResourceManager
-import com.erfangholami.androidsolidservices.shared.result.SolidResult
+import com.erfangholami.solidservices.auth.SolidAccounts
+import com.erfangholami.solidservices.resources.SolidResourceManager
+import com.erfangholami.solidservices.core.result.SolidResult
 
 class Notes(private val accounts: SolidAccounts) {
 
@@ -82,8 +96,9 @@ class Notes(private val accounts: SolidAccounts) {
 }
 ```
 
-The pages under **Build with it** apply to both platforms. Use the code in their **API** tabs. An own
-resource type needs one more step on iOS: register it with `SolidResourceTypes`.
+The pages under **Build with it** apply to both platforms. Use the code in their tabs **Direct to the
+pod**. A resource type of your own needs one more step on iOS:
+[register it](../build/resources.md#read-a-document-as-your-own-type).
 
 ## Sign out
 
@@ -114,9 +129,11 @@ ID Document, the address must also be in its `post_logout_redirect_uris`.
 
 ## Try the sample
 
-The folder `ios-sample` has a small app: it signs in, lists the pod, writes a file and signs out.
+The folder `ios-sample` of the repository has a small app: it signs in, lists the pod, writes a file and
+signs out.
 
-1. Open `ios-sample/SolidSample.xcodeproj` in Xcode.
+1. Get the [repository](https://github.com/erfangholami/Android-Solid-Services), and open
+   `ios-sample/SolidSample.xcodeproj` in Xcode.
 2. Select the scheme `SolidSample` and a simulator.
 3. Run it. The first build compiles the library, thus it needs some minutes.
 

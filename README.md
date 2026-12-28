@@ -1,40 +1,28 @@
-[![client](https://img.shields.io/maven-central/v/com.erfangholami.androidsolidservices/client.svg?label=client)](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/client)
-[![api](https://img.shields.io/maven-central/v/com.erfangholami.androidsolidservices/api.svg?label=api)](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/api)
-[![host](https://img.shields.io/maven-central/v/com.erfangholami.androidsolidservices/host.svg?label=host)](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/host)
+[![Maven Central](https://img.shields.io/maven-central/v/com.erfangholami.solidservices/bom.svg?label=Maven%20Central)](https://central.sonatype.com/namespace/com.erfangholami.solidservices)
 [![Docs](https://img.shields.io/badge/docs-site-blueviolet)](https://androidsolidservices.erfangholami.com)
 [![License](https://img.shields.io/github/license/erfangholami/Android-Solid-Services)](LICENSE)
 
-# Android Solid Services
+# Solid Services
 
-The Solid SDK for Android. [Solid Share](https://solidshare.app) holds the user's pod accounts;
-every other app on the device reaches those pods through it, within a scope the user approved and
-without ever handling a credential.
+**Kotlin libraries for [Solid](https://solidproject.org/) pods, for Android and iOS.**
 
-The library `api` talks to a pod directly. It is a Kotlin Multiplatform library for Android **and iOS**:
-[use it on iOS](https://androidsolidservices.erfangholami.com/start/ios/).
+Solid Services is a set of small modules, and each module is an artifact of its own. Take only the parts that
+your app needs: the sign-in, the resources of a pod, sharing, contacts, tickets, or only the RDF parsers.
 
-📖 **[Full documentation](https://androidsolidservices.erfangholami.com)** — guides, API reference
-and troubleshooting. The site is versioned: it opens on the newest release, and the selector in the
-header switches to the docs for an older one. Before 1.0 the IPC contract changes between minors,
-so read the version that matches the SDK you depend on.
+📖 **[Documentation](https://androidsolidservices.erfangholami.com)**: the quickstart, a page for each module, the API
+reference and the solutions for frequent problems.
 
-## The problem
+> **Until version 0.8, this library had the name Android Solid Services.** The
+> [upgrade guide](https://androidsolidservices.erfangholami.com/latest/project/upgrading/) has a script that changes your
+> code to the new names.
 
-Solid gives people their own data, but on Android every app that wants to use a pod has to become
-an identity client: run the OIDC flow, mint and rotate DPoP tokens, store them safely, and repeat
-all of it in the next app. The user signs in again in each one, and each app's mistakes are theirs
-alone to make.
+## Two ways to a pod
 
-## How this solves it
-
-The host app owns the login. Tokens are DPoP-bound to keys generated in the Android Keystore and
-never leave that app; other apps talk to it over AIDL and get results, never credentials. The user
-signs in once and decides, for each app, what it may do and where — the whole pod, a few folders,
-or one data module, at View, Add, Edit or Full access — and can narrow or revoke it at any time.
-An app integrates with one dependency and no auth code at all.
+**Through [Solid Share](https://solidshare.app)** (Android). Solid Share holds the accounts of the user, and your app
+asks it for the pod. Your app never sees a password or a token. The user decides for each app what it can do, and
+where. This is all the code for the sign-in:
 
 ```kotlin
-// The whole of your authentication code.
 private val authorize = registerForActivityResult(
     AuthorizeWithSolid(
         AccessRequest(level = AccessLevel.EDIT, targets = listOf(RequestedTarget.Path("notes/"))),
@@ -44,26 +32,45 @@ private val authorize = registerForActivityResult(
 }
 ```
 
-## Features
-
-- **One sign-in, many apps** — several accounts from different pod providers, active at once.
-- **Scoped app grants** — a level on the whole pod, on named folders, or on a data module.
-  Every verb of every service is checked against what the user approved.
-- **Native consent screen** — sign-in launches from the calling app's own foreground, so no
-  special permissions are involved.
-- **Solid accounts in Android Settings**, alongside every other account on the device.
-- **Full pod access over IPC** — resources (CRUD, containers, patches, streaming), sharing,
-  Linked Data Notifications, and data modules for contacts and tickets.
-- **A library for each role** — `client` for apps that go through Solid Share, `api` for apps that speak
-  to pods directly, `host` for apps that want to host the services themselves, and `shared`
-  underneath them all.
-- **Android and iOS** — `api` and `shared` are Kotlin Multiplatform libraries.
-- **RDF in pure Kotlin** — Turtle, N-Triples, N-Quads and JSON-LD 1.1 in three small modules. You can
-  replace each of them, or add a syntax of your own, with one interface.
+**Direct to the pod** (Android and iOS). Your app signs the user in itself, and it needs no other app. The library does
+the OpenID Connect flow, keeps a DPoP key in the Android Keystore or in the Secure Enclave, and refreshes the tokens.
 
 ## Install
 
-Users install **[Solid Share](https://solidshare.app)**, the host app:
+The BOM has the versions of all modules:
+
+```kotlin
+dependencies {
+    implementation(platform("com.erfangholami.solidservices:bom:1.0.0"))
+
+    // Through Solid Share:
+    implementation("com.erfangholami.solidservices:client")
+
+    // Or direct to the pod. Take the parts that you need:
+    implementation("com.erfangholami.solidservices:auth")
+    implementation("com.erfangholami.solidservices:resources")
+}
+```
+
+| Module | Its use | Platforms |
+|---|---|---|
+| `client` | the pod of the user through Solid Share | Android |
+| `compose` | the button "Sign in with Solid" | Android |
+| `auth` | the sign-in of your own app (Solid-OIDC) | Android, iOS |
+| `resources` | files, containers, RDF documents, access rules | Android, iOS |
+| `sharing` | shares (WAC and ACP), share links, and their notifications | Android, iOS |
+| `contacts` | address books, as vCard RDF | Android, iOS |
+| `tickets` | tickets and passes, as schema.org RDF | Android, iOS |
+| `notifications` | the inbox (LDN) and live updates | Android, iOS |
+| `datamodule` | the engine for a kind of data of your own | Android, iOS |
+| `host` | what an app needs to serve other apps, as Solid Share does | Android |
+| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | RDF, Turtle and JSON-LD in pure Kotlin | Android, iOS, JVM |
+
+Each module brings the modules that it needs. The page
+[Modules](https://androidsolidservices.erfangholami.com/latest/reference/modules/) has all of them. On Android, they need
+`compileSdk = 37` and `minSdk = 26`. On iOS, they need iOS 15 and Kotlin 2.4.
+
+Your users find Solid Share here:
 
 <p>
   <a href="https://play.google.com/store/apps/details?id=com.erfangholami.solidshare"><img src="docs/assets/badges/google-play.png" alt="Get it on Google Play" height="60"></a>
@@ -71,58 +78,37 @@ Users install **[Solid Share](https://solidshare.app)**, the host app:
   <a href="https://f-droid.org/packages/com.erfangholami.solidshare/"><img src="docs/assets/badges/f-droid.png" alt="Get it on F-Droid" height="60"></a>
 </p>
 
-> **The Android Solid Services app is discontinued.** 0.7.2 was its last release and it works
-> with the 0.7.2 libraries only. From 0.8.0 the host is Solid Share, and `client` does not bind
-> to the old app.
+## Examples
 
-For your own app, one dependency:
-
-```kotlin
-implementation("com.erfangholami.androidsolidservices:client:0.8.1")
-```
-
-The libraries need `compileSdk = 37` and `minSdk = 26`. On iOS, they need iOS 15 and Kotlin 2.4.
-
-Then follow the **[Quickstart](https://androidsolidservices.erfangholami.com/start/quickstart/)**.
-Upgrading from an older version? Read the
-**[upgrade guide](https://androidsolidservices.erfangholami.com/project/upgrading/)** first.
-There is also a [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample)
-that runs every SDK call against a live pod, shown next to the code that makes it.
+- The [quickstart](https://androidsolidservices.erfangholami.com/latest/start/quickstart/) signs a user in and writes a
+  file, in approximately ten minutes.
+- The [sample for Android](https://github.com/erfangholami/Android-Solid-Service_client-sample) runs each call of
+  `client` with a real pod, next to its code.
+- The [sample for iOS](ios-sample) signs in, lists the pod and writes a file.
 
 ## Build
 
-Requires **JDK 17** (or JetBrains Runtime 17.0.9); set `JAVA_HOME` if the build complains.
+You need JDK 17 and the Android SDK 37. For iOS, you also need a Mac with Xcode.
 
 ```sh
-./gradlew assembleDebug         # the Android libraries
-./gradlew test                  # unit tests of the Android libraries and of the RDF modules on the JVM
-./gradlew iosSimulatorArm64Test # the same tests on iOS (a Mac with Xcode)
-./gradlew spotlessApply detekt  # format, then static analysis
-./gradlew publishToMavenLocal -PassVersion=0.8.0   # try an unreleased version in a consumer
+./gradlew assemble              # all modules
+./gradlew test                  # the tests on your computer
+./gradlew iosSimulatorArm64Test # the common tests on iOS
+./gradlew spotlessApply detekt  # the format and the static analysis
+./gradlew publishToMavenLocal -PlibraryVersion=1.1.0-SNAPSHOT   # a version of your own for a test
 ```
 
-Versions come from the git tag, so a working copy needs no version edits. The
-[Architecture](https://androidsolidservices.erfangholami.com/project/architecture/) page explains
-how the modules fit together, and the host app lives in its own repository.
+The page [Architecture](https://androidsolidservices.erfangholami.com/latest/project/architecture/) shows how the modules
+fit together.
 
 ## Contributing
 
-Contributions are welcome — bug reports, fixes, docs and pod-server compatibility reports all
-help.
-
-- Branch from `dev` and open your pull request against it; CI runs style, static analysis, unit
-  tests and the instrumented IPC suite.
-- Run `./gradlew spotlessApply detekt test` before pushing.
-- Cover behaviour with a test where you can. The client SDK's tests drive real calls across a
-  process boundary, which is where most defects here have lived.
-- Found something odd against a particular pod server? Say which server and how it responded —
-  those reports have led to several fixes.
-
-Please open an issue first for anything large, so the approach can be agreed before you spend time
-on it.
+Each help is welcome: reports of problems, corrections, documentation, and reports about pod servers. Make your branch
+from `dev`. The page [Contributing](https://androidsolidservices.erfangholami.com/latest/project/contributing/) has the
+rules. For a large change, please open an issue first.
 
 ## Acknowledgments
 
-Thanks to funding
+This project gets money
 from [NLnet](https://nlnet.nl/) <img src="https://nlnet.nl/logo/banner.svg" style="width: 5%; margin: 0 1% 0 1%;">
 / <img src="https://nlnet.nl/image/logos/NGI0Entrust_tag.svg" style="width: 5%; margin: 0 1% 0 1%;">

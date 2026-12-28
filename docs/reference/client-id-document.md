@@ -1,19 +1,24 @@
-# Using a Solid-OIDC Client ID Document
+---
+title: Client ID Document
+description: Give your app a permanent identity at each pod provider, thus the sessions of your users do not end without a reason.
+---
 
-By default the SDK registers a client **dynamically** with each OpenID Provider it talks to. That
-works with zero setup, but a dynamic registration can expire or be garbage-collected by the server —
-after which token refresh fails and the user is forced to sign in again.
+# Client ID Document
 
-Solid-OIDC offers a sturdier alternative: a **Client Identifier**. You host a small JSON-LD document
-(a *Client ID Document*) at a stable HTTPS URL, and that URL becomes your `client_id`. It never
-expires, requires no client secret, and lets the consent screen show your app's real name and logo.
+This page is for an app that [signs in itself](../build/auth.md). An app that uses Solid Share does not need it.
 
-This is **opt-in**. If you don't supply a `client_id`, nothing changes — the SDK keeps registering
-dynamically.
+Each app needs an identity at the provider of a user. Without a Client ID Document, the library registers your app at
+each provider on its own. This needs no work from you. But a provider can delete this registration after some time.
+Then the session of the user ends too, and the user must sign in again.
+
+A **Client ID Document** is better. It is a small JSON-LD file on your website, and its address is the identity of
+your app. It does not end, it needs no secret, and the provider can show the name and the logo of your app.
+
+You decide: without a `clientId`, the library continues to register your app itself.
 
 ## 1. Write the document
 
-Start from [`example-client-id.jsonld`](./example-client-id.jsonld) and fill in your own values:
+Take [`example-client-id.jsonld`](./example-client-id.jsonld), and write your own values into it:
 
 ```json
 {
@@ -29,18 +34,17 @@ Start from [`example-client-id.jsonld`](./example-client-id.jsonld) and fill in 
 }
 ```
 
-Rules that matter (the spec makes these MUST/normative — see
-[Solid-OIDC §Client Identifiers](https://solidproject.org/TR/oidc#clientids)):
+These rules come from [Solid-OIDC, Client Identifiers](https://solidproject.org/TR/oidc#clientids):
 
-| Field | Requirement |
+| Field | Rule |
 |-------|-------------|
-| `@context` | Must be exactly `https://www.w3.org/ns/solid/oidc-context.jsonld`. |
-| `client_id` | Must equal the HTTPS URL the document is hosted at. |
-| `redirect_uris` | Must contain the **exact** `redirectUri` you pass to the SDK, or the provider rejects the login. |
-| `grant_types` | **Must include `refresh_token`** or you get no refresh token (and the re-login problem returns). |
-| `scope` | **Must include `offline_access`** for the same reason. |
-| `token_endpoint_auth_method` | `none` — this is a public client; PKCE (plus DPoP when the provider supports it) replaces a client secret. |
-| `application_type` | `native` — signals custom-scheme/loopback redirects are expected. |
+| `@context` | exactly `https://www.w3.org/ns/solid/oidc-context.jsonld` |
+| `client_id` | the `https` address of this file |
+| `redirect_uris` | has **exactly** the `redirectUri` that your app uses. If not, the provider refuses the sign-in. |
+| `grant_types` | **must have `refresh_token`**. If not, the session ends after some minutes. |
+| `scope` | **must have `offline_access`**, for the same reason |
+| `token_endpoint_auth_method` | `none`. An app cannot keep a secret. PKCE and DPoP protect the sign-in. |
+| `application_type` | `native`: this is an app, and the redirect address can have a scheme of its own |
 
 If your app opens the sign-out page of the provider, add `post_logout_redirect_uris` with the address that
 closes this page. Without it, a provider can refuse the page: the Community Solid Server then answers with
@@ -48,52 +52,61 @@ HTTP 400. The [Solid-OIDC context](https://www.w3.org/ns/solid/oidc-context.json
 term, thus a provider that reads the document as JSON-LD drops it without an error. The Community Solid
 Server reads the document as plain JSON, and there it works.
 
-## 2. Host it
+## 2. Put it on your website
 
-- Serve it at a **stable, public HTTPS URL** — that URL is your `client_id` forever, so don't change it.
-- Serve it with **`Content-Type: application/ld+json`** (a spec MUST). Plain `application/json` or
-  `text/plain` will be rejected by strict providers.
-- Any static host works (your site, a CDN, an object store). GitHub Pages maps the `.jsonld`
-  extension to `application/ld+json` on its own, which is how this project hosts
-  [its own document](https://androidsolidservices.erfangholami.com/client.jsonld) — a live example
-  you can copy from.
+- Use a **public `https` address that never changes**. This address is the identity of your app.
+- The server must send it with **`Content-Type: application/ld+json`**. Some providers refuse other types.
+- Each web server can do this. GitHub Pages does it for each file with the ending `.jsonld`. This project has
+  [a document there](https://androidsolidservices.erfangholami.com/client.jsonld) that you can look at.
 
-Whatever you host on, verify the header before you ship an app that depends on it:
+Check the header before you publish your app:
 
 ```sh
 curl -sI https://example.org/solid/client-id.jsonld | grep -i content-type
 # content-type: application/ld+json
 ```
 
-The document has to be reachable **before** the first login that names it: providers dereference
-`client_id` during the authorization request, so a URL that 404s fails every login.
+The file must be there **before** the first sign-in. The provider reads it during each sign-in, thus a wrong address
+stops all of them.
 
-## 3. Use it from the SDK
+## 3. Use it in your app
 
-Pass the document URL as `clientId` when starting the login flow:
+Give the address as `clientId`:
 
-```kotlin
-authenticator.createAuthenticationIntent(
-    oidcIssuer = issuer,
-    appName = "My Solid App",        // ignored when clientId is set; the document provides the name
-    redirectUri = "com.example.myapp:/oauth2redirect",
-    clientId = "https://example.org/solid/client-id.jsonld",
-)
-```
+=== "Android"
 
-That's the only code change — token exchange and refresh use the hosted identity automatically.
+    ```kotlin
+    authenticator.createAuthenticationIntent(
+        oidcIssuer = issuer,
+        appName = "My Solid App",        // not used: the name comes from the document
+        redirectUri = "com.example.myapp:/oauth2redirect",
+        clientId = "https://example.org/solid/client-id.jsonld",
+    )
+    ```
 
-## A note on native redirect URIs
+=== "iOS"
 
-The Solid-OIDC examples use `https` redirects (built for web apps). An app has two options:
+    ```kotlin
+    authenticator.signIn(
+        oidcIssuer = issuer,
+        appName = "My Solid App",        // not used: the name comes from the document
+        redirectUri = "com.example.myapp:/oauth2redirect",
+        clientId = "https://example.org/solid/client-id.jsonld",
+    )
+    ```
 
-- **Custom scheme** (`com.example.myapp:/...`, the AppAuth default) — simplest. The spec doesn't
-  forbid it and `application_type: "native"` signals it, but **some providers reject non-`https`
-  redirect URIs in a Client ID Document**, so test against your target servers (CSS, Inrupt).
-- **HTTPS App Link** (`https://example.org/callback`) — the most broadly accepted, but you must also
-  host `/.well-known/assetlinks.json` and verify the domain. On iOS, this address needs iOS 17.4, the file
-  `/.well-known/apple-app-site-association` with your app below `webcredentials`, and the entry
+This is the only change in your code.
+
+## Which redirect address?
+
+The provider opens the redirect address after the sign-in, and this brings the user back to your app. There are two
+kinds:
+
+- **An address with a scheme of your own**, `com.example.myapp:/oauth2redirect`. This is the easy way. But **some
+  providers refuse it in a Client ID Document**. Test your app with the providers of your users.
+- **An `https` address**, `https://example.org/callback`. All providers accept it, but your website must confirm that
+  the address belongs to your app. On Android, this is the file `/.well-known/assetlinks.json`. On iOS, it needs iOS
+  17.4, the file `/.well-known/apple-app-site-association` with your app below `webcredentials`, and the entry
   `webcredentials:example.org` in the associated domains of the app.
 
-If a provider refuses your custom-scheme document, switch that provider to dynamic registration
-(omit `clientId`) or move to an App Link redirect.
+If one provider refuses your document, leave out the `clientId` for this provider, or use an `https` address.

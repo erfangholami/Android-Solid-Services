@@ -1,6 +1,6 @@
-site_name: Android Solid Services
+site_name: Solid Services
 site_url: https://androidsolidservices.erfangholami.com
-site_description: The Solid SDK for Android — sign in once through Solid Share, and reach the user's pod from any app with a scoped grant.
+site_description: Kotlin libraries for Solid pods on Android and iOS - sign-in, files, sharing, contacts and tickets, each as a module of its own.
 site_author: Erfan Gholami
 repo_name: Android-Solid-Services
 repo_url: https://github.com/erfangholami/Android-Solid-Services
@@ -46,8 +46,8 @@ theme:
     - navigation.footer
     - toc.follow
     # Content. `tabs.link` is the important one: it synchronises every content tab sharing a
-    # label across the whole site, so choosing "Client" once on the quickstart keeps every
-    # capability page on the client flavour.
+    # label across the whole site, so choosing "Direct to the pod" once on the quickstart keeps
+    # every capability page on that way. The labels must be the same on each page.
     - content.tabs.link
     - content.code.copy
     - content.code.annotate
@@ -68,16 +68,16 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/erfangholami/Android-Solid-Services
-      name: Android Solid Services on GitHub
+      name: Solid Services on GitHub
     - icon: fontawesome/brands/android
       link: https://solidshare.app
-      name: Solid Share, the host app
+      name: Solid Share, the app for the users
 
 nav:
   - Home: index.md
   - Start here:
       - Quickstart: start/quickstart.md
-      - Client or API?: start/client-or-api.md
+      - Choose your modules: start/modules.md
       - How it works: start/how-it-works.md
       - Install Solid Share: start/install-app.md
       - Use it on iOS: start/ios.md
@@ -86,6 +86,7 @@ nav:
       - Sign in & accounts: build/auth.md
       - App access: build/app-access.md
       - Resources & containers: build/resources.md
+      - RDF, Turtle and JSON-LD: build/rdf.md
       - Contacts: build/contacts.md
       - Tickets: build/tickets.md
       - Sharing: build/sharing.md
@@ -95,17 +96,18 @@ nav:
       - Telemetry: build/telemetry.md
       - Hosting the services: build/hosting.md
   - Reference:
-      - Error codes: reference/errors.md
-      - Solid-OIDC Client ID Document: reference/client-id-document.md
+      - Modules: reference/modules.md
+      - Errors: reference/errors.md
+      - Client ID Document: reference/client-id-document.md
       # A nav entry that leaves the site: it opens the generated Dokka reference directly, rather
       # than a page that merely links to it. `dokkaToDocs` writes it into docs/api before the
       # site builds.
       - API reference: api/index.html
   - Project:
-      - Architecture: project/architecture.md
-      - Adding a data module: project/adding-a-data-module.md
-      - Upgrade guide: project/upgrading.md
+      - Upgrade to 1.0.0: project/upgrading.md
       - Troubleshooting: project/troubleshooting.md
+      - Architecture: project/architecture.md
+      - Add a data module: project/adding-a-data-module.md
       - Releases: project/releases.md
       - Contributing: project/contributing.md
       - Privacy: project/privacy.md
@@ -128,29 +130,36 @@ plugins:
       enable_git_follow: false
   - llmstxt:
       markdown_description: >-
-        Android Solid Services is the Solid SDK for Android. Solid Share holds the user's pod
-        accounts; every other app reaches those pods through it over AIDL, with a grant the
-        user scoped and without handling a credential.
+        Solid Services is a set of Kotlin libraries for Solid pods, for Android and iOS. The group is
+        com.erfangholami.solidservices, and the versions come from its BOM. An app has two ways to a
+        pod. Through Solid Share (module client, only Android), the app Solid Share holds the accounts,
+        and the user approves the access of each app. Direct to the pod (modules auth, resources,
+        sharing, contacts, tickets), the app signs in itself. Before 1.0.0, the name was Android Solid
+        Services, with the group com.erfangholami.androidsolidservices and the artifacts client, api,
+        host and shared.
       sections:
         Start here:
           - start/quickstart.md
-          - start/client-or-api.md
+          - start/modules.md
           - start/how-it-works.md
+          - start/ios.md
         Capabilities:
           - build/*.md
         Reference:
           - reference/*.md
         Project:
-          - project/architecture.md
+          - project/upgrading.md
           - project/troubleshooting.md
+          - project/architecture.md
+          - project/adding-a-data-module.md
   - redirects:
-      # Every path the restructure moved. These are the URLs already in the README, in release
-      # notes and in community posts.
+      # Every path that moved. These URLs are in old release notes and in community posts.
       redirect_maps:
         getting-started.md: start/quickstart.md
         concepts.md: start/how-it-works.md
-        client-library.md: start/client-or-api.md
-        api-library.md: start/client-or-api.md
+        client-library.md: start/modules.md
+        api-library.md: start/modules.md
+        start/client-or-api.md: start/modules.md
         architecture.md: project/architecture.md
         troubleshooting.md: project/troubleshooting.md
         release.md: project/releases.md

@@ -1,7 +1,9 @@
 # Kotlin Multiplatform migration — library plan
 
-This document is the plan to make Android Solid Services a Kotlin Multiplatform (KMP) library for
-Android and iOS. It is an internal working document. It is not part of the published site in `docs/`.
+This document is the plan that makes Android Solid Services a Kotlin Multiplatform (KMP) library for
+Android and iOS, and the record of the work. Since phase 7, the library has the name **Solid Services** and
+one module for each part. This is an internal working document. It is not part of the published site in
+`docs/`.
 
 The plan for the Solid Share app is in the app repository, in `documents/KMP_MIGRATION.md`.
 
@@ -12,21 +14,21 @@ The plan for the Solid Share app is in the app repository, in `documents/KMP_MIG
 - One library gives the same Solid features to Android apps and to iOS apps.
 - Each part that we may want to change later is behind a small interface. The RDF part (Turtle and
   JSON-LD) is the first of these parts.
-- The Android library stays compatible with the apps and the sessions that are in use today.
+- An app takes only the parts that it needs. Each part is an artifact of its own (phase 7).
+- The sessions and the grants on the phones of the users stay valid.
 
 ### Rules that no phase may break
 
 1. **Sessions stay alive.** An update of an app must not sign out a user. The profile store
    (`profiles.json`), its key alias (`ass_profile_store`) and the DPoP key aliases stay the same.
-2. **The IPC wire format stays the same.** A `Bundle` writes the class name of each parcelable. An app
-   that uses `client` 0.8.x must work with a host that uses the new version, and the other way round.
-   Thus the class names, the order of the parcel fields and the AIDL descriptors do not change.
-3. **The Maven coordinates stay the same.** `shared`, `api`, `client` and `host` keep their names. An
-   Android app changes only the version number.
+2. **The IPC wire format changes only on purpose.** A `Bundle` writes the class name of each parcelable.
+   Phases 0 to 6 kept each name, each order of the parcel fields and each AIDL descriptor. Phase 7 changed the
+   names one time, together with the version 1.0.0. From then on, they stay the same.
+3. **The Maven coordinates change only on purpose.** Phases 0 to 6 kept them. Phase 7 changed them one time.
 4. **Each phase is releasable on Android.** We do not keep a long branch that cannot ship.
 5. **No behaviour change without a test.** Each phase starts from green tests and ends with green tests.
-6. **No `@Deprecated` shims.** The library is below 1.0. We change the API directly and write the change
-   in `CHANGELOG.md` and `docs/project/upgrading.md`.
+6. **No `@Deprecated` shims before 1.0.** We change the API directly and write the change in `CHANGELOG.md`
+   and `docs/project/upgrading.md`. From 1.0.0 on, the library follows Semantic Versioning.
 
 ## 2. Status
 
@@ -38,9 +40,19 @@ The plan for the Solid Share app is in the app repository, in `documents/KMP_MIG
 | 3 | HTTP behind a port, `api` becomes multiplatform | **done** (2026-12-27) |
 | 4 | Sign-in core in common code | **done** (2026-12-28) |
 | 5 | iOS adapters and a sample | **done** (2026-12-28); two checks need your accounts, see section 10 |
-| 6 | CI, publication and documentation | **done** in the repository; the first run on GitHub is open, see section 11 |
+| 6 | CI, publication and documentation | **done** in the repository, see section 11 |
+| 7 | The name Solid Services, small modules, the site for 1.0.0 | **done** (2026-12-28), see section 12 |
 
-Nothing is published yet. Section 11 has the steps of a release.
+Nothing is published yet. Section 13 has the steps of a release.
+
+Sections 5 to 11 are the record of their phases. They have the names from before phase 7:
+
+| Name in sections 5 to 11 | Since phase 7 |
+|---|---|
+| `Shared` | `core`, `sharing-model`, `contacts-model`, `tickets-model` |
+| `api` | `http`, `auth`, `resources`, `notifications`, `sharing`, `datamodule`, `contacts`, `tickets` |
+| `client` | `client`, `compose` |
+| `ipc`, `host`, `rdf-core`, `rdf-turtle`, `rdf-jsonld` | the same names |
 
 ## 3. Facts that the plan uses
 
@@ -88,36 +100,16 @@ The public API of version 0.8.1 has few platform types. This is the full list:
 
 ### Modules
 
-```mermaid
-graph TD
-    CORE["rdf-core<br/>RdfQuad · RdfFormat · RdfFormats · Iri"]
-    TURTLE["rdf-turtle<br/>Turtle · N-Triples · N-Quads"]
-    JSONLD["rdf-jsonld<br/>JSON-LD 1.1"]
-    SHARED["Shared<br/>models · vocabularies · SolidRdf"]
-    API["api<br/>sign-in · HTTP · resources · sharing"]
-    IPC["ipc (Android)<br/>AIDL · IpcEnvelope"]
-    CLIENT["client (Android)"]
-    HOST["host (Android)"]
+`docs/project/architecture.md` has the picture of the layers and the rules between them.
+`docs/reference/modules.md` has the list of all artifacts.
 
-    TURTLE --> CORE
-    JSONLD --> CORE
-    SHARED --> CORE
-    SHARED -. "defaults only" .-> TURTLE
-    SHARED -. "defaults only" .-> JSONLD
-    API --> SHARED
-    IPC --> SHARED
-    CLIENT --> IPC
-    HOST --> IPC
-    HOST --> API
-```
-
-| Module | Targets | Artifact |
-|---|---|---|
-| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | `jvm`, `iosArm64`, `iosSimulatorArm64` | new, same names |
-| `Shared` | `android`, `iosArm64`, `iosSimulatorArm64` | `shared` |
-| `api` | `android`, `iosArm64`, `iosSimulatorArm64` | `api` |
-| `ipc` | Android library | new, `ipc` |
-| `client`, `host` | Android library | `client`, `host` |
+| Modules | Targets |
+|---|---|
+| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | `jvm`, `iosArm64`, `iosSimulatorArm64` |
+| `core`, `sharing-model`, `contacts-model`, `tickets-model` | `android`, `iosArm64`, `iosSimulatorArm64` |
+| `http`, `auth`, `resources`, `notifications`, `sharing`, `datamodule`, `contacts`, `tickets` | the same |
+| `ipc`, `client`, `host`, `compose` | Android |
+| `bom` | a Gradle platform with the versions of all modules |
 
 The RDF modules have a `jvm` target and no `android` target. An Android app can use a `jvm` artifact, and
 the tests start fast.
@@ -130,14 +122,14 @@ adapter, except in one wiring file for each port. An architecture test checks th
 | Port | Module | Android adapter | iOS adapter | How to replace it |
 |---|---|---|---|---|
 | `RdfFormat` | `rdf-core` | `TurtleFormat`, `NTriplesFormat`, `NQuadsFormat`, `JsonLdFormat` | the same | `SolidRdf.install(…)` |
-| `HttpEngine` | `api` | `OkHttpEngine` | `UrlSessionEngine` | change `createHttpEngine()` in the platform code |
-| `ProofKeyStore` | `api` | `KeystoreProofKeys` | `KeychainProofKeys` | change the wiring in `AuthenticatorImplementation` |
-| `SessionStore` | `api` | `DataStoreSessionStore` | `KeychainSessionStore` | the same |
-| the browser | `api` | the activities of AppAuth | `WebAuthenticationBrowser` | the same |
-| `TelemetrySink` | `Shared` | installed by the app | installed by the app | `Telemetry.install(…)` |
+| `HttpEngine` | `http` | `OkHttpEngine` | `UrlSessionEngine` | change `createHttpEngine()` in the platform code |
+| `ProofKeyStore` | `auth` | `KeystoreProofKeys` | `KeychainProofKeys` | change the wiring in `AuthenticatorImplementation` |
+| `SessionStore` | `auth` | `DataStoreSessionStore` | `KeychainSessionStore` | the same |
+| the browser | `auth` | the activities of AppAuth | `WebAuthenticationBrowser` | the same |
+| `TelemetrySink` | `core` | installed by the app | installed by the app | `Telemetry.install(…)` |
 
-The four ports of `api` are internal. The library can thus change them without a break of an app. To make one
-of them public, make its types public and add a parameter to `getInstance`.
+The four ports of `http` and `auth` are internal. The library can thus change them without a break of an app.
+To make one of them public, make its types public and add a parameter to `getInstance`.
 
 ### How to replace the RDF part
 
@@ -162,7 +154,7 @@ public fun interface RdfWriter {
 `RdfFormats` is an ordered, immutable set of formats. It finds the reader and the writer for a media type,
 and it makes the `Accept` header. The order of the formats is the order of preference.
 
-`SolidRdf` in `Shared` holds the active set, in the same way as `Telemetry` holds the active sink:
+`SolidRdf` in `core` holds the active set, in the same way as `Telemetry` holds the active sink:
 
 ```kotlin
 SolidRdf.install(SolidRdf.defaults + MyTurtleFormat())
@@ -172,7 +164,8 @@ The `+` operator replaces each format that has a media type in common with the n
 three ways to change the RDF part:
 
 1. **Replace a format in one app.** Implement `RdfFormat` and call `SolidRdf.install`.
-2. **Replace a format for all users.** Change the one file `shared/rdf/SolidRdf.kt`.
+2. **Replace a format for all users.** Change the one file `SolidRdf.kt` in `core`, and the dependency in its
+   build file.
 3. **Add a format**, for example TriG or RDF/XML. Add a module that depends only on `rdf-core`.
 
 The test fixture `RdfFormatContract` in `rdf-core` tests any format against the rules of the port. A new
@@ -340,7 +333,7 @@ Changes of the public API of `Shared`:
 and a type alias costs nothing on Android.
 
 The work found a fault in the check of app grants, in the released versions 0.8.0 and 0.8.1. It is in the
-changelog under "Security". One question about the data modules is open; see section 13.
+changelog under "Security".
 
 ## 8. Phase 3 — HTTP behind a port
 
@@ -510,8 +503,8 @@ Facts about iOS that the adapters must know:
   time. A direct use stops the app at its start on an older iOS.
 - The Keychain needs an entitlement. A test program from Gradle gets it from `sectcreate`, and only on a
   simulator that runs.
-- iOS stops a program without a screen after about 20 seconds. The app `KotlinTests` thus needs the debugger
-  of Xcode.
+- iOS stops a program without a screen after about 20 seconds. The app `KotlinTests` in `ios-sample` thus needs
+  the debugger of Xcode.
 
 These checks are open, because they need your accounts or your domain:
 
@@ -551,36 +544,81 @@ These checks are open, because they need your accounts or your domain:
 | Solid Contacts, with the same snapshot | compiles without a change, with Kotlin 2.3.21 and AGP 9.2.0 |
 | A new KMP project outside the repository, with the same snapshot | the code of the page "Use it on iOS" compiles; the iOS framework links; an own Turtle format replaces the one of the library, on Android and on iOS |
 
+## 12. Phase 7 — The name Solid Services and small modules
+
+**Goal:** a developer takes only the parts that an app needs. The name of the library does not say "Android" any
+more, because the library is also for iOS.
+
+### Steps
+
+1. Give each part a module of its own: 19 modules and a BOM. The name of the folder, of the Gradle project and of the
+   artifact is the same word.
+2. Change the Maven group and the root package to `com.erfangholami.solidservices`. The package of a module has the
+   name of the module, thus two modules never share a package.
+3. Mark what is public only for another module with `@InternalSolidApi`. The compiler refuses it in an app.
+4. Put the build code into convention plugins in `build-logic`. The build file of a module has only its plugins and
+   its dependencies.
+5. Move the button "Sign in with Solid" from `client` to `compose`. `client` thus does not bring Compose.
+6. Write the script `docs/project/migrate-to-1.0.0.py`, which changes an app to the new names.
+7. Write the site for 1.0.0.
+
+### What changes for a user
+
+- **The wire format.** The names of the classes are in each parcel. `client` 1.0.0 needs a Solid Share with `host`
+  1.0.0. With an old Solid Share, a call gives `SolidAppOutdatedException`. An app with `client` 0.8 gets
+  `SolidServiceConnectionException` from a Solid Share with `host` 1.0.0.
+- **The data on a phone stays.** The names of the stores, of the keys and of the grants did not change. The sessions
+  of 0.8.1 still load.
+
+We did not keep the old names for the wire format. All known apps with `client` have the same owner, and a second set
+of names would stay in the library forever.
+
+### Result
+
+| Check | Result |
+|---|---|
+| Unit tests | all tests of all modules pass, also with a live server with WAC and one with ACP |
+| Golden parcels | 64 samples. Each difference to 0.8.1 is a new name |
+| Solid Share, a copy | the script and small changes; both flavours compile, 267 tests pass, the minified `foss` release builds |
+| Solid Contacts, a copy | only the script and the new coordinate; the release builds, the tests pass |
+| The sample for `client`, a copy | the script, `client` and `compose`; the release builds |
+| A new KMP project with the BOM, `auth` and `resources` | Android and iOS compile. It gets seven modules, and no code for sharing or contacts |
+| The examples on the site | 139 compile for Android, and 51 for iOS |
+| iOS | all modules and their tests compile, and the framework of the sample links. No iOS test ran after this phase |
+
+## 13. Releases
+
 ### Before each release
 
-1. Rename `[Unreleased]` in `CHANGELOG.md` to the version. The release workflow looks for this heading.
-2. Write the entry in `docs/project/releases.md`, and the section "From 0.8.x" in
+1. Give the version its own heading in `CHANGELOG.md`. The release workflow looks for `## [X.Y.Z]`.
+2. Write the entry in `docs/project/releases.md`. When an app must change, write it in
    `docs/project/upgrading.md`.
 3. Run the live test against a server with WAC and a server with ACP.
 4. Compile Solid Share against a snapshot in a local folder, and build its minified release.
 5. Tag the commit.
 
-### Releases
+### Versions
 
 | Version | Content |
 |---|---|
 | 0.8.2 | only the corrections of the app grants. The first commit after the tag `v0.8.1` has them alone |
-| 0.9.0 | all phases |
+| 1.0.0 | all phases |
 
 The first version of this plan had one release for each phase. We changed this, because the later phases found
 defects that the older states also have. Only the complete state has all corrections and has passed all tests.
 
-The new RDF code and the new sign-in code now come together. Thus be careful with the first app that uses
-0.9.0:
+The new RDF code, the new sign-in code and the new names now come together. Thus be careful with the first app that
+uses 1.0.0:
 
-1. Give Solid Share with 0.9.0 to the closed test of Google Play first. Use accounts of more than one provider.
+1. Give Solid Share with 1.0.0 to the closed test of Google Play first. Use accounts of more than one provider.
 2. Install it as an update of the released app. The accounts must stay signed in.
 3. Then give it to all users in steps, for example 10 % first. F-Droid has no steps, thus publish there last.
-4. Look at the reports of the app. The names `solid_auth_…` and `solid.auth.…` are about the sign-in.
-5. If a server has a problem with Turtle, the app can ask for JSON-LD first. This is one line in the app, and it
-   needs no new version of the library. See "Replace or add a syntax" in `docs/project/architecture.md`.
+4. Publish the apps with `client` 1.0.0 after this. Until then, they get `SolidAppOutdatedException`.
+5. Look at the reports of the app. The names `solid_auth_…` and `solid.auth.…` are about the sign-in.
+6. If a server has a problem with Turtle, the app can ask for JSON-LD first. This is one line in the app, and it
+   needs no new version of the library. See "Replace or add a syntax" in `docs/build/rdf.md`.
 
-## 12. Risks
+## 14. Risks
 
 | Risk | Effect | What we do |
 |---|---|---|
@@ -591,16 +629,18 @@ The new RDF code and the new sign-in code now come together. Thus be careful wit
 | A klib needs a newer Kotlin in the app | the app does not compile for iOS | the app moves to Kotlin 2.4 or later before it uses the iOS targets |
 | The KMP Android plugin changes in a new AGP version | the build breaks | pin the AGP version of the library |
 
-## 13. Decisions for the owner
+## 15. Decisions for the owner
 
 Each row has a default. The work uses the default until you change it.
 
 | Question | Default | Reason |
 |---|---|---|
-| Do the coordinates `com.erfangholami.androidsolidservices` stay? | yes | a new name breaks each user; a rename is possible before 1.0 |
+| What is the name of the library? | Solid Services, `com.erfangholami.solidservices` | decided by the owner on 2026-12-28, for 1.0.0 |
+| Do the GitHub repository and the address of the site get the new name too? | not now | the names are in many links. GitHub redirects the old name after a rename; the site needs a new DNS entry |
+| Is the engine in `datamodule` a stable public API? | not now | an app needs the opt-in `@InternalSolidApi`. A public engine is a promise for all versions 1.x |
 | Which iOS version is the minimum? | 15 | this is the default of Kotlin. Only a sign-in with an `https` redirect needs iOS 17.4 |
 | Does the library support Swift apps without Kotlin? | not now | this needs an XCFramework and a Swift API of its own |
-| Does `api` get a `jvm` target for servers and desktop? | not now | sign-in needs one more set of adapters |
-| Are the ports of `api` public? | not now | a public port is a promise; no app needs one today |
+| Do the modules get a `jvm` target for servers and desktop? | not now | sign-in needs one more set of adapters |
+| Are the ports of `http` and `auth` public? | not now | a public port is a promise; no app needs one today |
 | Is there a public function that finds the storage of a user? | not now | `StorageDiscovery` is internal; the iOS sample reads `pim:storage` itself |
 | Does the host check the addresses in the calls of a data module? | yes, since 0.8.2 | a grant on a module covers only the containers of the module. The cost is one read of the type index for each module and minute |

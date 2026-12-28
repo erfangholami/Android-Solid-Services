@@ -1,85 +1,93 @@
 ---
 title: Quickstart
-description: Sign a user in to their Solid pod and write your first resource, in about ten minutes.
+description: Sign a user in to their Solid pod and write your first file, in about ten minutes.
 ---
 
 # Quickstart
 
-By the end of this page your app signs a user in to their Solid pod and writes a file to it.
+At the end of this page, your app signs a user in to their Solid pod and writes a file to it.
 
-If you have not picked a library yet, read [Client or API?](client-or-api.md) first — it takes a
-minute and decides which tab you follow below. The choice sticks across every page on this site.
+The page shows two ways: **through Solid Share**, and **direct to the pod**. If you do not know which one
+you want, read [Choose your modules](modules.md) first. It takes one minute.
 
 ## 1. Before you start
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    Install [Solid Share](install-app.md) on your device or emulator and sign in to a pod. Your
-    app talks to it, so it has to be there.
+    Install [Solid Share](install-app.md) on your phone or emulator, and sign in to a pod there. Your app
+    talks to Solid Share, thus it must be on the device.
 
-    No pod? [solidcommunity.net](https://solidcommunity.net) gives you one free.
+    You have no pod? [solidcommunity.net](https://solidcommunity.net) gives you one, free of charge.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
-    Nothing to install — but you need a pod to sign in to.
-    [solidcommunity.net](https://solidcommunity.net) gives you one free.
+    You need no other app, but you need a pod. [solidcommunity.net](https://solidcommunity.net) gives you
+    one, free of charge.
 
-## 2. Add the dependency
+    This page shows an Android app. For an app on both platforms, read [Use it on iOS](ios.md) after it.
 
-=== "Client (via Solid Share)"
+## 2. Add the modules
 
-    --8<-- "dependency-client.md"
+=== "Through Solid Share"
 
-=== "API (direct to the pod)"
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:client")
+    }
+    ```
 
-    --8<-- "dependency-api.md"
+=== "Direct to the pod"
 
     ```kotlin title="build.gradle.kts"
     android {
         defaultConfig {
-            // The scheme your OIDC redirect comes back on.
+            // The scheme of the address that the browser opens after the sign-in.
             manifestPlaceholders["appAuthRedirectScheme"] = "com.example.yourapp"
         }
     }
+
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:auth")
+        implementation("com.erfangholami.solidservices:resources")
+    }
     ```
 
-The libraries need `compileSdk = 37` and `minSdk = 26`. `compileSdk` is not a suggestion: the
-AAR metadata refuses a lower value, and the build stops with *"requires libraries and applications
-that depend on it to compile against version 37 or later"*. Your `targetSdk` stays your own choice.
+The first line is the BOM. It holds the versions of all modules, thus the other lines have none.
+
+Your app needs `minSdk = 26` and `compileSdk = 37`, or higher.
 
 ## 3. Sign in
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    Sign-in is an activity result. Your app launches Solid Share's consent screen from its own
-    foreground, which is why no special permission is involved, and it says what it needs. This
-    quickstart writes into one folder, so it asks for that folder at Edit.
+    The sign-in is an activity result. Your app opens the consent screen of Solid Share, and it tells the
+    user what it needs. This example writes into one folder, thus it asks for this folder at the level Edit.
 
     ```{ .kotlin .annotate title="MainActivity.kt" }
     import androidx.activity.ComponentActivity
-    import androidx.activity.result.contract.ActivityResultContracts
-    import com.erfangholami.androidsolidservices.client.sdk.AuthorizeWithSolid
-    import com.erfangholami.androidsolidservices.client.sdk.Solid
-    import com.erfangholami.androidsolidservices.client.sdk.SolidSignInResult
-    import com.erfangholami.androidsolidservices.shared.model.grant.AccessLevel
-    import com.erfangholami.androidsolidservices.shared.model.grant.AccessRequest
-    import com.erfangholami.androidsolidservices.shared.model.grant.RequestedTarget
+    import com.erfangholami.solidservices.client.AuthorizeWithSolid
+    import com.erfangholami.solidservices.client.SolidSignInResult
+    import com.erfangholami.solidservices.ipc.grant.AccessLevel
+    import com.erfangholami.solidservices.ipc.grant.AccessRequest
+    import com.erfangholami.solidservices.ipc.grant.RequestedTarget
 
     class MainActivity : ComponentActivity() {
 
-        // Register the contract while the activity is being created — not in a click handler. (1)!
+        // A property of the activity, and not a line in a click handler. (1)!
         private val authorize = registerForActivityResult(
             AuthorizeWithSolid(
-                AccessRequest(   // (3)!
+                AccessRequest(   // (2)!
                     level = AccessLevel.EDIT,
                     targets = listOf(RequestedTarget.Path("notes/")),
-                    reason = "Your notes are kept in your pod under notes/.",
+                    reason = "Your notes are in the folder notes/ of your pod.",
                 ),
             ),
         ) { result ->
             when (result) {
-                is SolidSignInResult.Authorized -> onSignedIn(result.webId)   // (2)!
-                SolidSignInResult.Dismissed     -> showMessage("Sign-in cancelled")
+                is SolidSignInResult.Authorized -> onSignedIn(result.webId)   // (3)!
+                SolidSignInResult.Dismissed     -> showMessage("You did not sign in.")
                 is SolidSignInResult.Failed     -> showError(result.exception)
             }
         }
@@ -88,23 +96,26 @@ that depend on it to compile against version 37 or later"*. Your `targetSdk` sta
     }
     ```
 
-    1. Android requires result contracts to be registered before the activity reaches `STARTED`.
-       Registering later throws.
-    2. Keep this WebID. Every pod call takes it as its first argument, which is how a device with
-       several signed-in accounts routes your call to the right one. `result.grant` is what the user
-       approved, which may be narrower than what you asked for.
-    3. What the app needs: a level, and the whole pod, storage-relative paths or data modules. The
-       user can narrow or widen it. Leave it out and the app asks for the whole pod at Edit. See
+    1. Android accepts a contract only before the activity starts. A later registration throws an
+       exception.
+    2. What your app needs: a level, and the complete pod, some folders, or one kind of data. The user can
+       change it. Without a request, your app asks for the complete pod at the level Edit. See
        [App access](../build/app-access.md).
+    3. Keep this WebID. Each call to the pod takes it as the first argument, because a phone can have more
+       than one account. `result.grant` has what the user approved. This can be less than what you asked
+       for.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
-    Your app runs the OIDC flow itself. Two steps: launch the intent, then hand the redirect back.
+    Your app runs the sign-in itself. This has two steps: open the page of the provider, then give the
+    answer of the browser to the library.
 
     ```{ .kotlin .annotate title="MainActivity.kt" }
     import androidx.activity.ComponentActivity
     import androidx.activity.result.contract.ActivityResultContracts
-    import com.erfangholami.androidsolidservices.api.auth.Authenticator
+    import androidx.lifecycle.lifecycleScope
+    import com.erfangholami.solidservices.auth.Authenticator
+    import kotlinx.coroutines.launch
 
     class MainActivity : ComponentActivity() {
 
@@ -115,7 +126,7 @@ that depend on it to compile against version 37 or later"*. Your `targetSdk` sta
         ) { result ->
             lifecycleScope.launch {
                 val webId = authenticator.submitAuthorizationResponse(result.data)  // (1)!
-                if (webId != null) onSignedIn(webId) else showMessage("Sign-in cancelled")
+                if (webId != null) onSignedIn(webId) else showMessage("You did not sign in.")
             }
         }
 
@@ -130,27 +141,31 @@ that depend on it to compile against version 37 or later"*. Your `targetSdk` sta
     }
     ```
 
-    1. This is where the authorization code is exchanged for DPoP-bound tokens, the ID token is
-       validated, and the issuer is checked against the WebID. Returns the WebID, or `null` if the
-       user backed out.
+    1. Here the library exchanges the code for tokens that belong to a key on this device. It then checks
+       the ID token, and it checks that the WebID names this provider. The result is the WebID, or `null`
+       when the user went back.
 
-## 4. Find the pod root
+    Before you publish your app, make a [Client ID Document](../reference/client-id-document.md). Without
+    it, some providers end the session after a day.
 
-A WebID document says where that person's storage lives, so you rarely hard-code a pod URL.
+## 4. Find the storage
 
-=== "Client (via Solid Share)"
+The WebID document tells you where the storage of the user is. Do not write the address of a pod into your
+code.
+
+=== "Through Solid Share"
 
     ```kotlin
     val resources = Solid.getResourceClient(context)
 
     val profile = resources.getWebId(webId)
     val storage = profile.getStorages().firstOrNull()
-        ?: error("this WebID advertises no storage")
+        ?: error("This WebID names no storage.")
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
-    The authenticator already parsed the profile during sign-in, so no extra request is needed.
+    The library read the profile during the sign-in, thus this needs no request.
 
     ```{ .kotlin .annotate }
     val resources = SolidResourceManager.getInstance(authenticator)   // (1)!
@@ -158,70 +173,72 @@ A WebID document says where that person's storage lives, so you rarely hard-code
     val storage = authenticator.getProfile(webId).webId
         ?.getStorages()
         ?.firstOrNull()
-        ?: error("this WebID advertises no storage")
+        ?: error("This WebID names no storage.")
     ```
 
-    1. The manager is built from the authenticator, not from a `Context` — that is what gives it
-       the tokens and DPoP keys to sign requests with.
+    1. The manager signs its requests with the session that you give to it. It needs no `Context`.
 
-## 5. Write something
+## 5. Write a file
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```{ .kotlin .annotate }
-    val noteUri = "${storage}notes/hello.txt"
+    val address = "${storage}notes/hello.txt"
 
     resources.ensureContainer(webId, "${storage}notes/")        // (1)!
     resources.putRaw(
         webId = webId,
-        uri = noteUri,
+        uri = address,
         contentType = "text/plain",
-        body = "Hello from Android".toByteArray(),
+        body = "Hello from Android".encodeToByteArray(),
     )
     ```
 
-    1. Creates the container and any missing parents, bottom-up. Idempotent, so it is safe to call
-       every time rather than checking first.
+    1. Makes the folder, and each folder above it that does not exist. You can call it each time: it does
+       nothing when the folder is there.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
-    ```kotlin
-    val noteUri = "${storage}notes/hello.txt"
+    ```{ .kotlin .annotate }
+    val address = "${storage}notes/hello.txt"
 
-    resources.ensureContainer(webId, "${storage}notes/").getOrThrow()
+    resources.ensureContainer(webId, "${storage}notes/").getOrThrow()   // (1)!
     resources.putRaw(
         webId = webId,
-        uri = noteUri,
+        uri = address,
         contentType = "text/plain",
-        body = "Hello from Android".toByteArray(),
+        body = "Hello from Android".encodeToByteArray(),
     ).getOrThrow()
     ```
 
+    1. Makes the folder, and each folder above it that does not exist. You can call it each time: it does
+       nothing when the folder is there.
+
 ## 6. Read it back
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
-    val text = resources.readStream(webId, noteUri).use { stream ->
+    val text = resources.readStream(webId, address).use { stream ->
         stream.stream().readBytes().decodeToString()
     }
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
-    val text = resources.readStream(webId, noteUri).getOrThrow().use { stream ->
+    val text = resources.readStream(webId, address).getOrThrow().use { stream ->
         stream.stream().readBytes().decodeToString()
     }
     ```
 
 !!! warning "Close the stream"
-    `readStream` hands back a live pipe. Use it inside `use { }` — leaking it holds a file
-    descriptor open for the life of your process.
+    `readStream` gives you an open connection. Use it inside `use { }`. A stream that nobody closes keeps
+    the connection until your process ends.
 
-That is a full round trip: signed in, written, read back.
+You signed a user in, you wrote a file, and you read it back.
 
-## Where next
+## Where to go next
 
 <div class="grid cards" markdown>
 
@@ -229,30 +246,28 @@ That is a full round trip: signed in, written, read back.
 
     ---
 
-    The full set of verbs — conditional writes, patches, containers, copy and move, streaming
-    large files.
+    All verbs: safe writes, patches, folders, copy and move, and large files.
 
 -   :material-account-box-outline: **[Contacts](../build/contacts.md)**
 
     ---
 
-    Address books, contacts and groups as standard vCard RDF, without writing any RDF.
+    Address books, contacts and groups as standard RDF. You write no RDF yourself.
 
 -   :material-share-variant-outline: **[Sharing](../build/sharing.md)**
 
     ---
 
-    Give another person access to a resource, and track what has been shared with you.
+    Give another person access to a resource, and see what other people share with you.
 
 -   :material-cog-outline: **[How it works](how-it-works.md)**
 
     ---
 
-    What happens between your call and the pod — the layers, the tokens, and the IPC hop.
+    What happens between your call and the pod.
 
 </div>
 
-!!! tip "A runnable tour"
-    The [client sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample)
-    runs every SDK call against a live pod and shows each one beside the code that made it. It is
-    the fastest way to see a call behave before you write it.
+!!! tip "An app that you can run"
+    The [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample) runs each call of
+    `client` against a real pod, and it shows each call next to the code that made it.

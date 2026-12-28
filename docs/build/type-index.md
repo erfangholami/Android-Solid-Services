@@ -1,6 +1,6 @@
 ---
 title: Type index
-description: How data is found on a pod by type instead of by path, and what that means for the data you write.
+description: How an app finds data on a pod by its type, and not by its path.
 tags:
   - type index
   - discovery
@@ -8,27 +8,26 @@ tags:
 
 # Type index
 
-A pod has no fixed layout. Contacts are not necessarily at `/contacts/`, and a pod that has been
-used by other Solid apps will have them wherever those apps put them. The type index is how
-anything gets found: a document that maps *kinds of thing* to *where they live*.
+A pod has no fixed folders. The contacts of a user are not always at `/contacts/`: they are where the first app
+put them. The type index solves this. It is a document that says for each kind of data where it is.
 
-!!! info "There is no public API for this"
-    `TypeIndexResolver` is internal. You never call it — the data modules do, on every read and
-    write. This page explains what they are doing on your behalf, because it determines whether
-    your app finds data that another Solid app wrote.
+!!! info "You do not call it"
+    `contacts`, `tickets` and `sharing` use the type index for you, with each read and each write. The code is
+    in the module `resources`, and it is not a public API. This page tells what it does, because this is how
+    your app finds the data of other Solid apps.
 
-## Why this matters to you
+## Why it is important for you
 
-- **Your app finds data it did not write.** Contacts created in SolidOS show up in your app,
-  because both follow the registration rather than a path.
-- **You never hard-code a pod path.** A path that works on one pod is wrong on the next.
-- **Existing pods keep working.** Books registered under an older root are found where they are;
-  nothing is relocated underneath a user.
-- **Private and public are a real choice**, and it is the one decision you actually make here.
+- **Your app finds data of other apps.** The contacts of SolidOS are in your app too, because both apps look
+  into the type index.
+- **You never write a path of a pod into your code.** A path that is correct on one pod is wrong on the next
+  one.
+- **Old pods work.** The library uses a collection where it is, and moves nothing.
+- **You decide if other people can find the data.** This is the only decision that you make.
 
-## What you control
+## What you decide
 
-The `isPrivate` flag on every data-module create is the type index surfacing in your API:
+Each function that makes a collection has the parameter `isPrivate`:
 
 ```kotlin
 contacts.books.create(webId, title = "Conference contacts", isPrivate = true)
@@ -39,34 +38,34 @@ contacts.books.create(webId, title = "Conference contacts", isPrivate = true)
 | `true` (default) | the private type index | only the user |
 | `false` | the public type index | anyone who reads their profile |
 
-!!! warning "Public registration is a disclosure"
-    It does not grant access to the data — the resource keeps its own access control. It does
-    announce that the data **exists**, to anyone who fetches the profile. "This person keeps an
-    address book here" is itself information. Default to private unless the user asked to publish.
+!!! warning "A public entry tells something about the user"
+    It gives no access to the data, because the data has its own access rules. But each person can see that the
+    data **is there**, and "this person has an address book here" is already information. Use the private
+    index, unless the user wants a public entry.
 
 ## How it flows
 
-Every module read starts the same way:
+Each read of a data module starts like this:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SDK as SDK
+    participant Lib as Library
     participant Pod as Solid pod
 
-    SDK->>Pod: GET the WebID profile
-    Pod-->>SDK: solid:privateTypeIndex / solid:publicTypeIndex
+    Lib->>Pod: GET the WebID profile
+    Pod-->>Lib: solid:privateTypeIndex / solid:publicTypeIndex
     alt an index is advertised
-        SDK->>Pod: GET that index
-        Pod-->>SDK: registrations for vcard:AddressBook
-        Note over SDK: follow the registration —<br/>wherever it points
+        Lib->>Pod: GET that index
+        Pod-->>Lib: registrations for vcard:AddressBook
+        Note over Lib: follow the registration —<br/>wherever it points
     else nothing advertised
-        Note over SDK: bootstrap one, register it,<br/>and link it from the profile
+        Note over Lib: bootstrap one, register it,<br/>and link it from the profile
     end
 ```
 
-A pod that advertises no index is not an error — the first write provisions one. A pod whose index
-is unreadable reads as **empty**, so a listing comes back with nothing rather than failing.
+A pod without an index is normal: the first write makes one. When the library cannot read the index, a list is
+**empty**, and the call does not fail.
 
 ## Errors you'll hit
 
@@ -88,10 +87,8 @@ class is registered and goes wherever the answer points, so a pod that keeps its
 somewhere unusual, or registered them through another app entirely, still resolves. A URI is an
 identity, not a directory convention.
 
-Everything the library does to an index goes through one internal object, `TypeIndexResolver`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolver.kt:18`),
-with the document model in
-`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/typeindex/`. The
+Everything the library does to an index goes through one object, `TypeIndexResolver` in the module
+`resources`. The document model is in `core`, in the package `core.typeindex`. The
 [data modules](../project/adding-a-data-module.md) are its main customer: every collection bootstrap ends in a
 registration, and every collection lookup starts from one.
 
@@ -119,7 +116,7 @@ The links hang off the WebID subject. After a bootstrap, the profile document th
 ```
 
 An index is a flat set of `solid:TypeRegistration` nodes, one per registration, each minted at
-`{indexUri}#{uuid}` (`SettingTypeIndex.kt:68`). Both registration forms, as the library writes
+`{indexUri}#{uuid}`. Both registration forms, as the library writes
 them today:
 
 ```turtle
@@ -140,21 +137,17 @@ them today:
 
 `solid:instance` names one resource that *is* data of the class; `solid:instanceContainer` names
 a container whose members are. Both forms are live: data-module collections and contact books
-register as instances pointing at their index document (`EntityCollection.kt:73`,
-`AddressBookEngine.kt:170`), the sharing bookkeeping container registers as an instance container
-(`SharingManagerHelper.kt:104`), and collections found under the older container form are still
+register as instances pointing at their index document, the sharing bookkeeping container registers as an instance container, and collections found under the older container form are still
 read and migrated in place without moving a resource — see
 [data modules](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision).
 
-Index documents are created with content type `application/ld+json`
-(`TypeIndexResolver.kt:159`); the Turtle above is the same graph as a reader sees it.
+Index documents are created with content type `application/ld+json`; the Turtle above is the same graph as a reader sees it.
 
 #### `settings/` is a default, not a rule
 
 Missing indexes are bootstrapped at `{storage}settings/privateTypeIndex` and
-`{storage}settings/publicTypeIndex` — the defaults baked into the profile setters at
-`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/profile/WebId.kt:160`
-and `:175`. The storage address ends with one slash, whether the profile writes it or not. But
+`{storage}settings/publicTypeIndex` — the defaults baked into the profile setters of
+`WebId`. The storage address ends with one slash, whether the profile writes it or not. But
 resolution always reads the profile first, so a pod whose provider provisioned
 `…/settings/privateTypeIndex.ttl` — or any other location — is used exactly where its profile
 says. The default applies only to a pod that advertises no index at all.
@@ -165,11 +158,10 @@ says. The default applies only to a pod that advertises no index at all.
 <summary>Public surface</summary>
 
 
-`TypeIndexResolver` is `internal`, and that is a decision: apps talk to stores (contacts,
-tickets, sharing), and the index is the discovery plumbing beneath them. Keeping the object
-internal keeps the registration invariants — idempotence, compare-and-set — in
-one place instead of re-proven in every caller. The surface below is what the library's own
-modules use.
+`TypeIndexResolver` has the annotation `@InternalSolidApi`, and that is a decision: apps talk to stores
+(contacts, tickets, sharing), and the index is the discovery plumbing beneath them. One object keeps the
+registration invariants — idempotence, compare-and-set — in one place instead of re-proven in every
+caller. The surface below is what the library's own modules use.
 
 #### `TypeIndexResolver` — the verbs
 
@@ -181,16 +173,14 @@ modules use.
 | `addInstanceContainer(rm, webId, forClass, containerUri, isPrivate)` | The container form of the same registration. |
 | `removeResource(rm, webId, resourceUri)` | Drops the registration pointing at the resource — private index first, public only if the private one had none. |
 
-Callers today: `PodCollections.registeredInstances` / `registeredContainers`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/core/PodCollections.kt:92`),
-`EntityCollection.ensureIndex` (`EntityCollection.kt`), the contacts engine on book
-create and delete (`AddressBookEngine.kt:170`, `:98`), `ContactsPodAccess.kt:50`, and
-`SharingManagerHelper.kt:104`.
+Callers today: `PodCollections.registeredInstances` / `registeredContainers`,
+`EntityCollection.ensureIndex`, the contacts engine on book
+create and delete, `ContactsPodAccess`, and
+`SharingManagerHelper`.
 
 #### `SettingTypeIndex` — the document model
 
-`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/typeindex/SettingTypeIndex.kt:20`
-is the public, abstract in-memory index; `PrivateTypeIndex` and `PublicTypeIndex` differ only in
+`SettingTypeIndex` is the public, abstract in-memory index; `PrivateTypeIndex` and `PublicTypeIndex` differ only in
 the typing their `setTypes()` stamps — and they stamp it only when the document subject has no
 type triples yet, so reading an existing index never rewrites how it was typed.
 
@@ -199,7 +189,7 @@ type triples yet, so reading an existing index never rewrites how it was typed.
 | `getInstances(forClass)` / `getInstanceContainers(forClass)` | All registered URIs of that form for the class. |
 | `addInstance` / `addInstanceContainer` | Mints `{index}#{uuid}` and adds the three registration triples. |
 | `containsResource(uri)` | True when the URI appears as *any* object — the resource is found regardless of the class it was registered under. |
-| `removeResource(uri)` | Removes the whole registration node: the `rdf:type`, `solid:forClass` and pointer triples go together (`SettingTypeIndex.kt:96`). |
+| `removeResource(uri)` | Removes the whole registration node: the `rdf:type`, `solid:forClass` and pointer triples go together. |
 
 </details>
 
@@ -210,7 +200,7 @@ type triples yet, so reading an existing index never rewrites how it was typed.
 #### Resolving an advertised index
 
 1. The WebID document is read and its `solid:privateTypeIndex` / `solid:publicTypeIndex` link
-   taken if present (`resolveTypeIndexUri` in `TypeIndexResolver.kt`).
+   taken if present (`resolveTypeIndexUri`).
 2. Otherwise the extended profile is read — the first `foaf:isPrimaryTopicOf` document, or the
    WebID document again when there is none — and the link taken from there.
 3. A found link ends resolution. The URI is used as-is, wherever it points.
@@ -228,8 +218,7 @@ for storage discovery but not for index links.
 1. A storage root is resolved: the profile's first `pim:storage`, else
    `StorageDiscovery.discover` — which also reads the primary-topic and `seeAlso` documents,
    then walks up the URI hierarchy probing `HEAD` for a `pim:Storage` ancestor
-   (`resolveStorage`,
-   `api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/implementation/StorageDiscovery.kt:11`).
+   (`resolveStorage`).
 2. The default URI is derived and set on the in-memory extended profile
    (`WebId.setPrivateTypeIndex`).
 3. `ensureContainer` creates `settings/` bottom-up.
@@ -244,15 +233,14 @@ pod returns having left it with a linked, existing index.
 
 #### Registering and removing
 
-Every mutation runs under `casUpdate`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/implementation/ConditionalUpdate.kt:16`):
+Every mutation runs under `casUpdate`:
 read a fresh copy, apply the change in memory, write back under `If-Match` (falling back to
 `If-Unmodified-Since` when the server sends no ETag), and on 412 re-read and retry with backoff,
 up to four attempts. Two apps registering concurrently both land — the loser of the race retries
 on top of the winner's document instead of clobbering it.
 
 Registration is idempotent by inspection, not by convention: when the URI is already registered
-the mutation returns `false` and `casUpdate` skips the write entirely (`TypeIndexResolver.kt:42`),
+the mutation returns `false` and `casUpdate` skips the write entirely,
 so re-running a bootstrap costs a read, never a write.
 
 `removeResource` tries the private index first and stops as soon as a registration was dropped
@@ -275,15 +263,14 @@ pod.
   attempts the failure surfaces instead of looping forever.
 - **Bootstrap create races are tolerated narrowly.** Only `CONFLICT` is treated as "someone got
   there first" (`createIfAbsent`). A server that reports the same race as `PRECONDITION_FAILED` surfaces
-  it — narrower than the collection-index create, which swallows both
-  (`EntityCollection.kt`).
+  it — narrower than the collection-index create, which swallows both.
 - **A dangling link is not repaired**, except the double-slash link that is described above.
   Bootstrap triggers on a missing *link*, not a missing document. When the profile advertises an index
   that then 404s, every verb fails with `NOT_FOUND` rather than silently minting a replacement — a
   replacement would not carry the registrations other apps believe exist.
 - **Failures are exceptions here.** Every hop calls `getOrThrow()`; the resolver has no
   `SolidResult` surface of its own. The module engines that call it re-wrap at their own result
-  boundary (`solidCatching` at `AddressBookEngine.kt:92`).
+  boundary (`solidCatching`).
 
 </details>
 
@@ -295,14 +282,12 @@ pod.
   `CollectionSpec.registeredTypeIri` and inherits registration and lookup from
   the toolkit — see [data modules](../project/adding-a-data-module.md#adding-a-module).
 - **Public registration is one boolean.** Both add verbs take `isPrivate`; the contacts engine
-  passes it through from `createBook` (`AddressBookEngine.kt:140`), so an advertised, publicly
+  passes it through from `createBook`, so an advertised, publicly
   discoverable address book costs a flag, not a code path.
 - **A custom index location needs no hook.** Resolution reads the profile first and any existing
   link wins, so pointing `solid:privateTypeIndex` somewhere else is honored automatically.
-- **Direct reads are open.** `SettingTypeIndex` and its subclasses are public in `Shared`, so a
-  consumer holding a `SolidResourceManager` can read an index as `PrivateTypeIndex::class.java`
-  and query it; the data modules expose the flattened view as `registeredInstances` /
-  `registeredContainers`.
+- **Direct reads are open.** `SettingTypeIndex` and its subclasses are public in `core`, so an app with a
+  `SolidResourceManager` can read an index as a `PrivateTypeIndex` and query it.
 
 </details>
 
@@ -310,8 +295,7 @@ pod.
 <summary>Tests</summary>
 
 
-`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/typeindex/TypeIndexResolverTest.kt`
-pins the decisions. Its fixture, `VersionedIndexPod`, versions the index with ETags and exposes a
+`TypeIndexResolverTest` pins the decisions. Its fixture, `VersionedIndexPod`, versions the index with ETags and exposes a
 `beforeUpdate` hook that injects a competing registration mid-flight, so the race is real rather
 than simulated. The pins: a registration racing another app's keeps both — the update carries
 `If-Match`, the 412 is retried, and the other app's registration survives; re-registering an

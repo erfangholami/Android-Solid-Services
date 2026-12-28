@@ -1,20 +1,18 @@
 ---
 title: Contributing
-description: Build Android Solid Services from source, run the tests, and the conventions a change is expected to follow.
+description: Build Solid Services from its source, run the tests, and follow the rules of the project.
 tags:
   - contributing
 ---
 
 # Contributing
 
-Contributions are welcome — bug reports, fixes, documentation and pod-server compatibility
-reports all help. Please open an issue first for anything large, so the approach can be agreed
-before you spend time on it.
+Each help is welcome: reports of problems, corrections, documentation, and reports about pod servers. For a large
+change, please open an issue first. Then we can agree on the way before you spend time on it.
 
 ## Build from source
 
-**Requires JDK 17** (JetBrains Runtime 17.0.9 is what the project is developed against). Set
-`JAVA_HOME` if the build complains.
+You need **JDK 17** and the Android SDK 37. For iOS, you also need a Mac with Xcode.
 
 ```sh
 git clone https://github.com/erfangholami/Android-Solid-Services.git
@@ -22,33 +20,37 @@ cd Android-Solid-Services
 ```
 
 ```sh
-./gradlew assemble             # all libraries
+./gradlew assemble             # all modules
 ```
 
-Versions are derived from the git tag, so a working copy needs no version edits —
-`-PassVersion=X.Y.Z` overrides for a build without git, and is how an unreleased version is
-published to mavenLocal. The host app, Solid Share, lives in its own repository.
+The version comes from the git tag, thus no file has it. Use `-PlibraryVersion=X.Y.Z` for a build without git, or to
+publish a version of your own on your computer. Solid Share has a repository of its own.
+
+Each folder is a module, and the module `client` is also the artifact `client`. The page
+[Architecture](architecture.md) shows how the modules depend on each other. The folder `build-logic` has the build
+code that they share: a module only names its plugins and its dependencies.
 
 ## Run the tests
 
 ```sh
-./gradlew test                                   # unit tests on the JVM, all modules
-./gradlew :host:testDebugUnitTest                # one Android module
-./gradlew :Shared:testAndroidHostTest            # `Shared`, a multiplatform module
-./gradlew iosSimulatorArm64Test                  # the common tests on iOS — needs a Mac with Xcode
-./gradlew connectedAndroidTest                   # instrumented — needs a device or emulator
+./gradlew test                                   # the unit tests of all modules, on your computer
+./gradlew :sharing:testAndroidHostTest           # one module for Android and iOS
+./gradlew :host:testDebugUnitTest                # one module only for Android
+./gradlew iosSimulatorArm64Test                  # the common tests on iOS: needs a Mac with Xcode
+./gradlew connectedAndroidTest                   # needs a phone or an emulator
 ```
 
-The modules `rdf-core`, `rdf-turtle`, `rdf-jsonld`, `Shared` and `api` are Kotlin Multiplatform modules.
-Put a test in `commonTest` when it does not need Android, Java or iOS. It then runs on both platforms.
+The modules `ipc`, `client`, `host` and `compose` are only for Android. All others are for both platforms. Put a test
+in `commonTest` when it does not need Android, Java or iOS. It then runs on both platforms.
 
-The `client` module's instrumented suite drives real calls across a process boundary. That is
-where most defects in this project have lived, so it is worth running before a change to the SDK
-or the AIDL surface.
+The tests of `client` on a phone do real calls between two processes. Run them before you change `ipc`, `client` or
+`host`.
+
+`LayeringTest` in the module `testing` checks the borders between the modules. If it fails, its message names the rule.
 
 ### Against a real server
 
-`SolidServerTest` in `api` runs the managers against a real Solid server: documents in each RDF syntax,
+`SolidServerTest` in `auth` runs the managers against a real Solid server: documents in each RDF syntax,
 sharing, contacts, tickets, the inbox and live notifications. It makes its own accounts and pods. A
 normal test run skips it, because it needs a server.
 
@@ -68,14 +70,14 @@ normal test run skips it, because it needs a server.
 3. Name the servers in the test run.
 
     ```sh
-    ./gradlew :api:testAndroidHostTest --tests '*SolidServerTest' \
+    ./gradlew :auth:testAndroidHostTest --tests '*SolidServerTest' \
       -DsolidServers=http://localhost:3055/,http://localhost:3056/
     ```
 
 The same test runs on iOS, because it signs in at the provider of the server and needs no browser:
 
 ```sh
-./gradlew :api:iosSimulatorArm64Test --tests '*SolidServerTest' -DsolidServers=http://localhost:3055/
+./gradlew :auth:iosSimulatorArm64Test --tests '*SolidServerTest' -DsolidServers=http://localhost:3055/
 ```
 
 Run it before a change to the sign-in, the HTTP code, the RDF code or the access rules goes into a release.
@@ -87,7 +89,7 @@ themselves. Give Gradle a simulator that runs, and they run too:
 
 ```sh
 xcrun simctl boot "iPhone 16"
-./gradlew :api:iosSimulatorArm64Test -PiosDevice="iPhone 16"
+./gradlew :auth:iosSimulatorArm64Test -PiosDevice="iPhone 16"
 ```
 
 ### The iOS sample
@@ -125,7 +127,7 @@ tests on an iPhone too. The iPhone needs the Developer Mode, and it must be unlo
     ```
 
 3. Find the address of the Mac for this iPhone. This command shows the address of the iPhone in the USB
-   tunnel, for example `fd3e:46e8:7d17::1`. The Mac has the same address with `::2` at the end.
+   tunnel, for example `fd00:1234:5678::1`. The Mac has the same address with `::2` at the end.
 
     ```sh
     xcrun devicectl device info details --device <identifier> | grep -i tunnel
@@ -135,13 +137,14 @@ tests on an iPhone too. The iPhone needs the Developer Mode, and it must be unlo
    Mac the `localhost` of the iPhone.
 
     ```sh
-    TEST_RUNNER_SOLID_SERVER=http://localhost:3055/ TEST_RUNNER_SOLID_SERVER_MAC=fd3e:46e8:7d17::2 \
+    TEST_RUNNER_SOLID_SERVER=http://localhost:3055/ TEST_RUNNER_SOLID_SERVER_MAC=fd00:1234:5678::2 \
       xcodebuild -project ios-sample/SolidSample.xcodeproj -scheme SolidSample \
       -destination 'id=<identifier>' test
     ```
 
-5. For the Kotlin tests of `api`, open the project in Xcode, select the scheme `KotlinTests` and the iPhone,
-   and run it. The app has no screen. The console of Xcode shows each test and the result.
+5. For the Kotlin tests of a module, write its name into `ios-sample/Config.xcconfig`, at `KOTLIN_TESTS_MODULE`.
+   Open the project in Xcode, select the scheme `KotlinTests` and the iPhone, and run it. The app has no screen.
+   The console of Xcode shows each test and the result.
 
 ## Style and static analysis
 
@@ -149,61 +152,67 @@ tests on an iPhone too. The iPhone needs the Developer Mode, and it must be unlo
 ./gradlew spotlessApply detekt
 ```
 
-CI runs `spotlessCheck` and `detekt`, plus the unit and instrumented suites. Pre-existing detekt
-findings are recorded per module in `detekt-baseline.xml`; re-record with `./gradlew detektBaseline`
-after an intentional change.
+The CI of the project runs `spotlessCheck`, `detekt`, `lint`, `checkKotlinAbi` and all tests. The file
+`detekt-baseline.xml` of a module has the old findings. After a change that you want, write it again with
+`./gradlew detektBaseline`.
 
-## Try SDK changes in a consumer app
+### The public API
+
+The folder `api` of a module has a text file with its complete public API. `checkKotlinAbi` fails when the code and
+this file are different. Thus nobody changes the public API without knowing it. When you want the change, write the
+file again:
 
 ```sh
-./gradlew publishToMavenLocal
+./gradlew updateKotlinAbi
 ```
 
-Then add `mavenLocal()` to the consumer's repositories. The
-[client sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample) goes one
-better: point it at a sibling checkout and it builds the SDK from source, so edits show up on the
-next build with nothing to publish.
+## Try a change in your app
+
+```sh
+./gradlew publishToMavenLocal -PlibraryVersion=1.1.0-SNAPSHOT
+```
+
+Add `mavenLocal()` to the repositories of your app, and use this version. The version must end with `-SNAPSHOT`,
+because all other versions need the signing key of the project.
 
 ## Pull requests
 
-- Branch from `dev` and open the pull request against it.
-- Run `./gradlew spotlessApply detekt test` before pushing.
-- Cover behaviour with a test where you can.
-- Found something odd against a particular pod server? Say **which server** and **how it
-  responded** — those reports have led to several fixes. Test pods used here are Inrupt PodSpaces
-  and a Community Solid Server instance.
+- Make your branch from `dev`, and open the pull request for `dev`.
+- Run `./gradlew spotlessApply detekt checkKotlinAbi test` before you push.
+- Write a test for each change of the behaviour.
+- Do you have a problem with one pod server? Tell us **which server**, and **what it answered**. Such reports
+  led to many corrections.
 
-## Writing documentation
+## Documentation
 
-Docs live in `docs/` and are published with MkDocs Material. `mkdocs serve` after
-`pip install -r docs-requirements.txt`.
+The pages are in `docs/`, and MkDocs Material makes the site from them:
 
-Each capability page under **Build with it** follows the same shape, so a reader can move between
-them without relearning the layout:
+```sh
+pip install -r docs-requirements.txt
+./gradlew dokkaToDocs docsIncludes
+mkdocs serve
+```
 
-1. **What you can build** — concrete outcomes, not API names.
-2. **Setup** — the dependency and the entry point, in Client/API tabs.
-3. **Recipes** — one heading per task, phrased as the task, each with copy-paste code.
-4. **How it flows** — one diagram of the path a call takes.
-5. **Errors you'll hit** — symptom, cause, fix.
-6. **Under the hood** — collapsed: pod shape and RDF, detailed flows, failure behaviour,
-   extension points, tests, specifications implemented.
+Each page below **Build with it** has the same parts, in this order:
 
-Three rules that keep the pages honest:
+1. **What you can build**: results for a user, and no names of functions.
+2. **Setup**: the modules and the first object, for both ways to the pod.
+3. **Recipes**: one heading for each task, with code to copy.
+4. **How it flows**: one diagram of a call.
+5. **Errors you'll hit**: what you see, why, and what to do.
+6. **Under the hood**: details for people who change the library. The reader opens them.
 
-- **Describe what the code does**, not what it should do one day.
-- **When behaviour is deliberately absent, say so and say why**, so a reader can tell a decision
-  from an omission.
-- **Never hand-write a version number.** Dependency blocks come from `docs/_includes/`, generated
-  by `./gradlew docsIncludes` from the git tag. Three sites drifted apart the last time they were
-  typed by hand.
+These rules apply to each page:
 
-Code examples should carry their imports. A snippet that only compiles in the context of the page
-above it is not much use to someone who pasted it — or to an agent that lifted it.
+- **Write what the code does**, and not what it will do one day.
+- **If something is missing on purpose, say it, and say why.**
+- **Do not write a version number by hand.** The lines with the BOM come from `docs/_includes/`. The task
+  `docsIncludes` takes the version from the changelog.
+- **Write short sentences** with simple words, in the present tense. The project uses the rules of Simplified
+  Technical English (ASD-STE100).
 
-## Releasing
+## Releases
 
-Releasing is tagging: all Maven coordinates get their version from `vX.Y.Z`. The only file edited by
-hand is `CHANGELOG.md`, which the release workflow's `versions` gate requires. The workflow publishes from
-Linux: Kotlin also makes the iOS libraries there, and only the iOS tests need a Mac. Full detail in
-[Releases](releases.md).
+A tag `vX.Y.Z` starts a release: all artifacts get their version from it. Before the tag, `CHANGELOG.md` must have an
+entry for the version. The workflow publishes from Linux, because Kotlin can also make the libraries for iOS there. Only
+the tests for iOS need a Mac.

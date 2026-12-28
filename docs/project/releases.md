@@ -1,19 +1,48 @@
-# Releases
-
-All releases are published on the [GitHub Releases page](https://github.com/erfangholami/Android-Solid-Services/releases).
-
-Library versions are published to Maven Central:
-
-- [`client`](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/client)
-- [`api`](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/api)
-- [`host`](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/host) — since 0.8.0
-- [`shared`](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/shared)
-
+---
+title: Releases
+description: What changed in each version of Solid Services, and of Android Solid Services before it.
 ---
 
-!!! tip "Coming from an older version?"
-    [The upgrade guide](upgrading.md) is the route from any version to 0.8.1, with the build
-    requirements and the order to do things in. This page is the detail behind it.
+# Releases
+
+The artifacts are on Maven Central:
+
+- From 1.0.0: the group
+  [`com.erfangholami.solidservices`](https://central.sonatype.com/namespace/com.erfangholami.solidservices)
+- Up to 0.8: the group
+  [`com.erfangholami.androidsolidservices`](https://central.sonatype.com/namespace/com.erfangholami.androidsolidservices)
+
+The [releases on GitHub](https://github.com/erfangholami/Android-Solid-Services/releases) have the source code, and
+the [changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main/CHANGELOG.md) has each single change.
+
+!!! tip "Do you have an older version?"
+    The [upgrade guide](upgrading.md) has the steps from each version to 1.0.0.
+
+## v1.0.0 — unreleased
+
+**Android Solid Services is now Solid Services.** The library has a new name, it works on Android and on iOS, and it
+comes in small modules.
+
+!!! warning "Update your app and Solid Share together"
+    An app with `client` 1.0 needs a Solid Share with `host` 1.0, and the other way round. See
+    [which versions fit together](upgrading.md#which-versions-fit-together).
+
+- **New names.** The group and the packages start with `com.erfangholami.solidservices`. A
+  [script](upgrading.md#2-change-the-names) changes them in your code.
+- **Small modules.** `api` and `shared` are gone. An app takes only the modules that it needs, and a BOM has their
+  versions. See [Choose your modules](../start/modules.md).
+- **iOS.** The sign-in, resources, sharing, notifications, contacts and tickets work on iOS 15 and newer. See
+  [Use it on iOS](../start/ios.md).
+- **RDF in pure Kotlin.** Turtle, N-Triples, N-Quads and JSON-LD 1.1 have readers and writers of the project, and they
+  pass the test suites of the W3C. You can [replace each of them](../build/rdf.md#replace-or-add-a-syntax).
+- **Your own data module.** The engine of contacts and tickets is there for [a kind of data of your
+  own](adding-a-data-module.md).
+- **A smaller app.** The library does not bring Titanium, `jakarta.json` and JJWT any more.
+
+This version also corrects security faults. In 0.8.2 and older, a download and the live updates could send the
+credentials of the user to another server, when the first server asked for it. **Update each app that uses `api`.** The
+[changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main/CHANGELOG.md) has the details, and all
+other corrections.
 
 ## v0.8.2 — unreleased
 

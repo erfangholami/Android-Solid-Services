@@ -1,22 +1,21 @@
 ---
 title: Install Solid Share
-description: Install Solid Share on your phone and sign in to your Solid pod, so every Solid-aware app can use it.
+description: Install Solid Share on your phone and sign in to your Solid pod, so that each Solid app can use it.
 ---
 
 # Install Solid Share
 
-[Solid Share](https://solidshare.app) holds your Solid accounts so every Solid-aware app on your
-phone can use them. You install it once.
+[Solid Share](https://solidshare.app) holds your Solid accounts, so that each Solid app on your phone can
+use them. You install it one time.
 
 !!! info "For app developers"
-    You need this installed to develop against the `client` library, because that library talks to
-    it. If you are building with `api` instead, you do not — see
-    [Client or API?](client-or-api.md).
+    The module `client` talks to Solid Share, thus you need it on your phone or emulator. The modules that
+    go direct to the pod do not need it. See [Choose your modules](modules.md).
 
 !!! warning "Not the Android Solid Services app"
-    The Android Solid Services app was the host until 0.7.2 and is discontinued. The 0.8.0 SDK
-    never binds to it, because it cannot scope what an app may do. Install Solid Share instead; a
-    device that carries only the old app fails every call with `SolidAppNotFoundException`.
+    The old app with the name Android Solid Services stopped at version 0.7.2. The module `client` never
+    uses it, because that app cannot limit what another app can do. On a phone that has only the old app,
+    each call fails with a `SolidAppNotFoundException`. Install Solid Share in its place.
 
 ## Get it
 
@@ -25,13 +24,11 @@ phone can use them. You install it once.
 [![Get it on F-Droid](../assets/badges/f-droid.png)](https://f-droid.org/packages/com.erfangholami.solidshare/)
 </div>
 
-The APKs are also on
-[GitHub Releases](https://github.com/erfangholami/SolidShare/releases), if you install them
-yourself.
+The APK files are also on [GitHub](https://github.com/erfangholami/SolidShare/releases).
 
-Android 8.0 (API 26) or newer.
+Solid Share needs Android 8.0 (API 26) or later.
 
-In your own app, check before you launch sign-in:
+In your own app, look for Solid Share before you start the sign-in:
 
 ```kotlin
 if (!Solid.isHostInstalled(context)) {
@@ -39,41 +36,42 @@ if (!Solid.isHostInstalled(context)) {
 }
 ```
 
+`isHostInstalled` also gives `false` when Solid Share is too old for your version of `client`. See
+[which versions fit together](../project/upgrading.md#which-versions-fit-together).
+
 ## Sign in
 
-Open Solid Share, tap **Add account** and pick your pod provider, or type its URL if it is not
-listed. You are taken to your provider's own sign-in page — your password is entered there, never
-in Solid Share.
+1. Open Solid Share, and tap **Add account**.
+2. Select your pod provider. If it is not in the list, type its address.
+3. Sign in on the page of your provider. You type your password only there, and never in Solid Share.
 
-You can add several accounts from different providers and keep them all signed in. Apps ask for a
-specific one by WebID.
+You can add accounts of different providers, and all of them stay signed in. An app names the account that
+it wants by its WebID.
 
 ??? question "Which provider do I use?"
-    If you do not have a pod yet, [solidcommunity.net](https://solidcommunity.net) and
-    [solidweb.org](https://solidweb.org) both hand out free ones. Inrupt's
-    [PodSpaces](https://start.inrupt.com) is the commercial option. Any server implementing the
-    Solid protocol works.
+    You have no pod? [solidcommunity.net](https://solidcommunity.net) and
+    [solidweb.org](https://solidweb.org) give you one, free of charge. Inrupt has the commercial
+    [PodSpaces](https://start.inrupt.com). Each server that follows the Solid protocol works.
 
-## Granting apps access
+## Give an app access
 
-When another app first asks for your pod, Solid Share shows you which account it wants, what it
-wants to do, and where. Nothing reaches your pod until you allow it.
+When an app asks for your pod for the first time, Solid Share shows you which account it wants, what it
+wants to do, and where. The app gets nothing until you approve it.
 
-An app asks for a **level** — View, Add, Edit or Full access — on the **whole pod**, on **specific
-folders**, or on a **data module** such as your contacts. You can narrow what it asked for before
-you approve it.
+An app asks for a **level**: View, Add, Edit or Full access. The level is for the **complete pod**, for
+**some folders**, or for a **data module** such as your contacts. You can reduce it before you approve it.
 
-Review, narrow and revoke those grants at any time from the **Apps** tab on Solid Share's Share
-page. Revoking is immediate: the app keeps running, but its calls start failing.
+You find all approvals on the tab **Apps**, on the page **Share** of Solid Share. You can reduce or remove
+each of them at any time. This has an effect at once: the next call of the app fails.
 
-Your accounts also appear in Android's **Settings → Accounts**, alongside every other account on
-the device. Removing one there signs it out here.
+Your accounts are also in the Android settings, below **Accounts**. When you remove an account there, you
+sign it out here too.
 
 ## What leaves your device
 
-Your tokens and signing keys never do. They are generated in the Android Keystore, bound to this
-device, and encrypted at rest. Other apps receive the *results* of pod calls, never a credential
-they could reuse.
+Your tokens and keys do not leave your phone. The keys are in the Android Keystore, and the tokens are in
+an encrypted file. Another app gets the *results* of its calls. It never gets a token that it could use
+again.
 
-See Solid Share's [privacy policy](https://solidshare.app/privacy) for the full account, and
-[Troubleshooting](../project/troubleshooting.md) if sign-in misbehaves.
+The [privacy policy](https://solidshare.app/privacy) of Solid Share has all details. If the sign-in does not
+work, read [Troubleshooting](../project/troubleshooting.md).

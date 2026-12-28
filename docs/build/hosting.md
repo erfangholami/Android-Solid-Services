@@ -1,29 +1,28 @@
 ---
 title: Hosting the services
-description: The host library — how an app serves other apps' client calls, checks their grants, and shows a consent screen.
+description: The module host - how an app serves the calls of other apps, checks their grants, and shows a consent screen.
 ---
 
 # Hosting the services
 
-Every `client` call arrives somewhere. That somewhere is a **host app**: it holds the accounts, the
-tokens and the keys, exports five bound services, and decides what each calling app may do.
-[Solid Share](https://solidshare.app) is the host, and the `host` library is what it is built on.
+Each call of `client` goes to a **host app**. The host has the accounts, the tokens and the keys. It exports
+five bound services, and it decides what each calling app can do.
+[Solid Share](https://solidshare.app) is the host, and it is made with the module `host`.
 
-!!! warning "You probably do not need this page"
-    Installing Solid Share is the supported answer. A second host splits the user's accounts across
-    two apps, and a device with two hosts asks people to understand a distinction they should never
-    have to. Read on if you are forking the ecosystem, shipping into an environment Solid Share
-    cannot reach, or working on Solid Share itself.
+!!! warning "Most probably, you do not need this page"
+    An app that uses `client` needs only Solid Share on the phone. A second host puts the accounts of the user
+    into two apps, and this is difficult to understand for the user. Read this page if you work on Solid Share,
+    or if you make a version of it for phones that cannot have Solid Share.
 
 ```kotlin title="build.gradle.kts"
 dependencies {
-    implementation("com.erfangholami.androidsolidservices:host:0.8.0")
-    implementation("com.erfangholami.androidsolidservices:api:0.8.0")
+    --8<-- "bom.kts"
+    implementation("com.erfangholami.solidservices:host")
 }
 ```
 
-`host` depends on `api`, because it serves calls by making them: your process is the one that talks
-to the pod.
+`host` brings `auth`, `resources`, `sharing`, `contacts` and `tickets`, because it answers a call with a call
+of its own: your app is the one that talks to the pod.
 
 ## The five services
 
@@ -52,24 +51,24 @@ class MyResourceService : HostService() {
 2. Where a streamed upload is spooled before it is sent, because the request may legitimately be
    re-sent.
 
-Declare each one against its action from `SolidHostContract`. The SDK binds by **action inside your
-package**, never by class name, so these classes stay yours to rename.
+Declare each service with its action from `SolidHostContract`. `client` looks for the **action in your
+package**, and not for the name of a class. Thus you can rename your classes.
 
 ```xml
 <service android:name=".ipc.MyResourceService" android:exported="true">
     <intent-filter>
-        <action android:name="com.erfangholami.androidsolidservices.action.RESOURCES" />
+        <action android:name="com.erfangholami.solidservices.action.RESOURCES" />
     </intent-filter>
 </service>
 ```
 
 | Binder | Action | Wraps |
 |---|---|---|
-| `AuthenticatorBinder` | `ACTION_AUTHENTICATOR` | session state and the caller's own grant |
-| `ResourceBinder` | `ACTION_RESOURCES` | `SolidResourceManager` |
-| `DataModulesBinder` | `ACTION_DATA_MODULES` | the contacts and tickets modules |
-| `SharingBinder` | `ACTION_SHARING` | `SharingManager` |
-| `NotificationsBinder` | `ACTION_NOTIFICATIONS` | `NotificationsManager` |
+| `AuthenticatorBinder` | `ACTION_AUTHENTICATOR_SERVICE` | the state of the session, and the grant of the calling app |
+| `ResourceBinder` | `ACTION_RESOURCE_SERVICE` | `SolidResourceManager` |
+| `DataModulesBinder` | `ACTION_DATA_MODULES_SERVICE` | `SolidContactsDataModule` and `SolidTicketsDataModule` |
+| `SharingBinder` | `ACTION_SHARING_SERVICE` | `SharingManager` |
+| `NotificationsBinder` | `ACTION_NOTIFICATIONS_SERVICE` | `NotificationsManager` |
 
 !!! danger "Do not add `android:permission`"
     The grant is the guard. A custom permission adds nothing, because any app can declare one, and
@@ -118,7 +117,9 @@ class MyAuthorizeActivity : ComponentActivity() {
         val request = AuthorizeProtocol.requestFrom(intent)            // (2)!
 
         // …show the caller, the accounts, the level and the targets…
+    }
 
+    private suspend fun approve(webId: String, caller: CallerIdentity, request: AccessRequest) {
         val entries = AuthorizeProtocol.entriesFor(request, storageRootsOf(webId))   // (3)!
         val grant = AppGrant(caller.packageName, webId, caller.label, entries, Instant.now().toString())
         grants.put(grant)
@@ -134,14 +135,14 @@ class MyAuthorizeActivity : ComponentActivity() {
 3. Requested paths are storage-relative, because at request time the app does not know the WebID.
    This resolves each against every storage root of the chosen account.
 
-Declare the activity with `ACTION_AUTHORIZE` **and the `DEFAULT` category**. The SDK sends an Intent
-carrying an action and a package but no component, and activity resolution only matches filters
-that declare `DEFAULT`.
+Declare the activity with `ACTION_AUTHORIZE` **and the category `DEFAULT`**. `client` sends an Intent with an
+action and a package, but without the name of a class. Android then looks only at filters with the category
+`DEFAULT`.
 
 ```xml
 <activity android:name=".MyAuthorizeActivity" android:exported="true">
     <intent-filter>
-        <action android:name="com.erfangholami.androidsolidservices.action.AUTHORIZE" />
+        <action android:name="com.erfangholami.solidservices.action.AUTHORIZE" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
 </activity>
@@ -160,27 +161,33 @@ Two lifecycle hooks matter, and forgetting either is a security bug rather than 
 - **An app being uninstalled** should call `revokePackage(packageName)`, from a receiver for
   `ACTION_PACKAGE_FULLY_REMOVED`. Ignore the replacing case, or an ordinary update drops access.
 
-Grants are **local to the device by design**. Nothing about them is written to the pod; the pod
-authenticates the user, and has no way to see which app on their phone made a request. The
-reasoning, and why this is not Web Access Control or Access Control Policy, is in Solid Share's own
-`APP_ACCESS.md`.
+Grants are **only on the device, on purpose**. Nothing about them is on the pod: the pod knows the user, and it
+cannot see which app on the phone sent a request. The
+[description of app access](https://github.com/erfangholami/SolidShare/blob/main/documents/APP_ACCESS.md) in
+the repository of Solid Share has the reasons, and tells why this is not Web Access Control.
+
+## See the apps
+
+A list of grants needs the name and the icon of each app. `CallerIdentity.of(packageManager, packageName)`
+gives them. Read them when you show them, because an app can change both in an update.
+
+Since Android 11, the apps on a phone do not see each other. The library solves this, and you add nothing to
+your manifest: each app with `client` has a service with the action `ACTION_CLIENT_MARKER`, and `host` has a
+`<queries>` entry for this action.
 
 ## The client's side
 
-A caller reaches you only if the SDK resolves your package as the host **and** your build carries
-a signing key it accepts. `HostResolver` holds that list, and today it holds one entry. Adding a
-second is a change to the SDK, not something a host can arrange for itself — which is the point:
-binding by action alone would let any app declare the action and receive the user's data.
+An app with `client` connects to you only if `client` knows your package **and** your signing key.
+`HostResolver` in `client` has this list, and today it has one entry: Solid Share. A second host thus needs a
+change in `client`. This is on purpose. If the action were sufficient, each app could declare it and get the
+data of the user.
 
-The key check matters because a package name is not an identity. Android will not let a second
-app claim the host's name while the real one is installed, but on a device where it is absent, an
-app sideloaded under that name would otherwise be bound to. The SDK compares the SHA-256 of the
-installed host's signing certificate against the digests it ships, and refuses a mismatch with a
-message that says so rather than a bare "not installed".
+The key is necessary because the name of a package is not a proof. On a phone without Solid Share, another
+app could have its name. `client` compares the SHA-256 of the signing certificate with the values that it
+knows. If they are different, the call fails, and the message says why.
 
-Verification is skipped when the **calling** app is a debug build, so you can run against a host
-you built locally. The flag is read from the caller, which an attacker cannot set on somebody
-else's release build, rather than from the host, which they could.
+`client` does not check the key when the **calling** app is a debug build. Thus you can test with a host that
+you built yourself.
 
-See [App access](app-access.md) for what each verb requires, and
-[Architecture](../project/architecture.md) for how the libraries fit together.
+See [App access](app-access.md) for what each verb needs, and
+[Architecture](../project/architecture.md) for how the modules fit together.

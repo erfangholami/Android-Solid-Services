@@ -1,18 +1,23 @@
-# Troubleshooting
-
-Common errors and how to fix them. If your issue isn't listed here, [open an issue on GitHub](https://github.com/erfangholami/Android-Solid-Services/issues) — include your Android version, library version, and the full exception message.
-
+---
+title: Troubleshooting
+description: Frequent problems with a sign-in, a pod, a share or a build, their causes, and how to correct them.
 ---
 
-## Installation & Connection
+# Troubleshooting
+
+Each part has a problem, its cause and its correction. All types of errors are on the page
+[Errors](../reference/errors.md). Your problem is not here?
+[Open an issue](https://github.com/erfangholami/Android-Solid-Services/issues) with the version of the library, the
+version of Android or iOS, the name of your pod server, and the complete text of the error.
+
+## Solid Share and `client`
 
 ### `SolidAppNotFoundException`
 
-**Cause:** Solid Share, the host app, is not installed on the device. The message says so, or says
-that only the retired Android Solid Services app is installed — that app stopped at 0.7.2 and the
-0.8.0 SDK never binds to it.
+**Cause.** Solid Share is not on the phone. The message tells you if only the old Android Solid Services app is
+there. That app ended with version 0.7.2, and this library does not use it.
 
-**Fix:** Check before you call, and send the user to install it:
+**Correction.** Ask before the first call, and offer the installation:
 
 ```kotlin
 if (!Solid.isHostInstalled(context)) {
@@ -20,280 +25,177 @@ if (!Solid.isHostInstalled(context)) {
 }
 ```
 
----
+### `SolidAppOutdatedException`
 
-### The host is installed, but the SDK says it is not the real one
+**Cause.** Solid Share is on the phone, but its version is too old for your version of `client`.
 
-**Cause:** An app holds Solid Share's package name but is not signed with Solid Share's key. The
-SDK compares the SHA-256 of the installed host's signing certificate against the digest it ships,
-and refuses a mismatch. You see this most often after you replace the store copy with a build of
-Solid Share you made yourself: your build carries your own key. (Android will not install one over
-the other, so this follows an uninstall.)
+**Correction.** Offer the same Intent, with the text "Update Solid Share". See
+[which versions fit together](upgrading.md#which-versions-fit-together).
 
-**Fix:** Install Solid Share from Google Play, F-Droid or the project's GitHub Releases. To keep
-working against a host you built, build **your own app** as a debug build — the SDK skips the check
-for a debuggable caller, and reads that flag from the caller, never from the host. A release build
-of your app always checks.
+### Solid Share is there, but the library does not trust it
 
----
+**Cause.** The app has the name of Solid Share, but not its signature. This is normal when you built Solid Share
+yourself: your build has your own key.
+
+**Correction.** Install Solid Share from Google Play, from F-Droid or from its releases on GitHub. To use your own
+build of Solid Share, make a debug build of **your app**: the library then does not look at the signature. A release
+build of your app always looks at it.
 
 ### `SolidServiceConnectionException`
 
-**Cause:** The binding to Solid Share dropped and did not come back within the bind timeout — the
-host was being updated, or was stopped mid-call.
+**Cause.** The connection to Solid Share did not start in ten seconds, or it stopped during a call. An example is an
+update of Solid Share at this moment. When it occurs each time, your app has `client` 0.8 and Solid Share is newer.
 
-**Fix:** Retry. Every `client` call waits for the binding by itself and the connector rebinds after
-a death, so there is nothing to gate; the connection-state flow exists for UI, not for correctness.
+**Correction.** Do the call again. The library connects again on its own.
 
----
+### `NotPermissionException` for a call that worked before
 
-### `NotPermissionException` on a call that used to work
+**Cause.** The user changed the access of your app in Solid Share, or removed it. The message names the access that
+your app has and the access that the call needs.
 
-**Cause:** The user narrowed your app's grant in Solid Share's Apps tab, or revoked it. The message
-names what the app holds and what the call needs, for example `Granted VIEW on https://…/notes/; this
-call needs EDIT`.
+**Correction.** Read the current access with `signIn.getAccount(webId)?.grant`. Tell the user what you need, and start
+`AuthorizeWithSolid` again. See [App access](../build/app-access.md).
 
-**Fix:** Read the current grant with `signIn.getAccount(webId)?.grant`, explain what the feature
-needs, and launch `AuthorizeWithSolid` again with an `AccessRequest` for it. See
-[App access](../build/app-access.md).
+## Sign-in
 
----
+### The browser opens, but it does not come back to your app
 
-## Authentication
+**Cause.** The address after the sign-in does not belong to your app.
 
-### Login browser opens but the redirect never returns to your app (`api`)
-
-**Cause:** The `appAuthRedirectScheme` manifest placeholder is missing or doesn't match your package name.
-
-**Fix:** Add it to your module-level `build.gradle.kts`:
-
-```kotlin
-android {
-    defaultConfig {
-        manifestPlaceholders["appAuthRedirectScheme"] = "YOUR_APP_PACKAGE_NAME"
-    }
-}
-```
-
-The value must exactly match your application ID (e.g. `com.example.myapp`).
-
----
-
-### `SolidNotLoggedInException`
-
-**Cause:** No account is signed in to Solid Share, or that account's session has expired (the refresh token ran out or was revoked by the provider).
-
-**Fix:** Send the user to sign in again: launch the `AuthorizeWithSolid` contract, whose account list stays live while they sign in inside Solid Share.
-
----
-
-### Token refresh fails silently / requests return 401
-
-**Cause:** The authorization server requires a `DPoP-Nonce` on the **token endpoint** (e.g. Inrupt ESS) and an older client couldn't complete the nonce challenge during refresh — so the access token expired and the user was forced to sign in again. Or the refresh token was revoked.
-
-**Fix:** Upgrade to `0.5.0` or later. Nonce handling and token refresh are now fully internal and nonce-aware: the library reads the `DPoP-Nonce`, retries the token request once on a `use_dpop_nonce` challenge ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449) §8), tracks nonces **per origin**, and no longer invalidates the session on a *recoverable* failure (nonce/network/5xx).
-
-You no longer call `updateDPoPNonce` or `getLastTokenResponse` — both were **removed** from the public `Authenticator` in 0.5.0. Access tokens and DPoP headers are attached for you; go through the resource / sharing / contacts managers (or the `client` SDK). If the refresh token is genuinely revoked (the session reports unauthorized), re-authenticate through `AuthorizeWithSolid` (client) or `createAuthenticationIntent()` (api).
-
----
-
-### "unsupported_algorithm" error during login
-
-**Cause:** The pod server only supports certain DPoP signing algorithms and the client proposed one it doesn't accept.
-
-**Fix:** This is handled automatically since v0.4.0 — the DPoP generator reads the server's `WWW-Authenticate` response and negotiates the best supported algorithm. Upgrade to `0.4.0` or later if you see this on an older version.
-
----
-
-## Resource Operations
-
-### `412 Precondition Failed`
-
-**Cause:** You passed an `ifMatch` ETag to `update()` or `patch()`, but the resource was modified by someone else since you last read it — a lost-update was correctly prevented.
-
-**Fix:** Re-read the resource to get the latest ETag and version, merge your changes, and retry:
-
-```kotlin
-val latest = resourceManager.read(webId, uri, MyNote::class.java).getOrThrow()
-val merged = mergeChanges(latest, myChanges)
-
-// The ETag lives on the response metadata, not on the resource — HEAD for the current one.
-val etag = resourceManager.head(webId, uri).getOrThrow().etag
-resourceManager.update(webId, merged, ifMatch = etag)
-```
-
----
-
-### `409 Conflict` on `create()`
-
-**Cause:** A resource already exists at the target URI. `create()` uses a conditional `PUT` with `If-None-Match: *`, which the server rejects if the URI is taken.
-
-**Fix:** Use `update()` to overwrite, or choose a different URI. If you're generating URIs dynamically (e.g. using a UUID), the collision probability is negligible.
-
----
-
-### `403 Forbidden` on resource access
-
-**Cause:** The authenticated user does not have the required WAC/ACP permission on the requested resource.
-
-**Fix:** Use `head()` to inspect the `WAC-Allow` header before attempting a write:
-
-```kotlin
-val meta = resourceManager.head(webId, uri).getOrNull()
-
-// WacAllow carries two sets of mode names — what this user may do, and what anyone may do.
-val mine = meta?.wacAllow?.userModes.orEmpty()      // e.g. ["read", "append"]
-val anyones = meta?.wacAllow?.publicModes.orEmpty()
-
-if ("write" !in mine) showReadOnly()
-```
-
-`probeAccess` wraps this in a typed result if you would rather not read header sets — see
-[Access control](../build/access-control.md).
-
-If access should be granted, check the ACL/ACP policy on the pod server side.
-
----
-
-### Profile edits fail with 401 / 403 / 405 on an Inrupt WebID
-
-**Cause:** `updateProfile()` and `setAvatar()` used to patch the WebID document, which Inrupt serves read-only from `id.inrupt.com`.
-
-**Fix:** Upgrade to `0.8.0`+. `writableProfileDocument(webId)` picks the document to edit — the WebID document when its `WAC-Allow` grants write, otherwise the linked extended profile on the user's storage — and both operations write there. The account's `WebId` also folds the extended profile in at sign-in and on `reloadProfile()`, so a name that lives only in the extended profile is no longer blank.
-
----
-
-### Resource URI with spaces returns 404 or 400
-
-**Cause:** On versions before `0.4.0`, resource URIs were not percent-encoded, causing requests for URIs with spaces or special characters to fail.
-
-**Fix:** Upgrade to `0.4.0` or later. URIs are now automatically percent-encoded. If you stored broken URIs in your app, re-derive them with `URI(rawUri).toASCIIString()`.
-
----
-
-### Reads fail with a network error after the first read on Community Solid Server
-
-**Symptom:** the first read of a resource works, every later read of the same resource fails with
-`SolidError.Network` (`Content-Length (N) and stream length (0) disagree`), and an app built on the
-library reports that the pod cannot be reached while the device is online. Seen on
-`solid.redpencil.io`.
-
-**Cause:** Community Solid Server answers a conditional `GET` for a resource that it serves in its
-stored format with `304 Not Modified` plus the `Content-Length` of the full `200` body, and no
-body. RFC 9110 allows that, but OkHttp treats a `304` with a `Content-Length` as a body-carrying
-response and fails when the body is missing. The library re-reads cached resources conditionally,
-so the second read is the one that fails.
-
-**Fix:** handled since the version after 0.7.1 — the transport reads no body on `304`, `204` and
-`HEAD` responses. On an older version, the only workaround is `SolidHttpClient.cacheEnabled = false`,
-which disables conditional reads at the cost of re-downloading every resource.
-
----
-
-## Contacts Data Module
-
-### Contact names appear empty after upgrade from an older version
-
-**Cause:** Versions before `0.4.0` used the wrong Dublin Core (`dc:`) namespace for some contact fields. Old data used the incorrect IRI.
-
-**Fix:** The `0.4.0` data module reads both the correct and legacy namespace, so existing data is still visible without migration.
-
----
-
-### `getAddressBooks()` returns an empty list despite having address books on the pod
-
-**Cause:** The type index on the pod may not have been updated when address books were created by another client.
-
-**Fix:** Ensure the pod's type index is populated. Some Solid servers require the creating client to register resources in the type index. Check the pod's type index resource manually if needed.
-
----
-
-## Sharing & Notifications
-
-### A share is created but the receiver never gets a notification
-
-**Cause:** Writing the share onto the resource's access control and notifying the receiver are separate steps — delivery is **best-effort** and never fails the share. The receiver may advertise no LDN inbox, or their inbox rejected the POST.
-
-**Fix:** The receiver's WebID must advertise a writable, public-append `ldp:inbox`. Notifications are also **pull-only**: the receiving app polls `listNotifications()` (e.g. a 15-minute background worker) — there is no push. The share itself still took effect on the resource ACL regardless of delivery.
-
----
-
-### An Inrupt (PodSpaces) account receives no notifications, and nobody can request access from it
-
-**Cause:** Inrupt serves the WebID document from `id.inrupt.com` read-only, so `ensureInbox()` can only write the `ldp:inbox` link into the extended profile on the pod (`{storage}profile`) — and that document is private by default. A sender reads the public WebID document, finds no inbox, cannot read the extended profile, and reports `NoInbox`. The inbox itself exists and accepts posts; it is simply undiscoverable.
-
-**Fix:** Upgrade to `0.8.0`+. `ensureInbox()` now grants public read on the document that advertises the inbox when that document is not the WebID document itself, and a sender that finds no inbox falls back to the conventional `{storage}inbox/` taken from the public `pim:storage`. The fallback works at once; the public-read repair needs the receiving account to run `ensureInbox()` once more (Solid Share does so on every account activation). Making the extended profile public exposes the fields it holds — name, photo, organisation — which is what a WebID profile is for, but tell your users.
-
----
-
-### Sharing failures on `createShare` / `revokeShare`
-
-These now arrive as `SolidResult.Failure` with a typed `SolidError`, rather than a thrown
-`SharingException`. Common cases:
-
-- **`NoInbox`** — the target WebID advertises no `ldp:inbox`; the share succeeded but no notification was sent.
-- **`InboxUnauthorized` / `InboxForbidden`** — the receiver's inbox rejected the notification POST (401 / 403).
-- **`AccessDenied`** — you don't hold Control on the resource, so its ACL/ACR can't be written.
-- **`StaleAcl`** — the resource's ACL changed concurrently (412 Precondition Failed); retry.
-- **`UnsupportedAuthBackend`** — the pod's access-control system isn't supported.
-- **`AccessIndeterminate`** — a transient or cross-pod proof error; treated as "unknown", not a definitive denial.
-
----
-
-### A share added from a link shows the wrong owner, or won't add (cross-pod)
-
-**Cause:** Cross-pod access probes can be blocked — some servers reject foreign-issuer tokens with 401 — and a receiver IRI may be a bare profile-document URL rather than a fragment WebID.
-
-**Fix:** Upgrade to `0.5.0`+. The library reads actor profiles **anonymously**, resolves profile-document URLs to the real fragment WebID before granting, and trusts the notification's declared mode/owner when a live probe is indeterminate. When adding via QR/link, pass the owner hint the share link carries.
-
----
-
-## Build & Gradle
-
-### The build fails with "requires ... to compile against version 37 or later"
-
-**Cause:** Your `compileSdk` is lower than the libraries'. Every artifact here is built against
-SDK 37 and its AAR metadata demands the same of anything that depends on it.
-
-**Fix:** Set `compileSdk = 37`. This changes which APIs you may call, not which devices you reach:
-leave `minSdk` at 26 and set `targetSdk` to whatever you already target.
+**Correction on Android.** Write the scheme of the address into your build file. The scheme is the part of
+`redirectUri` before the first `:`.
 
 ```kotlin title="build.gradle.kts"
 android {
-    compileSdk = 37
-}
-```
-
----
-
-### KSP fails with "Provided Metadata instance has version 2.4.0, while maximum supported version is 2.3.0"
-
-**Cause:** Your annotation processor reads Kotlin metadata with a `kotlin-metadata-jvm` older than
-the Kotlin that built these libraries. Hilt below 2.60 does this, and the message names Hilt.
-
-**Fix:** Update the processor. For Hilt, use 2.60.1 or newer, and `androidx.hilt` 1.4.0 or newer.
-The same applies to any other KSP or kapt processor that reads metadata.
-
----
-
-### `DuplicateClassException` at runtime involving `okhttp` or `kotlin-stdlib`
-
-**Cause:** Multiple versions of OkHttp or the Kotlin stdlib are on the classpath.
-
-**Fix:** Add an explicit resolution strategy to your root `build.gradle.kts`:
-
-```kotlin
-configurations.all {
-    resolutionStrategy {
-        force("com.squareup.okhttp3:okhttp:5.3.2")
-        force("org.jetbrains.kotlin:kotlin-stdlib:2.x.x")
+    defaultConfig {
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.example.yourapp"
     }
 }
 ```
 
-Run `./gradlew dependencies` to inspect the full dependency tree.
+**Correction on iOS.** Use the same scheme in `redirectUri`. You do not need to register it. See
+[The address of the redirect](../start/ios.md#the-address-of-the-redirect).
 
----
+### The user must sign in again each day
 
-!!! question "Still stuck?"
-    [Open an issue](https://github.com/erfangholami/Android-Solid-Services/issues) with your Android version, library version (`0.x.x`), the full stack trace, and steps to reproduce. The more detail you include, the faster we can help.
+**Cause.** Your app has no Client ID Document. The provider then deletes the registration of your app after some time,
+and the session ends with it. The second possible cause is the user: some providers ask "Remember this client?", and
+without this the session has no refresh token.
+
+**Correction.** Use a [Client ID Document](../reference/client-id-document.md).
+
+### `401` for a pod of another person
+
+**Cause.** This is not always an old session. Some servers refuse each token of a provider that they do not know.
+
+**Correction.** Do not sign the user out. The library refreshes the token when the server says that it is too old.
+If the answer stays `401`, the user has no access: offer to ask the owner.
+
+## Resources
+
+### `412` for a write
+
+**Cause.** Another device changed the resource after you read it. Your write had an `ifMatch`, thus it did not
+remove that change.
+
+**Correction.** Read the resource again, put your change into it, and write it. See
+[Change a file, and keep the work of other devices](../build/resources.md#change-a-file-and-keep-the-work-of-other-devices).
+
+### `409` for `create`
+
+**Cause.** There is already a resource at this address. `create` never replaces a resource.
+
+**Correction.** Use `update`, or another address.
+
+### `404` for a write
+
+**Cause.** The container is not there, and the server does not make it.
+
+**Correction.** Call `ensureContainer` first.
+
+### `403`
+
+**Cause.** The user does not have the access that the call needs.
+
+**Correction.** Ask before you show the button: `probeAccess` gives the access of the user. See
+[Find out what the user can do](../build/resources.md#find-out-what-the-user-can-do).
+
+### "The library does not know the type …" on iOS
+
+**Cause.** The read must make an object of your own class, and iOS cannot do this from the class alone.
+
+**Correction.** Call `SolidResourceTypes.registerRdf` one time, before the first read. See
+[Read a document as your own type](../build/resources.md#read-a-document-as-your-own-type).
+
+### `TransactionTooLargeException`
+
+**Cause.** Android has a limit of approximately 1 MB for one call between two apps.
+
+**Correction.** Use `readStream` and `writeStream` for files.
+
+## Contacts and tickets
+
+### The list is empty, but there is data on the pod
+
+**Cause.** The library finds data with the [type index](../build/type-index.md) of the pod. The app that wrote the
+data did not make an entry there.
+
+**Correction.** Make an entry in the private or in the public type index, for `vcard:AddressBook` or `schema:Ticket`.
+
+## Sharing and notifications
+
+### The receiver gets no message
+
+**Cause.** The share and the message are two steps. The share is correct, but the message did not arrive: the receiver
+has no inbox, or the inbox refused the message.
+
+**Correction.** The app of the receiver must call `ensureInbox` one time. Until then, send a link. The receiver also
+sees a message only when their app looks into the inbox: a pod has no push messages for phones.
+
+### Nobody can send a message to an Inrupt account
+
+**Cause.** The WebID document of Inrupt is read-only, and the profile on the pod is private. Thus nobody finds the
+inbox.
+
+**Correction.** Call `ensureInbox` again with version 0.8 or newer. It makes the document with the address of the inbox
+public. All fields of this document are then public too, for example the name and the photo. Tell this to your users.
+
+### A share from a link has the wrong owner
+
+**Cause.** Some servers do not tell who owns a resource, and some refuse each request from another provider.
+
+**Correction.** Give the owner from the link to `addReceivedShare`, with its parameter `ownerHint`.
+
+## Build
+
+### "Unresolved reference" after an update to 1.0.0
+
+**Cause.** The packages have new names.
+
+**Correction.** Use the script of the [upgrade guide](upgrading.md).
+
+### "requires libraries and applications that depend on it to compile against version 37 or later"
+
+**Cause.** The `compileSdk` of your app is too low.
+
+**Correction.** Set `compileSdk = 37`. This does not change which phones can use your app: `minSdk` decides this. You
+can also keep your `targetSdk`.
+
+### "Provided Metadata instance has version …, while maximum supported version is …"
+
+**Cause.** A processor in your build, in most cases Hilt, cannot read classes of the current Kotlin.
+
+**Correction.** Use Hilt 2.60.1 and `androidx.hilt` 1.4.0, or newer.
+
+### "Only the modules of Solid Services use this declaration"
+
+**Cause.** Your code calls a function that is not a part of the stable API.
+
+**Correction.** Look for a public function first. If you write a [data module](adding-a-data-module.md) of your own,
+the guide tells you how to accept this.
+
+### Two versions of OkHttp or of the Kotlin library
+
+**Cause.** Another library in your app brings an older version.
+
+**Correction.** Find it with `./gradlew :app:dependencies`, and update that library.

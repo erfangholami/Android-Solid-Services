@@ -1,20 +1,24 @@
 ---
-title: Android Solid Services
-description: The Solid SDK for Android. Solid Share holds the user's pod accounts; every other app reaches those pods through it, with a grant the user scoped and without handling a credential.
+title: Solid Services
+description: Libraries for Solid pods on Android and iOS. Take only the modules that your app needs - sign-in, resources, sharing, contacts, tickets, or only the RDF parsers.
 hide:
   - navigation
 ---
 
-# Android Solid Services
+# Solid Services
 
-**Single sign-in to [Solid](https://solidproject.org/) for Android.**
-[Solid Share](https://solidshare.app) holds the user's pod accounts. Every other app on the
-device reaches those pods through it — with a grant the user scoped, and without ever handling a
-credential.
-
-For your app, that is one dependency and no authentication code at all.
+**Libraries for [Solid](https://solidproject.org/) pods, for Android and iOS.**
+Solid Services is a set of small modules, and each module is an artifact of its own. Take only the parts
+that your app needs: the sign-in, the resources of a pod, sharing, contacts, tickets, or only the RDF
+parsers.
 
 <div class="grid cards" markdown>
+
+-   :material-puzzle-outline: **[Choose your modules](start/modules.md)**
+
+    ---
+
+    Two questions, and you know which artifacts your app needs.
 
 -   :material-rocket-launch-outline: **[Quickstart](start/quickstart.md)**
 
@@ -22,59 +26,44 @@ For your app, that is one dependency and no authentication code at all.
 
     Sign a user in and write to their pod, in about ten minutes.
 
--   :material-help-circle-outline: **[Client or API?](start/client-or-api.md)**
-
-    ---
-
-    The one decision to make up front. Takes a minute.
-
 -   :material-apple-ios: **[Use it on iOS](start/ios.md)**
 
     ---
 
-    `api` is a Kotlin Multiplatform library: one code for the pod, for Android and iOS.
+    One code for the pod, for Android and iOS, with Kotlin Multiplatform.
 
 -   :material-toolbox-outline: **[Build with it](build/index.md)**
 
     ---
 
-    Contacts, sharing, resources, notifications — one page each.
+    Resources, sharing, contacts, tickets, notifications and RDF. Each has one page.
 
 -   :material-cellphone-arrow-down: **[Install Solid Share](start/install-app.md)**
 
     ---
 
-    The host app. For people who just want Solid on their phone.
+    The app that holds the pod accounts of a user, for all Solid apps on the phone.
 
--   :material-arrow-up-bold-circle-outline: **[Upgrade guide](project/upgrading.md)**
+-   :material-arrow-up-bold-circle-outline: **[Upgrade to 1.0.0](project/upgrading.md)**
 
     ---
 
-    Already using an older version? The route to 0.8.1, from wherever you are.
+    You use Android Solid Services 0.8 or older? A script changes your code to the new names.
 
 </div>
 
-## The problem
+## Two ways to a pod
 
-Solid gives people their own data. But on Android, every app that wants to use a pod has to
-become an identity client in its own right: run the OIDC flow, mint and rotate DPoP tokens, store
-them safely — and then the next app does all of it again.
+An app that uses a pod is normally also an identity client. It runs the OpenID Connect flow, makes DPoP
+proofs, and stores the tokens in a safe place. The user must sign in again in each app.
 
-The user signs in separately in each app. Each app's mistakes with those credentials are its own
-to make.
-
-## How this solves it
-
-Solid Share owns the login. Tokens are DPoP-bound to keys generated in the Android Keystore,
-encrypted at rest, and they never leave that app. Other apps talk to it over AIDL and get
-**results**, never credentials.
-
-The user signs in once, and decides for each app what it may do and where — the whole pod, a few
-folders, or one data module — at View, Add, Edit or Full access. They can narrow or revoke it at
-any time.
+**Through Solid Share**, your app does none of this. [Solid Share](https://solidshare.app) holds the
+accounts of the user, and your app asks it over Android IPC. Your app gets results, and it never gets a
+token. The user decides for each app what it can do, and where: in the complete pod, in some folders, or in
+one kind of data.
 
 ```kotlin
-// The whole of your authentication code.
+// This is all the code for the sign-in.
 val authorize = registerForActivityResult(
     AuthorizeWithSolid(
         AccessRequest(level = AccessLevel.EDIT, targets = listOf(RequestedTarget.Path("notes/"))),
@@ -84,69 +73,105 @@ val authorize = registerForActivityResult(
 }
 ```
 
+**Direct to the pod**, your app signs the user in itself, and it does not need another app. The library does
+the difficult parts: the OpenID Connect flow, a DPoP key in the Android Keystore or in the Secure Enclave,
+the nonces, and the refresh of the tokens. This way also works on iOS.
+
+```kotlin
+// commonMain: the same code on Android and iOS.
+val resources = SolidResourceManager.getInstance(accounts)
+
+resources.putRaw(webId, "${storage}notes/hello.txt", "text/plain", "Hello".encodeToByteArray())
+```
+
+[Choose your modules](start/modules.md) compares the two ways.
+
 ## What you get
 
-<div class="grid" markdown>
+<div class="grid cards" markdown>
 
-:material-account-multiple-outline: **Several accounts at once**
-{ .card }
+-   :material-account-multiple-outline: **More than one account**
 
-Accounts from different pod providers, all signed in, all usable. Every call names the WebID it is
-for, so routing is explicit.
+    ---
 
-:material-shield-key-outline: **Access the user scopes**
-{ .card }
+    A user can have accounts at different providers, all of them signed in. Each call names the WebID that it
+    is for.
 
-Ask for a level on the whole pod, on folders, or on a data module. Every verb is checked against
-what the user approved, and they can narrow it later.
+-   :material-shield-key-outline: **Access that the user controls**
 
-:material-share-variant-outline: **Sharing that pods understand**
-{ .card }
+    ---
 
-View / Add / Edit access over Web Access Control or Access Control Policy, share links, and a
-Linked Data Notifications inbox for offers and requests.
+    An app that goes through Solid Share asks for a level on the complete pod, on folders, or on one kind of
+    data. Solid Share checks each call. The user can reduce the access at any time.
 
-:material-database-outline: **Data modules, not just bytes**
-{ .card }
+-   :material-share-variant-outline: **Sharing that a pod understands**
 
-Contacts and tickets as standard RDF, laid out so other Solid apps read the same data.
+    ---
+
+    View, Add and Edit for other people, over Web Access Control or Access Control Policy. Share links, and an
+    inbox for offers and requests.
+
+-   :material-database-outline: **Contacts and tickets**
+
+    ---
+
+    Address books and passes as standard RDF, in a layout that other Solid apps can read.
+
+-   :material-code-braces: **RDF in pure Kotlin**
+
+    ---
+
+    Turtle, N-Triples, N-Quads and JSON-LD 1.1. The parsers pass the W3C test suites. You can use them without
+    a pod, and you can replace each of them.
+
+-   :material-puzzle-outline: **Only what you use**
+
+    ---
+
+    19 modules, and one BOM for their versions. An app that only reads files does not get the code for
+    contacts.
 
 </div>
 
-## The pieces
+## The modules
 
-| Component | Role | Published |
-|---|---|---|
-| [Solid Share](https://solidshare.app) | The app that holds the accounts and hosts the IPC services | [Google Play](https://play.google.com/store/apps/details?id=com.erfangholami.solidshare) · [F-Droid](https://f-droid.org/packages/com.erfangholami.solidshare/) |
-| [`client`](start/client-or-api.md) | For apps that go through Solid Share | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/client) |
-| [`api`](start/client-or-api.md) | For apps that talk to pods directly, on Android and [on iOS](start/ios.md) | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/api) |
-| `host` | For apps that host the services themselves, as Solid Share does | [Maven Central](https://central.sonatype.com/artifact/com.erfangholami.androidsolidservices/host) |
+| You want to | Take |
+|---|---|
+| use a pod through Solid Share | [`client`](start/modules.md) |
+| use a pod directly, on Android and iOS | [`auth`](build/auth.md) and [`resources`](build/resources.md) |
+| share with other people | [`sharing`](build/sharing.md) |
+| read and write contacts or tickets | [`contacts`](build/contacts.md), [`tickets`](build/tickets.md) |
+| read and write RDF without a pod | [`rdf-turtle`, `rdf-jsonld`](build/rdf.md) |
+| show the button "Sign in with Solid" | [`compose`](build/auth.md#the-sign-in-button) |
+| serve other apps, as Solid Share does | [`host`](build/hosting.md) |
 
-There is also a [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample)
-that runs every SDK call against a live pod, each shown beside the code that made it — the fastest
-way to watch a call behave before you write it.
+All artifacts are on Maven Central, in the group `com.erfangholami.solidservices`. The page
+[Modules](reference/modules.md) has the complete list.
+
+A [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample) runs each call of
+`client` against a real pod, and it shows each call next to the code that made it.
 
 <figure markdown>
-![The client sample app with all five IPC services bound, listing its demonstrations](assets/screenshots/client-sample.png){ width="320" }
-<figcaption>The sample app, bound to all five services and ready to run its catalogue against a live pod.</figcaption>
+![The sample app with its connection to Solid Share, and the list of its demonstrations](assets/screenshots/client-sample.png){ width="320" }
+<figcaption>The sample app, connected to Solid Share.</figcaption>
 </figure>
 
 ## New to Solid?
 
-[Solid](https://solidproject.org/) is an open standard, led by Sir Tim Berners-Lee, that puts
-people in control of their own data. Instead of living inside an app's servers, your data lives in
-a **pod** you own. Apps ask for permission to read or write it, and you can withdraw that
-permission at any time.
+[Solid](https://solidproject.org/) is an open standard, led by Sir Tim Berners-Lee, that gives people the
+control of their own data. The data is not on the servers of an app. It is in a **pod** that belongs to the
+user. An app asks for permission to read or write it, and the user can take this permission back at any
+time.
 
-The result is that data and applications come apart: you can switch apps without losing anything,
-and two apps can use the same data without copying it between them.
+Data and apps are thus separate. You can change to a different app and lose nothing, and two apps can use
+the same data without a copy.
 
 ## Questions, bugs, contributions
 
-Please [open an issue](https://github.com/erfangholami/Android-Solid-Services/issues) — including
-compatibility reports against a particular pod server, which have led to several fixes.
-[Contributing](project/contributing.md) covers building from source.
+Please [open an issue](https://github.com/erfangholami/Android-Solid-Services/issues). A report about a
+problem with one pod server helps too: such reports led to many corrections.
+[Contributing](project/contributing.md) tells you how to build the library.
 
 ## Acknowledgments
 
-Funded by [NLnet](https://nlnet.nl/).
+[NLnet](https://nlnet.nl/) funds this project.

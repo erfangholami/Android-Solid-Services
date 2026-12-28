@@ -1,16 +1,25 @@
 ---
 title: App access
-description: What your app asks the user for — a level on the whole pod, on folders, or on a data module — and what every verb needs.
+description: What your app asks the user for - a level on the complete pod, on folders, or on a data module - and what each verb needs.
 ---
 
 # App access
 
-On the `client` path the user decides what your app may do with their pod. They decide it on Solid
-Share's consent screen, from the request your app sends, and they can narrow or revoke it later.
-Every call is checked against what they approved.
+This page is for an app that goes **through Solid Share**, with the module `client`. The user decides what
+such an app can do with the pod. Your app sends a request, the user approves it on the consent screen of
+Solid Share, and the user can reduce or remove the access later. Solid Share checks each call against it.
 
-The `api` path has none of this: your app holds the credentials, so it can do whatever the account
-can do.
+An app that goes direct to the pod has no such limit: it holds the session itself, thus it can do all that
+the account can do.
+
+```kotlin title="build.gradle.kts"
+dependencies {
+    --8<-- "bom.kts"
+    implementation("com.erfangholami.solidservices:client")
+}
+```
+
+The types of a request and of a grant are in the package `com.erfangholami.solidservices.ipc.grant`.
 
 !!! tip "Ask for the least you need"
     A request for the whole pod at Full access is easy to write and easy to refuse. A request for
@@ -100,8 +109,8 @@ private val authorize = registerForActivityResult(
 2. What the user approved, which may be narrower or wider than what you asked for. Read it rather
    than assuming.
 
-Pass no request and the app asks for the whole pod at Edit — the pre-0.8 behaviour, and the right
-default only for an app that really does work across the pod.
+Without a request, your app asks for the complete pod at the level Edit. This is correct only for an app
+that really works in the complete pod.
 
 ## Reading the grant back
 
@@ -228,12 +237,9 @@ The Apps tab shows your app's label and icon, and it reads both from `PackageMan
 draws the row. Nothing is copied at approval time, so an app that changes its name or icon in an
 update shows the new one straight away.
 
-Android 11 hides packages from one another, which would refuse that lookup. The SDK handles both
-halves for you: it declares `<queries>` for the host, so your app can find it, and from 0.8.1 it
-also exports an inert `SolidClientMarkerService` that the host matches in its own `<queries>`, so
-the host can find you. You do not reference the class, and there is nothing to add to your
-manifest.
+Since Android 11, an app does not see the other apps on the phone. `client` solves this for both sides, and
+you add nothing to your manifest:
 
-The service returns a null binder and does nothing. If you build against 0.8.0 or earlier your app
-still works, but the host can only name it by its package and reports it as uninstalled after
-either app is updated. Rebuild against 0.8.1 to fix that.
+- It has a `<queries>` entry for Solid Share, thus your app finds it.
+- It has a service with the name `SolidClientMarkerService`, thus Solid Share finds your app. This service
+  does nothing.

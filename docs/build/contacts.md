@@ -9,59 +9,64 @@ tags:
 
 # Contacts
 
-Address books, contacts and groups, stored on the user's pod as standard vCard RDF. You work with
-Kotlin data classes; the module handles the RDF, the indexes and the discovery.
+Address books, contacts and groups on the pod of the user, as standard vCard RDF. You use Kotlin data classes,
+and the module does the work with the RDF, the indexes and the search.
 
-Because the layout matches the one SolidOS uses, contacts your app writes show up in other Solid
-contact apps, and theirs show up in yours.
+The files are in the same places as with SolidOS. Thus other Solid apps show the contacts of your app, and your
+app shows theirs.
 
 ## What you can build
 
-- A contacts app whose data lives on the user's pod instead of your backend.
-- Import from the device address book or a `.vcf` file into a pod.
-- A "share this person" feature — a contact is a shareable entity, not just a file.
-- Duplicate detection when someone scans a WebID.
-- Anything that needs contacts to outlive your app: the user keeps them when they switch.
+- An app for contacts that needs no server of your own.
+- An import from the phone, or from a `.vcf` file, into a pod.
+- A button "Share this person".
+- A check for duplicates when the user scans a WebID.
 
 ## Setup
 
 !!! info "Needs the Contacts module"
-    These verbs need a grant on the **Contacts** data module (`RequestedTarget.Module(DataModuleId.CONTACTS)`)
-    or on the whole pod: View to read, Add to create, Edit to change or delete. See
-    [App access](app-access.md).
+    Through Solid Share, these calls need a grant for the **Contacts**
+    (`RequestedTarget.Module(DataModuleId.CONTACTS)`) or for the complete pod: View to read, Add to create,
+    Edit to change or delete. See [App access](app-access.md).
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    --8<-- "dependency-client.md"
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:client")
+    }
+    ```
 
     ```kotlin
-    import com.erfangholami.androidsolidservices.client.sdk.Solid
+    import com.erfangholami.solidservices.client.Solid
 
     val contacts = Solid.getContactsDataModule(context)
     ```
 
-    Wait for the service before your first call:
+    A call gives a value or `null`, and it throws a `SolidException` when it fails.
 
-    ```kotlin
-    contacts.contactsDataModuleServiceConnectionState().first { connected -> connected }
+=== "Direct to the pod"
+
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:auth")
+        implementation("com.erfangholami.solidservices:contacts")
+    }
     ```
 
-    Calls return `T?` — `null` when there is no result — and throw `SolidException` on failure.
-
-=== "API (direct to the pod)"
-
-    --8<-- "dependency-api.md"
-
     ```kotlin
-    import com.erfangholami.androidsolidservices.api.datamodule.contacts.SolidContactsDataModule
+    import com.erfangholami.solidservices.contacts.SolidContactsDataModule
 
     val contacts = SolidContactsDataModule.getInstance(authenticator)
     ```
 
-    Calls return `SolidResult<T>`. Use `getOrThrow()`, or `getOrNull()` where absence is fine.
+    A call gives a `SolidResult<T>`. Use `getOrThrow()`, or `getOrNull()` when "no value" is normal for you.
 
-Both surfaces are the same three stores — `books`, `contacts` and `groups` — so the recipes below
-differ only in how a result is unwrapped.
+Both ways have the same three parts: `books`, `contacts` and `groups`. The recipes below are different only in
+how you get the value of a result. The types of a contact are in the package
+`com.erfangholami.solidservices.contacts.model`.
 
 ## Recipes
 
@@ -70,7 +75,7 @@ differ only in how a result is unwrapped.
 Most apps want "the user's address book, whatever it is", not a new one every launch.
 `ensureDefault` returns the existing one or creates it:
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     val book = contacts.books.ensureDefault(webId)
@@ -79,7 +84,7 @@ Most apps want "the user's address book, whatever it is", not a new one every la
     val bookUri = book.uri
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val book = contacts.books.ensureDefault(webId).getOrThrow()
@@ -88,7 +93,7 @@ Most apps want "the user's address book, whatever it is", not a new one every la
 
 To create a named one explicitly:
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```{ .kotlin .annotate }
     val book = contacts.books.create(
@@ -102,11 +107,11 @@ To create a named one explicitly:
        it. `false` registers it publicly — the book becomes listable by anyone who reads their
        profile. Private is almost always what you want.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```{ .kotlin .annotate }
     val book = contacts.books.create(
-        webId = webId,
+        ownerWebId = webId,
         title = "Conference contacts",
         isPrivate = true,   // (1)!
     ).getOrThrow()
@@ -118,14 +123,14 @@ To create a named one explicitly:
 
 ### List the books a user already has
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     val books = contacts.books.list(webId)
     val allUris = books?.let { it.privateAddressBookUris + it.publicAddressBookUris }.orEmpty()
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val books = contacts.books.list(webId).getOrThrow()
@@ -140,10 +145,10 @@ stored contacts is not a failure case.
 Contact data is one immutable snapshot built with the `contactData { }` DSL:
 
 ```{ .kotlin .annotate }
-import com.erfangholami.androidsolidservices.shared.model.contacts.AddressType
-import com.erfangholami.androidsolidservices.shared.model.contacts.EmailType
-import com.erfangholami.androidsolidservices.shared.model.contacts.PhoneType
-import com.erfangholami.androidsolidservices.shared.model.contacts.contactData
+import com.erfangholami.solidservices.contacts.model.AddressType
+import com.erfangholami.solidservices.contacts.model.EmailType
+import com.erfangholami.solidservices.contacts.model.PhoneType
+import com.erfangholami.solidservices.contacts.model.contactData
 
 val jane = contactData {
     fullName = "Dr. Jane A. Doe"
@@ -176,7 +181,7 @@ val jane = contactData {
 
 Then write it:
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     val created = contacts.contacts.create(
@@ -188,11 +193,11 @@ Then write it:
     val contactUri = created.uri
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val created = contacts.contacts.create(
-        webId = webId,
+        ownerWebId = webId,
         addressBookUri = bookUri,
         data = jane,
     ).getOrThrow()
@@ -206,7 +211,7 @@ are empty.
 
 ### List and read contacts
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     // Lightweight summaries, straight from the book's cached index — one request.
@@ -217,7 +222,7 @@ are empty.
     val emails = full?.data?.emails.orEmpty()
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val summaries = contacts.contacts.list(webId, bookUri).getOrThrow().contacts
@@ -236,10 +241,10 @@ index, so rendering a list is one request no matter how many contacts there are.
     new snapshot from the stored one with `buildUpon { }` rather than constructing a fresh
     `contactData { }`, or you will silently delete the fields you did not mention.
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
-    import com.erfangholami.androidsolidservices.shared.model.contacts.buildUpon
+    import com.erfangholami.solidservices.contacts.model.buildUpon
 
     val stored = contacts.contacts.get(webId, contactUri) ?: return
     val updated = stored.data.buildUpon {
@@ -250,10 +255,10 @@ index, so rendering a list is one request no matter how many contacts there are.
     contacts.contacts.update(webId, bookUri, contactUri, updated)
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
-    import com.erfangholami.androidsolidservices.shared.model.contacts.buildUpon
+    import com.erfangholami.solidservices.contacts.model.buildUpon
 
     val stored = contacts.contacts.get(webId, contactUri).getOrThrow()
     val updated = stored.data.buildUpon {
@@ -272,7 +277,7 @@ every group the contact belongs to.
 
 ### Attach a photo
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     contacts.contacts.setPhoto(
@@ -286,11 +291,11 @@ every group the contact belongs to.
     val photo = contacts.contacts.getPhoto(webId, requireNotNull(stored.photoUri))
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     contacts.contacts.setPhoto(
-        webId = webId,
+        ownerWebId = webId,
         contactUri = contactUri,
         photo = jpegBytes,
         contentType = "image/jpeg",
@@ -299,21 +304,34 @@ every group the contact belongs to.
     val photo = contacts.contacts.getPhoto(webId, requireNotNull(stored.photoUri)).getOrThrow()
     ```
 
-!!! warning "Photos travel inline over Binder"
-    On the `client` path the bytes cross a Binder transaction, which caps at roughly **1 MB**.
-    A larger image fails the call rather than being truncated — downscale before uploading.
-    The `api` path has no such limit.
+!!! warning "Through Solid Share, a photo has a limit of 1 MB"
+    The bytes go from your app to Solid Share through Binder, and Android has a limit of approximately 1 MB for
+    this. A call with a larger picture fails. Make the picture smaller first. Direct to the pod, there is no
+    such limit.
 
 The upload happens before the link is written, so an interrupted call leaves at worst an orphaned
 image, never a contact pointing at a photo that is not there.
 
 ### Group contacts
 
-```kotlin
-val group = contacts.groups.create(webId, bookUri, "FOSDEM 2026")
-contacts.groups.addMember(webId, group.uri, contactUri)
-contacts.groups.removeMember(webId, group.uri, contactUri)
-```
+=== "Through Solid Share"
+
+    ```kotlin
+    val group = contacts.groups.create(webId, bookUri, "FOSDEM 2026")
+        ?: error("could not create the group")
+
+    contacts.groups.addMember(webId, group.uri, contactUri)
+    contacts.groups.removeMember(webId, group.uri, contactUri)
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    val group = contacts.groups.create(webId, bookUri, "FOSDEM 2026").getOrThrow()
+
+    contacts.groups.addMember(webId, group.uri, contactUri).getOrThrow()
+    contacts.groups.removeMember(webId, group.uri, contactUri).getOrThrow()
+    ```
 
 Groups are `vcard:Group` documents inside the book, so they travel with it — deleting the book
 deletes its groups.
@@ -322,20 +340,23 @@ deletes its groups.
 
 The duplicate check before adding a scanned profile:
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     val match = contacts.contacts.findByWebId(webId, "https://jane.example/profile/card#me")
-    if (match?.contactUri != null) {
-        // already in the pod — offer to open rather than create
+    if (match?.exists() == true) {
+        // The contact is already on the pod: offer to open `match.contact`.
     }
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val match = contacts.contacts.findByWebId(webId, "https://jane.example/profile/card#me")
         .getOrThrow()
+    if (match.exists()) {
+        // The contact is already on the pod: offer to open `match.contact`.
+    }
     ```
 
 !!! warning "This one is expensive"
@@ -345,13 +366,13 @@ The duplicate check before adding a scanned profile:
 
 ### Delete a contact
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     contacts.contacts.delete(webId, bookUri, contactUri)
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     contacts.contacts.delete(webId, bookUri, contactUri).getOrThrow()
@@ -366,41 +387,41 @@ the type index.
 
 ## How it flows
 
-Creating a contact on the `client` path, end to end:
+This is how your app makes a contact through Solid Share:
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant App as Your app
-    participant SDK as client SDK
-    participant ASS as Solid Share
+    participant Lib as client
+    participant Host as Solid Share
     participant Pod as Solid pod
 
-    App->>SDK: contacts.create(webId, bookUri, data)
-    SDK->>ASS: AIDL createContact(…)
-    Note over ASS: routes on webId to<br/>the right account's tokens
-    ASS->>Pod: PUT Person/{uuid}/index.ttl
-    Pod-->>ASS: 201 Created
-    ASS->>Pod: PATCH people.ttl (compare-and-set)
-    Pod-->>ASS: 205 Reset Content
-    ASS-->>SDK: SolidContact
-    SDK-->>App: SolidContact
+    App->>Lib: contacts.create(webId, bookUri, data)
+    Lib->>Host: AIDL createContact(…)
+    Note over Host: routes on webId to<br/>the right account's tokens
+    Host->>Pod: PUT Person/{uuid}/index.ttl
+    Pod-->>Host: 201 Created
+    Host->>Pod: PATCH people.ttl (compare-and-set)
+    Pod-->>Host: 205 Reset Content
+    Host-->>Lib: SolidContact
+    Lib-->>App: SolidContact
 ```
 
-On the `api` path the two middle participants collapse: your process talks to the pod directly.
-The pod-side sequence is identical, which is why the same code shape works against both.
+Direct to the pod, the two parts in the middle are not there: your app talks to the pod. The requests to the
+pod are the same.
 
 ## Errors you'll hit
 
 | What you see | Why | What to do |
 |---|---|---|
 | `SolidNotLoggedInException` | no account signed in for that WebID | send the user back through sign-in |
-| `SolidAppNotFoundException` | Solid Share is not installed | prompt to [install it](../start/install-app.md), or use `api` |
+| `SolidAppNotFoundException` | Solid Share is not installed | offer to [install it](../start/install-app.md) |
 | `NotPermissionException` | no grant on the Contacts module, or not at the level this verb needs | ask again with an `AccessRequest` for the module — see [App access](app-access.md) |
 | `403` on a write | signed in, but no write access to that container | the pod owner has to grant it — see [Sharing](sharing.md) |
 | Empty list where you expected contacts | the book or its index does not exist yet | this is normal on a fresh pod; call `books.ensureDefault` |
 | Fields silently disappearing after `update` | replace semantics | derive from the stored snapshot with `buildUpon { }` |
-| Photo call fails on a large image | the ~1 MB Binder limit on the `client` path | downscale first, or use `api` |
+| A call with a large photo fails | the limit of 1 MB through Solid Share | make the picture smaller first |
 | `findByWebId` is slow | it scans every contact | use it once, on demand — never in a list or a search box |
 
 ## Under the hood
@@ -433,8 +454,7 @@ three interlinked documents at its root.
 ```
 
 New books are allocated under the framework root: `CONTACTS_DIRECTORY_SUFFIX` is
-`DATA_MODULE_ROOT + "contacts/"`
-(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/contacts/Constants.kt:8`).
+`DATA_MODULE_ROOT + "contacts/"`.
 Books are found through the type index, never through the path, so pods that registered a book
 under the older `{storage}contacts/` root keep working untouched — the same
 [no-relocation decision](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision)
@@ -443,14 +463,11 @@ the toolkit makes for every module.
 The document names keep SolidOS's `.ttl` convention because the layout is SolidOS's, but the
 module creates its documents as `application/ld+json` and lets the server negotiate the
 representation. An update keeps the syntax of the read. The excerpts below render the exact quads
-the codecs write, pinned by
-`Shared/src/commonTest/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDFDataTest.kt`
-and `api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`,
-as Turtle for readability.
+the codecs write, as Turtle for readability. The tests `ContactRDFDataTest` and `ContactEngineTest` pin them.
 
 #### The book root
 
-From the fixture in `ContactEngineTest.kt:61` (identical to what `AddressBookEngine.createBook`
+From the fixture in `ContactEngineTest` (identical to what `AddressBookEngine.createBook`
 writes):
 
 ```turtle
@@ -467,8 +484,7 @@ writes):
 ```
 
 `people.ttl` holds one row per contact — the membership triple plus a cached type and display
-name, so a list renders without fetching every contact document
-(`Shared/.../shared/rdf/contacts/NameEmailIndexRDF.kt:49`). Note the direction the module writes:
+name, so a list renders without fetching every contact document. Note the direction the module writes:
 the *book* is the subject of `vcard:inAddressBook`. `groups.ttl` is the same pattern with
 `vcard:includesGroup`.
 
@@ -483,7 +499,7 @@ the *book* is the subject of `vcard:inAddressBook`. `groups.ttl` is the same pat
 
 #### A contact
 
-The maximal contact from `ContactRDFDataTest.kt:31` (a fixture that predates the `datamodule/`
+The maximal contact from `ContactRDFDataTest` (a fixture that predates the `datamodule/`
 root — discovery does not care), exactly as `ContactRDF.setContactData` writes it:
 
 ```turtle
@@ -550,22 +566,21 @@ _:url1 a vcard:Homepage ; vcard:value <https://jane.example> .
 
 That is the full coverage the model round-trips — `ContactRDFDataTest` asserts this snapshot
 survives both an in-memory rewrite and a serialize-parse wire trip. The write forms worth
-knowing, all in
-`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/ContactRDF.kt`:
+knowing, all in `ContactRDF`:
 
 | Property | Stored form |
 |---|---|
-| Structured name | Fragment node `{document}#name`, not a blank node (`ContactRDF.kt:152`) |
-| Phones | `_:phone{n}` typed `Cell/Home/Work/Fax/Pager/Voice/Text/Video/TextPhone`; value normalized to a real `tel:` IRI — RFC 3966 visual separators stripped, the rest percent-encoded (`ContactRDF.kt:313`) |
+| Structured name | Fragment node `{document}#name`, not a blank node |
+| Phones | `_:phone{n}` typed `Cell/Home/Work/Fax/Pager/Voice/Text/Video/TextPhone`; value normalized to a real `tel:` IRI — RFC 3966 visual separators stripped, the rest percent-encoded |
 | Emails | `_:email{n}` typed `Home/Work`; value a `mailto:` IRI |
 | Instant messaging | `_:im{n}` typed `Home/Work`; handle kept verbatim — schemes vary too much to normalize |
 | Addresses | `_:addr{n}`, always `vcard:Address` plus `Home/Work` when classified; six postal parts |
 | URLs | `_:url{n}` typed `Home/Work/Homepage/WebId/PublicId`; the value is an IRI object, unlike the literal `vcard:value` of phones and emails |
 | Dates | `bday`/`anniversary` verbatim, typed `xsd:dateTime` when the value contains a `T`, `xsd:date` otherwise |
 | Gender | One of the five ontology classes as an IRI, never a literal |
-| Geo | Direct IRI object per the TR; a bare `lat,lng` gains the `geo:` scheme on write; a foreign entry on a value node still reads (`ContactRDF.kt:517`) |
+| Geo | Direct IRI object per the TR; a bare `lat,lng` gains the `geo:` scheme on write; a foreign entry on a value node still reads |
 | Languages | `_:lang{n}` carrying `vcard:language` BCP-47 tags; list order carries vCard `PREF` order |
-| UID | An IRI: absolute IRIs verbatim, anything else wrapped `urn:uid:{percent-encoded}` so the object is always valid; unwrapped on read (`ContactRDF.kt:484`) |
+| UID | An IRI: absolute IRIs verbatim, anything else wrapped `urn:uid:{percent-encoded}` so the object is always valid; unwrapped on read |
 
 Two compatibility rules run through all of it: entries of type `OTHER` are written **without** a
 type triple, byte-compatible with older writers, and untyped or unrecognized foreign nodes read
@@ -578,7 +593,6 @@ back as `OTHER` instead of being dropped. Blank-node labels are counter-based (`
 <summary>The public surface in full</summary>
 
 `SolidContactsDataModule`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/SolidContactsDataModule.kt:19`)
 is a facade over three role interfaces, obtained via `getInstance(authenticator)` or
 `getInstance(resourceManager)`:
 
@@ -590,7 +604,7 @@ is a facade over three role interfaces, obtained via `getInstance(authenticator)
 
 Everything returns `SolidResult<T>`. The writable state of a contact is one immutable snapshot,
 `ContactData`, built with the `contactData {}` DSL and derived with `buildUpon {}`
-(`Shared/.../shared/model/contacts/ContactData.kt:109`) — typed phones, emails, IMs, addresses
+— typed phones, emails, IMs, addresses
 and URLs, plus every scalar in the coverage table. Reads return `SolidContact` (uri, etag,
 modified, photoUri, data); listings carry lightweight `Contact(uri, name)` summaries straight
 from the cached index names, and `AddressBook` bundles the root's title with both summary lists.
@@ -598,16 +612,15 @@ from the cached index names, and `AddressBook` bundles the root's title with bot
 — with two library-managed exceptions: the photo link is preserved (managed only through
 `setPhoto`/`removePhoto`) and a `null` uid carries the stored UID forward rather than clearing it.
 `create` requires the data to resolve to *some* display name — `effectiveFullName()` falls back
-through name parts, nickname, first email, first phone (`ContactData.kt:89`) — and assigns
+through name parts, nickname, first email, first phone — and assigns
 `urn:uuid:{contactId}` when no uid is supplied. `findByWebId` scans every book for a
 WebId-typed URL at a cost of one fetch per contact; its KDoc says O(books × contacts) and means
 it — it exists for duplicate-checking a scanned profile, not for hot paths.
 
-`ContactStore` is also the module's `ShareableEntityStore<SolidContact>` implementation
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/datamodule/ShareableEntityStore.kt`):
+`ContactStore` is also the module's `ShareableEntityStore<SolidContact>` implementation:
 `entityTypeIri` is `vcard:Individual`, and `shareTarget` maps a contact URI to its `Person/{uuid}/`
-container (`ContactStore.kt:31`) so one grant covers the document and its photo.
-`publicShareTarget` returns `null` unconditionally (`ContactStore.kt:38`): **contacts are never
+container so one grant covers the document and its photo.
+`publicShareTarget` returns `null` unconditionally: **contacts are never
 shared publicly, and that is a decision**, made at the contract level rather than left to UI
 policy. An anyone-with-the-link grant would disclose a document about a third person to an
 unbounded audience, and unlike a ticket — whose public form is its self-contained `.pkpass`
@@ -622,7 +635,7 @@ access. Shares of contacts are always person-to-person grants.
 #### Bootstrapping a book
 
 `AddressBookEngine.createBook`
-(`api/.../datamodule/contacts/implementation/AddressBookEngine.kt:137`) is the part the toolkit
+is the part the toolkit
 does not do for contacts, because a book is three documents, not one:
 
 1. `ensureContainer` creates `{storage}datamodule/contacts/{uuid}/` bottom-up (the storage root
@@ -634,15 +647,14 @@ does not do for contacts, because a book is three documents, not one:
 3. `TypeIndexResolver.addInstance` registers the root in the private (default) or public type
    index for `vcard:AddressBook`.
 
-`ensureDefault` (`AddressBookEngine.kt:103`) returns the first private-index book or creates one
-titled "Contacts"; `ensureContainer` (`AddressBookEngine.kt:31`) just provisions
+`ensureDefault` returns the first private-index book or creates one
+titled "Contacts"; `ensureContainer` just provisions
 `{storage}datamodule/contacts/` and returns the (possibly empty) book list, so a consumer can call
 it on every read of an unprovisioned pod without failing.
 
 #### Creating a contact with a photo
 
-`ContactEngine.create` (`api/.../implementation/ContactEngine.kt:67`) then `setPhoto`
-(`ContactEngine.kt:151`):
+`ContactEngine.create` then `setPhoto`:
 
 1. A UUID is minted and `{book}Person/{uuid}/` created (`ensureContainer`, which also provisions
    the intermediate `Person/` on servers that do not auto-create parents).
@@ -656,15 +668,16 @@ it on every read of an unprovisioned pod without failing.
    tolerantly afterwards.
 
 Renames ripple: when an `update` changes the display name, `ContactsPodAccess.refreshCachedName`
-(`ContactsPodAccess.kt:55`) rewrites the cached `vcard:fn` in the people index and in every group
+rewrites the cached `vcard:fn` in the people index and in every group
 document of the book, each under CAS.
 
 #### Deleting a contact and its group memberships
 
-`ContactEngine.delete` (`ContactEngine.kt:126`) runs strictly in this order:
+`ContactEngine.delete` runs strictly in this order:
 
 1. Read the contact once, best-effort, so the removed entity can be returned.
-2. `deleteTolerant` the whole `Person/{uuid}/` container — document and photo in one stroke.
+2. `deleteTolerant` the whole `Person/{uuid}/` container — document and photo in one stroke. When the
+   container also has the files of other contacts, only the document and the photo of this contact go.
    If this fails, the call fails **here**, and the index row survives to keep the contact
    discoverable (pinned by `ContactEngineTest`).
 3. Remove the people-index row under CAS.
@@ -678,7 +691,7 @@ and the data still findable.
 #### Finding a contact inside a shared container
 
 A receiver granted someone's `Person/{uuid}/` container calls
-`contacts.findInContainer(ownerWebId, containerUri)` (`ContactEngine.kt:39`), which is the
+`contacts.findInContainer(ownerWebId, containerUri)`, which is the
 toolkit's `findEntityInContainer` parameterized with document name `index.ttl`, fragment `#this`
 and type `vcard:Individual`: membership is listed, the conventional name wins when present
 (followed by a typed re-read), otherwise every member document is scanned for a subject typed
@@ -692,15 +705,14 @@ path.
 
 - **A partially written or foreign book root does not crash.** `AddressBookRDF.getOwner`,
   `getTitle`, `getNameEmailIndex` and `getGroupsIndex` all return `null` when the triple is
-  absent (`Shared/.../shared/rdf/contacts/AddressBookRDF.kt:39`), and every caller treats absence
-  as empty: `readBook` substitutes empty index codecs (`AddressBookEngine.kt:124`), `fetchAll`
-  returns an empty list (`ContactEngine.kt:230`), and the index-update helpers silently skip a
-  book that declares no index (`ContactsPodAccess.kt:76`). These reads used to be non-null and a
+  absent, and every caller treats absence
+  as empty: `readBook` substitutes empty index codecs, `fetchAll`
+  returns an empty list, and the index-update helpers silently skip a
+  book that declares no index. These reads used to be non-null and a
   book root missing its links crashed the listing; the null path is now pinned explicitly by
   `AddressBookRDFTest`.
 - **A missing people index means "no contacts", not an error.** `contacts.list` returns empty
-  when the book or its people index reads `NOT_FOUND` (`ContactsPodAccess.dataOrNullIfMissing`,
-  `ContactsPodAccess.kt:115`) — only genuinely other errors surface. Likewise `books.list`
+  when the book or its people index reads `NOT_FOUND` (`ContactsPodAccess.dataOrNullIfMissing`) — only genuinely other errors surface. Likewise `books.list`
   returns empty lists when a type index is unreadable, and `findByWebId` skips an unreadable book
   instead of sinking the whole lookup, returning a clean `ContactMatch()` miss.
 - **A photo that will not load fails only the photo.** `vcard:hasPhoto` is just a link, so the
@@ -736,19 +748,15 @@ What contacts takes from the [toolkit](../project/adding-a-data-module.md) versu
 The seams a consumer plugs into: `ShareableEntityStore` makes contacts first-class in typed
 entity sharing (the sharing engine threads `vcard:Individual` and the display name as opaque
 strings); the `ContactData` DSL is the write model for every source an app builds (device import,
-`.vcf`, scanned profiles); and the cross-process mirror lives in
-`client/src/main/java/com/erfangholami/androidsolidservices/client/sdk/SolidContactsDataModule.kt`
-for apps consuming the module over IPC. `addressBookUriForContact`
-(`Shared/.../shared/model/contacts/ContactUris.kt:3`) maps a contact URI back to its book root by
-the `Person/` segment, for callers that hold only the contact.
+`.vcf`, scanned profiles); and the module `client` has a `SolidContactsDataModule` with the same three stores
+for apps that go through Solid Share.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/contacts/ContactEngineTest.kt`
-runs all three engines against the shared `inMemoryPod` fixture and pins the decisions: that
+`ContactEngineTest` runs all three engines against the shared `inMemoryPod` fixture and pins the decisions: that
 `create` registers the row in the people index and assigns a `urn:uuid:` uid; that `update`
 refreshes the cached name in the people index *and* in group documents while preserving the photo
 link and a `null`-uid carry-forward; that `delete` cleans index, memberships and the whole
@@ -759,14 +767,13 @@ that a missing people index, book root or type index reads as empty rather than 
 container plus registration, keeping the registration when the container delete fails; and that
 `findInContainer` and the `shareTarget` mapping honor the shareable-entity contract.
 
-`Shared/src/commonTest/kotlin/com/erfangholami/androidsolidservices/shared/rdf/contacts/AddressBookRDFTest.kt`
-pins the codec's failure posture: a book that declares nothing reads as all-null rather than
+`AddressBookRDFTest`, in `contacts-model`, pins the codec's failure posture: a book that declares nothing reads as all-null rather than
 throwing, a fully described book reads every link back, and the legacy `https`
 `dcterms:title` variant still reads.
 
 The full-fidelity round-trip itself — the maximal snapshot surviving rewrite and wire trip, OTHER
 entries written untyped, legacy untyped nodes reading as OTHER, counter-based blank-node labels,
-date datatypes by value shape — is pinned by `ContactRDFDataTest.kt` beside the codec.
+date datatypes by value shape — is pinned by `ContactRDFDataTest` beside the codec.
 
 </details>
 
@@ -785,7 +792,7 @@ date datatypes by value shape — is pinned by `ContactRDFDataTest.kt` beside th
   model mirrors: typed TEL/EMAIL/ADR/IMPP, `GEO` as a `geo:` URI, `LANG` preference order,
   `GENDER` reduced to the ontology's five classes (the RFC's free-text identity component is not
   modeled), `UID` always an IRI. Not implemented: `RELATED` (the vocabulary constant exists at
-  `Shared/.../shared/vocab/VCARD.kt:71`, no codec support), `TZ`, `KEY`, `LOGO`, `SOUND` — none
+  `VCARD.kt`, no codec support), `TZ`, `KEY`, `LOGO`, `SOUND` — none
   of the module's sources (device contacts, `.vcf` files in the wild, scanned profiles) produce
   them and no consumer renders them. Because updates mutate the fetched quad set in place,
   foreign triples using those properties survive a rewrite untouched; they are invisible to

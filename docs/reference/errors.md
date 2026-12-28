@@ -1,101 +1,161 @@
 ---
-title: Error codes
-description: Every exception the client SDK throws, what causes it, and what to do about it.
+title: Errors
+description: Each error of Solid Services on both ways to a pod - what causes it, and what you do about it.
 tags:
   - reference
   - errors
 ---
 
-# Error codes
+# Errors
 
-How failure is reported depends on which library you use:
+How a call tells you about a failure depends on your way to the pod:
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    Calls **throw** a subtype of `SolidException`. The hierarchy is sealed, so a `when` over it is
-    exhaustive.
+    A call **throws** a subtype of `SolidException`. The class is sealed, thus a `when` over it is complete.
 
-=== "API (direct to the pod)"
+    ```kotlin
+    try {
+        val note = resources.read(webId, uri, SolidRDFResource::class.java)
+    } catch (e: SolidException.SolidResourceException.NotPermissionException) {
+        askForMoreAccess()
+    } catch (e: SolidException) {
+        show(e)
+    }
+    ```
 
-    Calls return `SolidResult<T>`. Unwrap with `getOrThrow()` to get the same exceptions, or match
-    on `SolidResult.Failure` to handle them without throwing.
+=== "Direct to the pod"
 
-## The hierarchy
+    A call returns a `SolidResult`. It has a value or a `SolidError`, and it throws nothing.
+
+    ```kotlin
+    when (val result = resources.read<SolidRDFResource>(webId, uri)) {
+        is SolidResult.Success -> show(result.value)
+        is SolidResult.Failure -> when (result.error) {
+            is SolidError.NotFound -> showEmpty()
+            is SolidError.NotAuthenticated -> signInAgain()
+            else -> show(result.error)
+        }
+    }
+    ```
+
+    `getOrThrow()` gives the value, or throws a `SolidResultException`. Its property `error` has the
+    `SolidError`.
+
+!!! tip "The message is for you, and not for the user"
+    The text of an error is in English, and it can have the address of a resource in it. Look at the type or
+    at the `code`, and show a text of your own.
+
+## Through Solid Share: `SolidException`
 
 ```
 SolidException
-├── SolidAppNotFoundException                    — Solid Share is not installed
-├── SolidServiceConnectionException              — the IPC binding failed or dropped
-├── SolidNotLoggedInException                    — no usable session for that WebID
+├── SolidAppNotFoundException            Solid Share is not installed
+├── SolidAppOutdatedException            Solid Share is too old
+├── SolidServiceConnectionException      no connection to Solid Share
+├── SolidNotLoggedInException            no session for this WebID
 ├── SolidResourceException
-│   ├── NotSupportedClassException               — class does not extend RDFResource/NonRDFResource
-│   ├── NotPermissionException                   — no grant for this account, or the call is outside its scope
-│   ├── NullWebIdException                       — no WebID supplied for the call
-│   └── UnknownException                         — unexpected server or protocol error
+│   ├── NotPermissionException           the user did not allow this call
+│   ├── NotSupportedClassException       the type is not known
+│   ├── NullWebIdException               the call had no WebID
+│   └── UnknownException                 all other errors
 └── SolidSharingException
-    ├── AccessDeniedException                    — the pod refused the access change
-    ├── NoInboxException                         — the receiver advertises no inbox
-    ├── InboxUnauthorizedException               — their inbox needs credentials you do not have
-    ├── InboxForbiddenException                  — their inbox refused your post
-    ├── NotificationDeliveryException            — the notification could not be delivered
-    ├── ImpersonationDetectedException           — a notification claimed a sender it cannot prove
-    ├── StaleAclException                        — the ACL changed under a conditional write
-    └── UnsupportedAuthBackendException          — the server speaks neither WAC nor ACP
+    ├── AccessDeniedException            no access to a shared resource
+    ├── NoInboxException                 the receiver has no inbox
+    ├── InboxUnauthorizedException       the inbox of the receiver answered 401
+    ├── InboxForbiddenException          the inbox of the receiver answered 403
+    ├── NotificationDeliveryException    the message did not arrive
+    ├── ImpersonationDetectedException   the sender of a message is false
+    ├── StaleAclException                the access rules changed
+    └── UnsupportedAuthBackendException  the pod cannot do this operation
 ```
 
-## What to do about each
+### Connection and session
 
-### Setup and connection
-
-| Exception | Cause | Fix |
+| Exception | Cause | What to do |
 |---|---|---|
-| `SolidAppNotFoundException` | Solid Share is not on the device, or only the retired Android Solid Services app is; the message says which | offer `Solid.hostInstallIntent(context)`, or switch to the `api` library |
-| `SolidServiceConnectionException` | the binding dropped and did not come back within the timeout, or the host was stopped or updated | the connector rebinds itself; retry the call |
-| `SolidNotLoggedInException` | no usable session for that WebID — signed out, removed in Settings, or expired; the request is refused before it reaches the network (`api` returns `SolidError.NotAuthenticated`) | send the user back through sign-in |
-| `NullWebIdException` | a call was made with no WebID | keep the WebID you got at sign-in and pass it to every call |
+| `SolidAppNotFoundException` | Solid Share is not on the phone, or only the old Android Solid Services app is there | offer `Solid.hostInstallIntent(context)` |
+| `SolidAppOutdatedException` | the user has an old Solid Share, for example 0.5, and your app has `client` 1.0 | offer the same Intent, with the text "Update Solid Share" |
+| `SolidServiceConnectionException` | the connection did not start in ten seconds, or it stopped during the call | do the call again. The client connects again on its own. |
+| `SolidNotLoggedInException` | the account is signed out in Solid Share, or its session is at its end | start the sign-in again |
+| `NullWebIdException` | the call had no WebID | keep the WebID of the sign-in, and give it to each call |
 
 ### Permission
 
-| Exception | Cause | Fix |
+| Exception | Cause | What to do |
 |---|---|---|
-| `NotPermissionException` | the user has not granted your app this account, or the call needs a level or a target the grant does not cover; the message names what is held and what the call needs | launch `AuthorizeWithSolid` with an `AccessRequest` that names what you need — the consent screen is Solid Share's, and the user can narrow or revoke at any time; see [App access](../build/app-access.md) |
-| `AccessDeniedException` | the pod refused the access change you asked for | usually you are not the owner, or the server enforces a policy you cannot override |
-| A bare `403` from a write | signed in, but without write access there | see [Sharing](../build/sharing.md) — the owner has to grant it |
+| `NotPermissionException` | the grant of your app does not include this call. The message names what your app has and what the call needs. | start `AuthorizeWithSolid` with an `AccessRequest` that names what you need. See [App access](../build/app-access.md). |
+| `UnknownException` with `403` in its message | the grant is sufficient, but the pod refused: the user has no access to the resource, or is not its owner | only the owner can change the access |
+| `AccessDeniedException` | the user opened a link to a resource, and the pod gives no access to it | offer to ask the owner: see [Notifications](../build/notifications.md#ask-someone-for-access) |
 
-!!! warning "A failure is not a denial"
-    `probeAccess` throws on anything indeterminate — a 401 blip, a 5xx, a dropped connection —
-    rather than returning `Denied`. Treating those as "no access" hides controls the user is
-    actually allowed to use.
+### All other answers of the pod
 
-### Writes and concurrency
+An answer such as `404` or `412` arrives as an `UnknownException`, with the answer in its message. To see if a
+resource is there, use `exists` or `probeAccess`, and do not look for text in a message.
 
-| Symptom | Cause | Fix |
+## Direct to the pod: `SolidError`
+
+Each `SolidError` has:
+
+- `code`: a value of `SolidErrorCode` that does not change between versions.
+- `message`: a text for you.
+- `httpStatus`: the status of the server, when a server answered.
+- `retryable`: `true` when the same request can succeed later.
+- `cause`: the exception below it, when there is one.
+
+### Answers of a server
+
+| Error | Status | What to do |
 |---|---|---|
-| `412 Precondition Failed` | someone else wrote between your read and your write | re-read, merge or ask the user, then write again |
-| `StaleAclException` | the ACL moved under a conditional access change | re-read the current shares and reapply |
-| `404` on a write | the parent container does not exist | call `ensureContainer` first |
-| `TransactionTooLargeException` | a body over roughly 1 MB crossed Binder | use `writeStream`/`readStream`, which pass a file descriptor instead |
+| `Unauthorized` | 401 | the pod does not accept the session for this resource. If the resource belongs to another person, ask for access. |
+| `Forbidden` | 403 | the user has no access to this resource, or wants to change a share and is not the owner |
+| `NotFound` | 404, 410 | the resource is not there |
+| `MethodNotAllowed` | 405 | the server does not allow this operation here |
+| `Conflict` | 409 | for example, a container with members cannot be deleted |
+| `PreconditionFailed` | 412 | another app changed the resource after you read it. Read it again, put your change into it, and write it. |
+| `RateLimited` | 429 | wait, and try again |
+| `ServerError` | 500 to 599 | try again later |
+| `UnexpectedResponse` | all others | look at `status` |
 
-### Sharing and the inbox
+### No answer, or an answer that is not usable
 
-| Exception | Cause | Fix |
+| Error | Cause |
+|---|---|
+| `NotAuthenticated` | no session for this WebID, or the session is at its end. The library sends no request. Start the sign-in again. |
+| `Network` | no connection to the server |
+| `Timeout` | the server was too slow |
+| `Tls` | the certificate of the server is not correct |
+| `Malformed` | the answer is not correct RDF or JSON. The cause names the line and the column. |
+| `Cancelled` | your app cancelled the coroutine |
+| `Unknown` | all other failures. `cause` has the exception. |
+
+### Access and sharing
+
+| Error | Cause | What to do |
 |---|---|---|
-| `NoInboxException` | the receiver's profile advertises no inbox | the share still works; only the notification cannot be delivered |
-| `InboxUnauthorizedException` / `InboxForbiddenException` | their inbox rejected the post | nothing to fix on your side — treat delivery as best-effort |
-| `NotificationDeliveryException` | delivery failed in transit | the access change already happened; retry the notification only |
-| `ImpersonationDetectedException` | an inbox message claimed a sender it could not prove | drop it — this is the anti-spoofing gate doing its job |
-| `UnsupportedAuthBackendException` | the server speaks neither WAC nor ACP | sharing is not available against that server |
+| `AccessDenied` | the user opened a link to `resourceUri`, and the pod gives no access to it | offer to ask the owner: see [Notifications](../build/notifications.md#ask-someone-for-access) |
+| `AccessIndeterminate` | the library could not find out if the user has access | try again later. Do not show "no access". |
+| `NoInbox` | the receiver has no inbox | the share is there, but the receiver gets no message. Send a link. |
+| `InboxUnauthorized`, `InboxForbidden` | the inbox of the receiver refused the message | the same |
+| `NotificationDelivery` | the message did not arrive | the share is there. You can send the message again. |
+| `ImpersonationDetected` | the sender of a message is not the owner of the resource | ignore the message |
+| `StaleAcl` | another app changed the access rules at the same time | read the shares again, and do the change again |
+| `UnsupportedAuthBackend` | the pod uses neither WAC nor ACP, or it cannot do this operation. An example is a share with a group on a pod with ACP. | select another receiver |
 
-### Content and protocol
+## Errors that are bugs in the app
 
-| Exception | Cause | Fix |
+| What you see | Cause | What to do |
 |---|---|---|
-| `NotSupportedClassException` | the class passed to `read`/`create` extends neither base type | extend `RDFResource` or `NonRDFResource` |
-| `RdfSyntaxException` | the text of an RDF document is not correct | the message names the line and the column; `api` returns it as `SolidError.Malformed` |
-| `UnsupportedRdfFormatException` | the server answered an RDF syntax with no reader, for example RDF/XML | [add a syntax](../project/architecture.md#replace-or-add-a-syntax) |
-| `UnknownException` | anything unclassified | check the message — it carries the server's response |
+| `IllegalArgumentException`: "The library does not know the type …" | the library cannot make an object of your class | see [Read a document as your own type](../build/resources.md#read-a-document-as-your-own-type) |
+| `TransactionTooLargeException` | a large file as one array of bytes, through Solid Share | use `readStream` and `writeStream` |
+| `RdfSyntaxException` | your own text is not correct RDF | the message names the line and the column. See [RDF](../build/rdf.md). |
+| `UnsupportedRdfFormatException` | no installed format has this media type | [add a format](../build/rdf.md#replace-or-add-a-syntax) |
 
-## Server-specific behaviour
+## A failure is not a "no"
 
-Some failures are a particular pod server rather than your code. The ones already handled for you,
-and the ones that are not, are in [Troubleshooting](../project/troubleshooting.md).
+`probeAccess` gives `Denied` only when the pod says so. When the pod gives no clear answer, it fails. Do not
+show "no access" then: the user would lose buttons that they can use.
+
+## The server does something strange?
+
+Pod servers are different. [Troubleshooting](../project/troubleshooting.md) has a list of what we know.

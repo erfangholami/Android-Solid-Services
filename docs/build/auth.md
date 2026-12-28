@@ -9,58 +9,67 @@ tags:
 
 # Sign in & accounts
 
-Everything else on a pod needs a WebID to act as. This is how you get one, keep it, and deal with
-a device that holds more than one.
+Each call to a pod needs a WebID. This page shows how you get one, how you keep it, and what to do when a
+device has more than one.
 
-On the `client` path you write no authentication code at all — the host app, Solid Share, owns the
-login and asks the user what your app may do. On the `api` path you run the OIDC flow yourself and
-the library handles DPoP, nonces and refresh.
+Through Solid Share, you write almost no code for the sign-in: Solid Share has the login, and it asks the
+user what your app can do. Direct to the pod, your app starts the sign-in, and the module `auth` does the
+work: the OpenID Connect flow, the DPoP proofs, the nonces and the refresh of the tokens.
 
-An iOS app always takes the `api` path. The recipes below show the sign-in on Android; the page
-[Use it on iOS](../start/ios.md) shows it on iOS. The rest of this page applies to both platforms.
+An iOS app always goes direct to the pod. The recipes on this page show the sign-in on Android. The page
+[Use it on iOS](../start/ios.md) shows it on iOS. All other parts of this page apply to both platforms.
 
 ## What you can build
 
-- Sign-in that reuses a session the user already has, with no second password prompt.
-- An account switcher, when someone keeps work and personal pods apart.
-- A session that survives app restarts and token expiry without re-prompting.
-- A sign-out that actually ends the relationship rather than just forgetting locally.
+- A sign-in that uses the account that the user already has on the phone.
+- A list of accounts, for a user with a private pod and a pod for work.
+- A session that stays after a restart, and that gets new tokens on its own.
+- A sign-out that also ends the session at the provider.
 
 ## Setup
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    --8<-- "dependency-client.md"
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:client")
+    }
+    ```
 
     ```kotlin
-    import com.erfangholami.androidsolidservices.client.sdk.Solid
+    import com.erfangholami.solidservices.client.Solid
 
     val signIn = Solid.getSignInClient(context)
     ```
 
-=== "API (direct to the pod)"
-
-    --8<-- "dependency-api.md"
-
-    ```kotlin
-    import com.erfangholami.androidsolidservices.api.auth.Authenticator
-
-    val authenticator = Authenticator.getInstance(context)
-    ```
+=== "Direct to the pod"
 
     ```kotlin title="build.gradle.kts"
     android {
         defaultConfig {
+            // The scheme of the address that the browser opens after the sign-in.
             manifestPlaceholders["appAuthRedirectScheme"] = "com.example.yourapp"
         }
     }
+
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:auth")
+    }
+    ```
+
+    ```kotlin
+    import com.erfangholami.solidservices.auth.Authenticator
+
+    val authenticator = Authenticator.getInstance(context)
     ```
 
 ## Recipes
 
 ### Sign a user in
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```{ .kotlin .annotate }
     class MainActivity : ComponentActivity() {
@@ -80,16 +89,16 @@ An iOS app always takes the `api` path. The recipes below show the sign-in on An
     }
     ```
 
-    1. Android requires result contracts to be registered before the activity reaches `STARTED`.
-       Registering later throws.
-    2. What the app asks for. The user sees it on the consent screen and may narrow or widen it;
-       `result.grant` is what they approved. See [App access](app-access.md).
+    1. Android accepts a contract only before the activity starts. A later registration throws an
+       exception.
+    2. What your app asks for. The user sees it on the consent screen, and can change it.
+       `result.grant` is what the user approved. See [App access](app-access.md).
 
-    Your app launches the consent screen from its own foreground, which is why sign-in needs no
-    permission at all. Check `Solid.isHostInstalled(context)` first and offer
-    `Solid.hostInstallIntent(context)` when it is `false`.
+    Your app opens the consent screen from its own screen, thus the sign-in needs no permission of Android.
+    Call `Solid.isHostInstalled(context)` first. When it gives `false`, offer
+    `Solid.hostInstallIntent(context)`.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val (intent, error) = authenticator.createAuthenticationIntent(
@@ -104,33 +113,47 @@ An iOS app always takes the `api` path. The recipes below show the sign-in on An
     val webId = authenticator.submitAuthorizationResponse(result.data)
     ```
 
-    1. Optional but strongly recommended — see the warning below.
+    1. Optional, but use it: see the warning below.
 
     On iOS, one function does all of this: [`signIn`](../start/ios.md#sign-a-user-in) opens the browser
     and gives the WebID.
 
-    !!! danger "Dynamic registration expires"
-        Omit `clientId` and the library registers a client dynamically with the provider. Inrupt
-        discards those after 24 hours, and **the refresh token dies with the registration** — which
-        looks exactly like a session that mysteriously drops once a day. Hosting a
-        [Client ID Document](../reference/client-id-document.md) and passing its URL as `clientId`
-        is the fix.
+    !!! danger "A registration without a client ID ends"
+        Without a `clientId`, the library registers your app at the provider during the sign-in. Inrupt
+        deletes such a registration after 24 hours, and **the refresh token stops with it**. The user then
+        sees a session that ends one time each day. To prevent this, put a
+        [Client ID Document](../reference/client-id-document.md) on your website, and give its address as
+        `clientId`.
 
-### Check whether you are already signed in
+### The sign-in button
 
-Do this before showing a sign-in button, or you will prompt someone who is already authorized.
+The module `compose` has the button "Sign in with Solid" for Jetpack Compose. It needs no other module of this
+library, thus you can use it on both ways:
 
-=== "Client (via Solid Share)"
+```kotlin title="build.gradle.kts"
+implementation("com.erfangholami.solidservices:compose")
+```
+
+```kotlin
+import com.erfangholami.solidservices.compose.SignInButton
+
+SignInButton(onClick = { startSignIn() })
+```
+
+### Look for a session first
+
+Do this before you show the button. If not, you ask a user to sign in who is already signed in.
+
+=== "Through Solid Share"
 
     ```kotlin
     val account = signIn.getAccount(webId)      // suspend; null when this app holds no grant
     if (account != null) proceed(account.webId, account.grant) else startSignIn()
     ```
 
-    The grant is live: the user can narrow it in Solid Share at any time, so read it rather than
-    remembering what you asked for.
+    The user can change the grant in Solid Share at any time. Thus read it each time, and do not store it.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     if (authenticator.isUserAuthorized()) {
@@ -142,28 +165,28 @@ Do this before showing a sign-in button, or you will prompt someone who is alrea
 
 ### Show the connection
 
-On the `client` path every service is a bound service. The calls wait for the binding themselves,
-so nothing has to be collected first; the state is there for UI that wants to show it:
+Through Solid Share, each client has a connection to a service. A call waits for it, thus you do not need to
+wait yourself. The state is there for a screen that shows it:
 
 ```kotlin
 signIn.authServiceConnectionState().collect { connected -> render(connected) }
 ```
 
-The `api` path has no binding at all.
+Direct to the pod, there is no such connection.
 
 ### Handle several accounts
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    The host app owns the account list. Your app receives whichever WebID the user picked at
-    authorization, and passes it to every call.
+    Solid Share has the list of the accounts. Your app gets the WebID that the user selected, and it gives
+    this WebID to each call.
 
     ```kotlin
     val account = signIn.getAccount(webId) ?: return
     resources.readStream(account.webId, uri)     // routed to that account's session
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val all = authenticator.getAllLoggedInProfiles()
@@ -176,11 +199,10 @@ The `api` path has no binding at all.
 
 ### Notice an expired session
 
-Expiry is a **state**, not an error — a profile whose refresh has run out stays in the list,
-flagged, so you can prompt for re-authentication instead of silently losing the user's data. While
-a profile is expired, every request made for it fails fast with `SolidError.NotAuthenticated`
-(`SolidNotLoggedInException` over IPC) and leaves only a breadcrumb in telemetry, so an expired
-account does not flood a crash reporter.
+The end of a session is a **state**, and not an error. The account stays in the list with a mark, thus your app
+can ask the user to sign in again, and no data of the user is lost. Until then, each request for this account
+fails at once with a `SolidError.NotAuthenticated`. Through Solid Share, this is a
+`SolidNotLoggedInException`.
 
 ```kotlin
 authenticator.expiredProfilesFlow.collect { expired ->
@@ -190,16 +212,16 @@ authenticator.expiredProfilesFlow.collect { expired ->
 
 ### Sign out
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     if (signIn.disconnectFromSolid(webId)) returnToSignIn()
     ```
 
-    This revokes **your app's** grant. The user stays signed in to Solid Share, and their other apps
-    are unaffected.
+    This removes the grant of **your app**. The user stays signed in to Solid Share, and their other apps
+    see no change.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
     val (intent, error) = authenticator.getTerminationSessionIntent(
@@ -221,25 +243,25 @@ authenticator.expiredProfilesFlow.collect { expired ->
 sequenceDiagram
     autonumber
     participant App as Your app
-    participant ASS as Solid Share
+    participant Host as Solid Share
     participant IdP as Solid provider
     participant Pod as Solid pod
 
-    App->>ASS: AuthorizeWithSolid.launch(request)
-    Note over ASS: the user picks an account and<br/>approves, narrows or widens the request
-    ASS->>IdP: authorization request (+ Client ID Document), first sign-in only
-    IdP-->>ASS: code, after the user signs in
-    Note over ASS: mints a per-account DPoP key<br/>in the Android Keystore
-    ASS->>IdP: token request + DPoP proof
-    IdP-->>ASS: DPoP-bound access + refresh token
-    Note over ASS: validates the ID token, and the<br/>issuer against the WebID
-    ASS-->>App: Authorized(webId, grant)
+    App->>Host: AuthorizeWithSolid.launch(request)
+    Note over Host: the user picks an account and<br/>approves, narrows or widens the request
+    Host->>IdP: authorization request (+ Client ID Document), first sign-in only
+    IdP-->>Host: code, after the user signs in
+    Note over Host: mints a per-account DPoP key<br/>in the Android Keystore
+    Host->>IdP: token request + DPoP proof
+    IdP-->>Host: DPoP-bound access + refresh token
+    Note over Host: validates the ID token, and the<br/>issuer against the WebID
+    Host-->>App: Authorized(webId, grant)
 
-    App->>ASS: any pod call, with that webId
-    Note over ASS: the grant covers the call, or it fails<br/>with NotPermissionException
-    ASS->>Pod: request + fresh DPoP proof
-    Pod-->>ASS: 200
-    ASS-->>App: result — never a token
+    App->>Host: any pod call, with that webId
+    Note over Host: the grant covers the call, or it fails<br/>with NotPermissionException
+    Host->>Pod: request + fresh DPoP proof
+    Pod-->>Host: 200
+    Host-->>App: result — never a token
 ```
 
 ## Errors you'll hit
@@ -247,7 +269,8 @@ sequenceDiagram
 | What you see | Why | What to do |
 |---|---|---|
 | `SolidNotLoggedInException` | no usable session for that WebID, including one that expired | send the user through sign-in again |
-| `SolidAppNotFoundException` | Solid Share is not installed, or only the retired Android Solid Services app is | offer `Solid.hostInstallIntent(context)`, or use `api` |
+| `SolidAppNotFoundException` | Solid Share is not installed, or only the old Android Solid Services app is | offer `Solid.hostInstallIntent(context)` |
+| `SolidAppOutdatedException` | Solid Share is too old for this version of `client` | ask the user to update Solid Share, with the same intent |
 | `SolidServiceConnectionException` | the binding dropped and did not come back within the timeout | retry; the connector rebinds by itself |
 | `NotPermissionException` | the call is outside what the user granted | ask again with an `AccessRequest` that names what you need — [App access](app-access.md) |
 | A session that dies about once a day | dynamic registration expired — Inrupt drops them after 24h | host a [Client ID Document](../reference/client-id-document.md) and pass `clientId` |
@@ -263,8 +286,8 @@ request carries an access token plus a DPoP proof bound to a key that never leav
 library holds several such identities at once and keeps each one's tokens, keys and profile
 separate.
 
-This is also the part of the library that has cost the most real sessions, so the failure
-behaviour in §5 is the section worth reading twice.
+This is also the part of the library where a fault costs a user the session. Read the part
+**Failure behaviour** below before you change it.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
@@ -293,8 +316,8 @@ somebody else. That is not an optimisation: several identity providers answer an
 read of a third party's profile with 401, so an authenticated fetch is strictly worse.
 
 Everything else lives on the device: tokens, the DPoP key pair, the account list, and each session's
-error state. The keys are in the Android Keystore, or in the Secure Enclave and the Keychain of iOS. The library never publishes a device's key or its
-session state to the pod.
+error state. The keys are in the Android Keystore, or in the Secure Enclave and the Keychain of iOS. The
+library never publishes a device's key or its session state to the pod.
 
 </details>
 
@@ -302,9 +325,8 @@ session state to the pod.
 <summary>Public surface</summary>
 
 
-There are two interfaces. `SolidAccounts`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/auth/SolidAccounts.kt`) has all that
-needs no browser, and it is the same on both platforms. `Authenticator` extends it on each platform and adds
+There are two interfaces in the module `auth`. `SolidAccounts` has all that needs no browser, and it is the
+same on both platforms. `Authenticator` extends it on each platform and adds
 the sign-in. Both initialise **asynchronously**, which shapes how you must call them.
 
 | Member | Notes |
@@ -319,8 +341,8 @@ the sign-in. Both initialise **asynchronously**, which shapes how you must call 
 | `signIn(webId, oidcIssuer, appName, redirectUri, clientId)` | iOS. Opens the browser, waits for the user, returns the WebID |
 | `terminateSession(webId, logoutRedirectUrl)` | iOS. Opens the page that ends the session at the provider |
 | `setActiveWebId`, `removeProfile`, `removeAllProfiles` | Switching and sign-out |
-| `hasValidToken(webId, forceRefresh)` | From [SolidSession]: ensures a usable token, reports availability |
-| `authHeaders(webId, method, uri)` | From [SolidSession]: the token plus a DPoP proof bound to this request |
+| `hasValidToken(webId, forceRefresh)` | From `SolidSession`: ensures a usable token, reports availability |
+| `authHeaders(webId, method, uri)` | From `SolidSession`: the token plus a DPoP proof bound to this request |
 | `updateDPoPNonce(webId, uri, nonce)` | Stores a server-issued DPoP nonce per origin |
 
 Consumers should not call `isUserAuthorized()` synchronously as an initial value at startup: it
@@ -355,16 +377,14 @@ Providers compare it as a string, and a trailing-slash difference is a rejected 
 
 #### The session seam
 
-`SolidAccounts` extends the public `SolidSession`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/auth/SolidSession.kt`): three
-methods — `hasValidToken`, `authHeaders`, `updateDPoPNonce` — that are everything the transport layer
-knows about identity. `SolidHttpClient`, the notification transport and the WebSocket client each take a
+`SolidAccounts` extends the public `SolidSession` of the module `http`: three functions —
+`hasValidToken`, `authHeaders`, `updateDPoPNonce` — that are everything the transport layer knows about
+identity. `SolidHttpClient`, the notification transport and the WebSocket client each take a
 `SolidSession`, never the authenticator. A test thus fakes the whole of auth in three methods.
 
 #### Attaching credentials to a request
 
-Every authenticated request goes through `HttpExchange.authenticated`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/HttpExchange.kt`):
+Every authenticated request goes through `HttpExchange.authenticated` in the module `http`:
 
 1. Build the headers: the access token, plus a DPoP proof signed over this method and URI with
    the origin's current nonce.
@@ -422,9 +442,7 @@ produced a burst; the burst hit provider rate limits; and on providers that revo
 refresh-token family when a token appears to be replayed, the whole session died — from an
 operation that was never supposed to touch the identity provider at all.
 
-`AuthChallenge`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/transport/AuthChallenge.kt`) classifies
-the `WWW-Authenticate` header into four cases:
+`AuthChallenge` classifies the `WWW-Authenticate` header into four cases:
 
 | Case | Recognised by | What happens |
 |---|---|---|
@@ -464,8 +482,8 @@ yet synced.
 
 #### Keystore and store failures
 
-The first two paragraphs are about Android. The DPoP key lives in the Android Keystore, which can drop keys — after certain device state
-changes, the key a session was bound to is simply gone. The library treats a decrypt failure of
+The first two paragraphs are about Android. The DPoP key lives in the Android Keystore, which can drop
+keys — after certain device state changes, the key a session was bound to is simply gone. The library treats a decrypt failure of
 the profile store as transient and strike-counted rather than as corruption, because wiping on the
 first failure turned a recoverable hiccup into a forced re-login for every account.
 
@@ -506,7 +524,7 @@ account is gone rather than patched.
 <summary>Tests</summary>
 
 
-`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/transport/AuthChallengeTest.kt` is the
+`AuthChallengeTest` is the
 file to read before changing refresh behaviour, because it encodes decisions rather than mechanics:
 
 - a nonce challenge is not an expiry;

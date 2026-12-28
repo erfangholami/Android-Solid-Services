@@ -1,159 +1,238 @@
 ---
-title: Upgrade guide
-description: The route from any older version to 0.8.1, for both the client and the api library.
+title: Upgrade to 1.0.0
+description: The way from Android Solid Services 0.8 or older to Solid Services 1.0.0 - new names, new modules, a script that does most of the work, and the versions that fit together.
 ---
 
-# Upgrade guide
+# Upgrade to 1.0.0
 
-This page is the route. [Releases](releases.md) is the detail: each version there lists what
-changed and why. Find the version you are on below, then work down the page — every section above
-yours applies to you as well.
+**Android Solid Services is now Solid Services.** Version 1.0.0 has a new name, new modules and support for iOS.
+Your code stays nearly the same. The names of the packages and of the artifacts change, and a script changes them
+for you.
 
-The project is pre-1.0 and unstable. Versions do not carry deprecated members: a removal happens in
-the release that replaces it, and consumers update. See the
-[contributing guide](contributing.md) for the policy.
-
-!!! tip "Which library are you on?"
-    `client` reaches the pod through Solid Share, so its upgrades also involve the host app.
-    `api` holds the credentials itself and talks to the pod directly, so nothing about the host
-    applies to it. [Client or API?](../start/client-or-api.md) explains the split.
-
-## Build requirements
-
-Every jump to 0.8.1 needs these, whichever library you use.
-
-| Setting | Value | If you get it wrong |
+| | Before | Now |
 |---|---|---|
-| `compileSdk` | 37 | The build stops: *"requires libraries and applications that depend on it to compile against version 37 or later"* |
-| `minSdk` | 26 | The manifest merger fails |
-| `targetSdk` | yours | — |
-| Java/Kotlin target | 17 or newer | Class-file version errors |
+| Name | Android Solid Services | Solid Services |
+| Maven group and packages | `com.erfangholami.androidsolidservices` | `com.erfangholami.solidservices` |
+| Artifacts | `client`, `api`, `host`, `shared` | [19 modules](../reference/modules.md) and a BOM: take only those that you need |
+| Platforms | Android | Android and iOS |
 
-`compileSdk` decides which APIs you may call, not which devices you reach, so raising it costs you
-no users.
+This page starts at version 0.8. If your version is older, read [From 0.7 or older](#from-07-or-older) first. The
+page [Releases](releases.md) has the complete list of changes.
 
-If you use Hilt, or any other KSP or kapt processor that reads Kotlin metadata, update it too. Hilt
-below 2.60 stops with *"Provided Metadata instance has version 2.4.0, while maximum supported
-version is 2.3.0"* against classes built by Kotlin 2.3. Use Hilt 2.60.1 and `androidx.hilt` 1.4.0 or
-newer.
+## Which versions fit together
 
-## `client` and the host move together
+An app with `client` and Solid Share talk to each other. With 1.0.0, the names of their messages change. Thus both
+must have the new version.
 
-The IPC contract is versioned by what is on both sides of the binder, not by your app alone. An app
-and the host it talks to must be a matched pair.
-
-| `client` | Host app | Works |
+| Your app | The app that holds the accounts | Works |
 |---|---|---|
-| ≤ 0.7.2 | Android Solid Services 0.7.2 | yes |
-| ≤ 0.7.2 | Solid Share | no |
-| ≥ 0.8.0 | Solid Share ≥ 0.5.0 | yes |
-| ≥ 0.8.0 | Android Solid Services 0.7.2 | no — `SolidAppNotFoundException` |
+| `client` 1.0 | a Solid Share with `host` 1.0 | yes |
+| `client` 1.0 | Solid Share 0.5 (`host` 0.8) | no: `SolidAppOutdatedException` |
+| `client` 0.8 | a Solid Share with `host` 1.0 | no: `SolidServiceConnectionException` after ten seconds |
+| `client` 0.8 | Solid Share 0.5 (`host` 0.8) | yes |
+| `client` 0.7 or older | the Android Solid Services app 0.7.2 | yes |
 
-!!! warning "The Android Solid Services app stopped at 0.7.2"
-    That is its last release. From 0.8.0 the app that holds the accounts and hosts the services is
-    [Solid Share](https://solidshare.app). Tell your users to install it. See
-    [Install Solid Share](../start/install-app.md).
+!!! warning "Release your app after Solid Share"
+    Publish your app with `client` 1.0 when a Solid Share with `host` 1.0 is in the store. A user with an old Solid
+    Share gets a `SolidAppOutdatedException`. Show the text "Update Solid Share" then, with the Intent from
+    `Solid.hostInstallIntent(context)`.
 
-## From 0.8.0
+An app that signs in itself does not use Solid Share, thus this table is not important for it.
 
-A version bump, and nothing else. The only reason to make it is that a host cannot read your app's
-name or icon until you do: it lists your app by its package and shows a live grant as "not
-installed". `client` 0.8.1 exports an inert marker service the host matches in its own `<queries>`,
-which restores the lookup. You add nothing to your manifest and reference nothing in code.
+## Upgrade an app
 
-## From 0.7.x
+### 1. Prepare
 
-One release to cross, and it is the largest one for a `client` app: the host changes and grants
-gain a scope. `api` consumers cross it with a version bump and the build requirements above.
+1. Commit your work. The script changes many files.
+2. Use `compileSdk` 37 and `minSdk` 26 or higher, and Java 17 or newer.
+3. If your build uses Hilt, use Hilt 2.60.1 and `androidx.hilt` 1.4.0 or newer. An older version cannot read classes
+   of the current Kotlin.
 
-Follow the seven steps in [Migrating from 0.7](releases.md#migrating-from-07). In short:
+### 2. Change the names
 
-- Ask for a scope. `AuthorizeWithSolid` takes an `AccessRequest`; ask for the least you need, and
-  read what the user approved from `SolidSignInResult.Authorized.grant`.
-- Handle a refusal. `NotPermissionException` now means "outside the granted scope", and its message
-  names what the app holds and what the call needs.
-- `getAccount` and `disconnectFromSolid` are `suspend`; `getInstance(context, hasInstalled…)` is
-  `getInstance(context)`.
-- `requestLogin` is gone, with the overlay-permission error that went with it.
+Get the script [migrate-to-1.0.0.py](migrate-to-1.0.0.py). It needs only Python 3. It uses no network, and it changes
+only files in the folder of your project.
 
-[App access](../build/app-access.md) is the reference for what every verb requires.
+```sh
+python3 migrate-to-1.0.0.py path/to/your/project           # shows the changes
+python3 migrate-to-1.0.0.py path/to/your/project --write   # writes them
+```
 
-## From 0.6.x
+The script changes the names in Kotlin, Java, XML and R8 files. At the end, it tells you:
 
-Add the 0.7.0 rewrite. It is source- **and** wire-breaking, so your app and the host had to be
-updated as a pair even then.
+- the places that you must change by hand
+- the lines in your build files that name the old artifacts
+- the artifacts that your code needs now
 
-- **Contacts is three role stores.** `contacts.books`, `contacts.contacts` and `contacts.groups`
-  replace the flat surface. `NewContact` and `FullContact` are gone: build a `ContactData` with
-  `contactData { }`, derive one with `buildUpon { }`, and read a `SolidContact` whose fields live
-  under `.data`.
-- **`ContactStore.update` replaces, it does not merge.** Properties absent from the snapshot are
-  removed, so derive from the stored contact rather than building a fresh one.
-- **`getAccount(webId)`** takes the WebID it asks about.
-- **`ExceptionsErrorCode` moved** from `shared.error` to `shared.result`.
-- **`SettingTypeIndex` lost its address-book helpers**, and `SharingManager.getShareDeepLink`
-  changed signature.
-- **Data modules allocate under `{storage}datamodule/`.** Existing pods are not relocated:
-  discovery follows the type-index registration, so anything registered under the older root keeps
-  working where it is.
+### 3. Change your build files
 
-## From 0.5.x
+Use the artifacts from the list of the script:
 
-Add the 0.6.0 reshape of the result and URI model. Both are source-breaking and both touch every
-call site that talks to the library.
-
-- **One result type.** Every API returns `SolidResult<T>` carrying a typed `SolidError` with a
-  machine-readable code, in place of six historical error idioms.
-- **String IRIs replace `java.net.URI`** across the public API. Pass plain identifier strings and
-  let the library encode at its own boundary; do not wrap a URL before a call.
-- `Profile` became `SolidAccount`, tickets arrived behind a `TicketStore` facade, and
-  `ContactStore.getAll` became `list`.
-
-## From 0.4.x and earlier
-
-Add the rename in 0.4.1. The artifacts and the packages both changed.
-
-| Old coordinate | New coordinate |
-|---|---|
-| `com.pondersource.solidandroidclient:solidandroidclient` | `com.erfangholami.androidsolidservices:client` |
-| `com.pondersource.solidandroidapi:solidandroidapi` | `com.erfangholami.androidsolidservices:api` |
-| `com.pondersource.shared:shared` | `com.erfangholami.androidsolidservices:shared` |
-
-Source packages moved the same way — `com.pondersource.solidandroidclient.*` becomes
-`com.erfangholami.androidsolidservices.client.*`, and `com.pondersource.shared.*` becomes
-`com.erfangholami.androidsolidservices.shared.*`. If you consume the libraries from Maven Central,
-this changes your `import` lines only. If you build this project from source, the module folders
-moved too (`SolidAndroidApi/` → `api/`, `SolidAndroidClient/` → `client/`).
-
-A jump this long is best done in two commits: raise `compileSdk` and your annotation processors
-first, which the old artifact still tolerates, then swap the coordinate and fix the call sites.
-That keeps each commit buildable.
-
-## What your users see
-
-Grants do not carry across from the Android Solid Services app, because the old ones had no scope
-to carry. Every user installs Solid Share, signs in, and approves your app again the first time it
-asks. Plan for that first launch: check the host is there, explain what you need, and ask.
-
-```kotlin
-if (!Solid.isHostInstalled(context)) {
-    startActivity(Solid.hostInstallIntent(context))   // the store, or solidshare.app
+```kotlin title="build.gradle.kts"
+dependencies {
+    --8<-- "bom.kts"
+    implementation("com.erfangholami.solidservices:client")   // for example
 }
 ```
 
-The Client ID Document at `client.jsonld` stays hosted, so an installed 0.7.2 app keeps signing in
-until its users move.
+| Your code uses | Before | Now |
+|---|---|---|
+| Solid Share | `client` | `client` |
+| the sign-in button | `client` | `compose` |
+| a sign-in of its own | `api` | `auth` |
+| files, containers, documents, access rules | `api` | `resources` |
+| shares and their notifications | `api` | `sharing` |
+| the inbox and live updates | `api` | `notifications` |
+| contacts | `api` | `contacts` |
+| tickets | `api` | `tickets` |
+| the services for other apps | `host` | `host` |
+| only the types | `shared` | `core`, `sharing-model`, `contacts-model`, `tickets-model` |
 
-## Checklist
+[Choose your modules](../start/modules.md) helps you to find the correct ones.
 
-- [ ] `compileSdk = 37`, `minSdk = 26`
-- [ ] Annotation processors updated (Hilt 2.60.1+)
-- [ ] Coordinate is `com.erfangholami.androidsolidservices:client` (or `api`, or `host`) at `0.8.1`
-- [ ] `Solid.isHostInstalled` checked before sign-in
-- [ ] `AuthorizeWithSolid` carries an `AccessRequest` for the least you need
-- [ ] `NotPermissionException` handled as a scope refusal, not as a failure
-- [ ] Suspend `getAccount` / `disconnectFromSolid` call sites updated
-- [ ] Your release build tested against Solid Share from the store, not a local build
+### 4. Change the rest by hand
 
-If something on this page does not match what you see,
+Build your app. Most apps are ready now. If not, look here:
+
+=== "Your app uses `client`"
+
+    | What changed | What to do |
+    |---|---|
+    | `SignInButton` is in the module `compose` | add this artifact |
+    | `SolidAppOutdatedException` is new | add it to each `when` that has all types of `SolidException` |
+    | `Solid.isHostInstalled` gives `false` for an old Solid Share | nothing: offer the install Intent, as before |
+    | `AuthorizeWithSolid` gives a failure when there is no usable Solid Share | handle `SolidSignInResult.Failed`. Before, the start of the activity threw an exception. |
+    | `client` does not bring Compose and AppAuth any more | add them to your own dependencies, if your code uses them |
+    | `Solid` is an `object` | in Java, write `Solid.INSTANCE` in place of `Solid.Companion` |
+
+=== "Your app uses `api`"
+
+    | What changed | What to do |
+    |---|---|
+    | `SharingException` is gone | read the `SolidError` of the result: [Errors](../reference/errors.md) has the types |
+    | The parameter `auth` of `getInstance` is now `session` | change the name, if you write it. You still give your `Authenticator`. |
+    | `encodeUri` and `encodeUriString` are gone | use `encodeIri`. It takes and gives a `String`. |
+    | `IriUtils.toUriOrNull` is gone | use `Iri.parse` of `rdf-core`, or `java.net.URI` in your own code |
+    | `addressBookUriForContact` is gone | keep the address of the book next to the contact |
+    | `getEntity()` of an RDF resource writes the format of `getContentType()` | look at the content type first. Before, the text was always JSON-LD. |
+    | `RDFResource.parseJsonLd` has no parameter `i18nDirection` | remove the argument. The function does not use the network: a document with an unknown remote context gives an `RdfDocumentRequiredException`. |
+    | The constructors with a `Parcel` are gone | read the parent with its `CREATOR`, and copy the values |
+    | `StreamingResource` is an `AutoCloseable` | nothing, if you use it with `use { }` |
+    | `SolidNonRDFResource.getCreatedTime` is gone | it was always empty |
+    | A malformed address gives `SolidError.Malformed` | remove the `catch` for `IllegalArgumentException` |
+    | The errors of a sign-in have the class `OidcException` | change the filters of your crash reports, if they name `AuthorizationException` of AppAuth |
+
+=== "Your app uses `host`"
+
+    | What changed | What to do |
+    |---|---|
+    | The actions of the services have new names | the script changes them in your manifest |
+    | `host` needs no R8 rule | remove the rules for the library, Titanium, `jakarta.json` and JJWT |
+    | An app with `client` 0.8 cannot connect | tell the developers of these apps to update |
+
+### 5. Test
+
+Test the release build of your app, because R8 changes only this one. Use the Solid Share from the store, and not a
+build of your own.
+
+## What your users see
+
+- **They stay signed in.** An app with `auth` reads the sessions that `api` 0.8 wrote.
+- **The apps keep their access.** Solid Share reads the access that the user gave to other apps before.
+- **Nothing on the pod changes.** All documents, containers and shares stay as they are.
+
+## All packages, old and new { #packages }
+
+The script knows this table. You need it only when you change a name by hand.
+
+??? note "Show the table"
+
+    The common part is not in the table: `com.erfangholami.androidsolidservices.` at the left side, and
+    `com.erfangholami.solidservices.` at the right side.
+
+    | Before | Now |
+    |---|---|
+    | `api.auth` | `auth`. `SolidSession` is in `http`. |
+    | `api.resource` | `resources`. `StreamingResource` is in `http`. |
+    | `api.sharing` | `sharing` |
+    | `api.notifications` | `sharing.notifications`. `NotificationTransport` and `RawNotification` are in `notifications`. |
+    | `api.datamodule` | `datamodule` |
+    | `api.datamodule.contacts` | `contacts` |
+    | `api.datamodule.tickets` | `tickets` |
+    | `client`, `client.sdk` | `client` |
+    | `client.ui` | `compose` |
+    | `host.…` | `host.…` |
+    | `shared.host`, `shared.ipc`, `shared.model.auth` | `ipc` |
+    | `shared.model.grant` | `ipc.grant` |
+    | `shared.model.datamodule` | `datamodule`. `DataModuleId` is in `ipc.grant`. |
+    | `shared.model.profile` | `auth`. `WebId` is in `core.profile`. |
+    | `shared.model.resource` | `core.resource`. `AccessProbe` is in `core.access`, and `RdfQuad` is in `rdf`. |
+    | `shared.model.access` | `core.access` |
+    | `shared.model.typeindex` | `core.typeindex` |
+    | `shared.model.sharing` | `sharing.model`. `ShareMode` and `ShareReceiver` are in `core.access`. |
+    | `shared.model.contacts` | `contacts.model`. The names of files and containers are in `contacts`. |
+    | `shared.model.tickets` | `tickets.model`. The names of files and containers are in `tickets`. |
+    | `shared.rdf.patch` | `core.rdf` |
+    | `shared.rdf.sharing` | `sharing.model.rdf` |
+    | `shared.rdf.contacts` | `contacts.model.rdf` |
+    | `shared.rdf.tickets` | `tickets.model.rdf` |
+    | `shared.result` | `core.result`. `ExceptionsErrorCode` is in `ipc`. |
+    | `shared.http` | `core.http` |
+    | `shared.telemetry` | `core.telemetry` |
+    | `shared.util` | `core.util` |
+    | `shared.vocab` | `core.vocab`. The vocabularies of the shares are in `sharing.model`. |
+
+## From 0.7 or older
+
+Do the steps of your version first, and of each version after it. Use the names of the old version there: the script
+changes them at the end.
+
+??? note "From 0.7"
+
+    This is the largest step for an app with `client`, because the app that holds the accounts changes. Before, it was
+    the Android Solid Services app. From 0.8, it is [Solid Share](https://solidshare.app). Your users install Solid
+    Share, sign in, and approve your app again. [Migrating from 0.7](releases.md#migrating-from-07) has all steps:
+
+    - Ask for the access that you need: `AuthorizeWithSolid` takes an `AccessRequest`. Read the approved access from
+      `SolidSignInResult.Authorized.grant`.
+    - `NotPermissionException` now means "your app did not get this access".
+    - `getAccount` and `disconnectFromSolid` are `suspend` functions.
+    - `getInstance(context, hasInstalled…)` is `getInstance(context)`.
+    - `requestLogin` is gone.
+
+??? note "From 0.6"
+
+    - **Contacts have three parts**: `contacts.books`, `contacts.contacts` and `contacts.groups`. `NewContact` and
+      `FullContact` are gone. Make a `ContactData` with `contactData { }`, or change one with `buildUpon { }`.
+    - **`ContactStore.update` replaces the contact.** It removes each value that is not in your `ContactData`. Thus
+      start with the contact from the pod.
+    - **`getAccount(webId)`** has the WebID as its parameter.
+    - **New data is in the folder `datamodule/` of the pod.** Old data stays at its place, and the library finds it
+      there.
+
+??? note "From 0.5"
+
+    - **All functions give a `SolidResult<T>`** with a typed `SolidError`.
+    - **All addresses are a `String`**, and not a `java.net.URI`. Give the address as it is: the library encodes it.
+    - `Profile` is `SolidAccount`, the tickets are behind `TicketStore`, and `ContactStore.getAll` is `list`.
+
+??? note "From 0.4 or older"
+
+    The names changed one time before, with 0.4.1. Change them to the names of 0.8, and then use the script:
+
+    | Before | In 0.8 |
+    |---|---|
+    | `com.pondersource.solidandroidclient` | `com.erfangholami.androidsolidservices.client` |
+    | `com.pondersource.solidandroidapi` | `com.erfangholami.androidsolidservices.api` |
+    | `com.pondersource.shared` | `com.erfangholami.androidsolidservices.shared` |
+
+    First raise `compileSdk` and update Hilt, and commit this. Your app still builds with the old library then. Change
+    the names after that.
+
+## Versions from now on
+
+The project uses [Semantic Versioning](https://semver.org). A version 1.x does not break your code, and a version with
+an incompatible change is 2.0. Declarations with the annotation `@InternalSolidApi` are not a part of this promise.
+
+Do you see something that is not on this page? Please
 [open an issue](https://github.com/erfangholami/Android-Solid-Services/issues).

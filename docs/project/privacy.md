@@ -1,63 +1,62 @@
+---
+title: Privacy
+description: What the libraries do with the data of a user - they collect nothing, and they send data only to the pod of the user.
+---
+
 # Privacy
 
-_Last updated: 14th September 2026_
+_Last updated: 28th December 2026_
 
-This page is about the **libraries** in this repository — `client`, `api`, `host` and `shared`.
-They are compiled into other people's applications and are not an app you can install.
+This page is about the **libraries** of Solid Services. They are a part of the apps of other people, and you cannot
+install them as an app.
 
-The short version: **the libraries collect nothing and transmit nothing on their own.** Pod data
-travels between the device and the pod provider the user chose. This project operates no servers
-and holds no copy of it.
+In short: **the libraries collect nothing, and they send nothing to us.** The data goes from the device to the pod
+that the user selected, and back. This project has no servers, and it has no copy of the data.
 
 !!! info "Looking for the app's privacy policy?"
-    The host app is [Solid Share](https://solidshare.app), and it has its own policy at
-    [solidshare.app/privacy](https://solidshare.app/privacy). The Android Solid Services app, which
-    this page used to cover, was discontinued at 0.7.2.
+    The app is [Solid Share](https://solidshare.app), and it has its own policy at
+    [solidshare.app/privacy](https://solidshare.app/privacy). The Android Solid Services app, which this page
+    also covered in the past, ended with version 0.7.2.
 
 ## What the libraries never collect
 
-- **Pod contents** — contacts, resources, tickets, files or anything else stored in a pod.
-- **WebIDs or pod addresses.**
-- **Credentials.** Sign-in happens through the user's pod provider using Solid-OIDC. The password
-  is entered on the provider's site.
-- **Contacts, location, photos, or files** from the device.
+- **The data on the pod**: contacts, tickets, files and all other resources.
+- **WebIDs and addresses of pods.**
+- **Passwords.** The user signs in on the page of the pod provider. The app never sees the password.
+- **Contacts, photos, files or the location** from the device.
 
-Access tokens stay on the device, encrypted with AES-256-GCM under a key held in the Android
-Keystore. They are sent to the pod provider to authorise requests, and to no one else.
+The tokens of a session stay on the device. On Android, the library encrypts them with AES-256-GCM, and the key is in
+the Android Keystore. On iOS, they are in the Keychain. The library sends them only to the provider and to the pod.
 
-## Diagnostics are the host's decision
+## Reports are the decision of the app
 
-The libraries emit through `Telemetry`, a small interface in `shared.telemetry`. Until a host
-application calls `Telemetry.install(...)`, the sink is a no-op and nothing is gathered, recorded
-or sent. The libraries carry no monitoring dependency of any kind — no Crashlytics, no Analytics,
-no third-party SDK.
+The libraries have an interface for reports, `Telemetry` in the module `core`. Until an app calls
+`Telemetry.install(…)`, this interface does nothing: it collects nothing, writes nothing and sends nothing. The
+libraries contain no monitoring product, for example no Crashlytics and no Analytics.
 
-If you are building an app on these libraries, whatever you install is yours: reports go to your
-backend, under your privacy policy, and nothing reaches this project. [Telemetry](../build/telemetry.md)
-covers what is emitted and how to install a sink.
+If you install something there, the reports go to your server, and your privacy policy applies. Nothing comes to this
+project. The page [Telemetry](../build/telemetry.md) shows what is in a report.
 
-Where a host does collect, two rules are built into what the libraries emit:
+Two rules are a part of the library, for each app:
 
-- **Network spans report the origin only** — `scheme://host[:port]`. A pod URL's path names the
-  user's containers and resources, so paths and query strings never leave the process.
-- **No WebIDs, tokens or refresh-token fingerprints** are ever attached as attributes.
+- **A report about a request has only the server**, for example `https://alice.example`. The path of an address can
+  have the names of the files of a user, thus it is never in a report.
+- **A report has no WebID and no token**, and no part of a token.
 
-## What an app grant means for privacy
+## The access of an app
 
-On the `client` path, an app reaches the pod only within the grant its user approved: a level on
-the whole pod, on named folders, or on a data module. The host checks every call against it, and
-the user can narrow or revoke it at any time. See [App access](../build/app-access.md).
+Through Solid Share, an app has only the access that the user approved: a level for the complete pod, for some
+folders, or for the contacts or the tickets. Solid Share checks each call. The user can change or remove the access at
+each time. See [App access](../build/app-access.md).
 
-On the `api` path there is no such boundary — the app holds the credentials itself, and can do
-whatever the account can do.
+An app that signs in itself has the complete access of the account. There is no such check.
 
-## Who else is involved
+## Who else has a part in this
 
-- **The user's pod provider**, whom they choose. Their data lives there, under that provider's
-  privacy policy.
-- **The host application**, whoever publishes it, for anything it collects.
+- **The pod provider.** The user selects it, and the data is there. The privacy policy of the provider applies.
+- **The publisher of an app**, for all that the app collects.
 
-This project sells no data and shares none.
+This project sells no data, and it gives no data to other people.
 
 ## Contact
 

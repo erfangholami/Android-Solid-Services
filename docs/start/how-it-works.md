@@ -1,249 +1,236 @@
-# How It Works
-
-This page walks through how the SDK works at runtime — from a user signing in to a third-party app reading a pod resource. Understanding this helps you build apps that integrate correctly and handle edge cases gracefully.
-
+---
+title: How it works
+description: What happens between a call of your app and the pod - the two ways, the sign-in, the tokens, the grants, sharing and the inbox.
 ---
 
-## The Three-Layer Model
+# How it works
 
-```mermaid
-graph TD
-    subgraph "Your device"
-        A["Third-party app<br/>(uses client)"]
-        B["Solid Share<br/>(host app)"]
-    end
-    C["Solid Pod Server<br/>(CSS, ESS, etc.)"]
-    D["OpenID Provider<br/>(identity server)"]
+This page shows what happens at run time. You do not need it for your first app, but it explains most
+surprises.
 
-    A -- "AIDL IPC\n(resource / contacts calls)" --> B
-    B -- "HTTPS + DPoP/Bearer\n(authenticated requests)" --> C
-    B -- "OIDC auth flow\n(login / token refresh)" --> D
-```
+## The two ways
 
-Your app **never talks directly to the pod**. It calls the host app, Solid Share, over Android IPC (AIDL), which holds the tokens and makes all authenticated HTTP requests on its behalf.
-
-This design has three benefits:
-
-- **Single sign-in** — the user signs in once; every app on the device reuses the same session.
-- **Credential isolation** — access tokens never leave the host process; third-party apps cannot exfiltrate them.
-- **Scoped access** — the host checks every verb against what the user granted that app, so an app that asked for one folder cannot read the rest of the pod.
-
----
-
-## Authentication Flow
-
-The login flow runs once per Solid account, inside Solid Share. It orchestrates the full OpenID Connect exchange, adding DPoP token binding when the provider supports it:
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant App as Your App
-    participant ASS as Solid Share
-    participant Browser
-    participant IDP as OpenID Provider
-    participant Pod as Solid Pod
-
-    App->>ASS: launch AuthorizeWithSolid(request)
-    ASS->>User: Show the account list and what the app asks for
-    User->>ASS: Approve, or narrow it first
-    ASS->>IDP: Fetch OIDC discovery doc<br/>(from WebID → issuer)
-    ASS->>Browser: Open authorization URL
-    Browser->>User: Show IDP login page
-    User->>Browser: Enter credentials
-    Browser->>ASS: Redirect with auth code
-    ASS->>IDP: Exchange code → access + refresh tokens
-    IDP-->>ASS: Tokens (DPoP-bound when supported, else Bearer)
-    ASS->>Pod: First pod request (HEAD /profile)
-    Pod-->>ASS: 200 OK
-    ASS-->>App: Authorized(webId, grant)
-```
-
-After login, the host stores the tokens (access + refresh) in an **encrypted-at-rest** DataStore — AES-256-GCM under an Android Keystore key — so the persisted session is unreadable off-device. When DPoP is in use, each account also has **its own DPoP key pair** held by the host, so a stolen token is useless without the private key.
-
-!!! tip "Stable client identity (0.5.0)"
-    By default the host registers a client dynamically with each OpenID Provider. You can instead point the login at a hosted **Solid-OIDC Client ID Document** (a stable `client_id` URL) so registration never expires and the consent screen shows your app's real name. See [Using a Client ID Document](../reference/client-id-document.md).
-
----
-
-## DPoP or Bearer: How Requests Are Authenticated
-
-The SDK does not force DPoP. It **negotiates** the token-binding scheme from the OpenID Provider's
-discovery document and uses whichever the server supports:
-
-- **DPoP ([Demonstration of Proof-of-Possession](https://datatracker.ietf.org/doc/html/rfc9449))** —
-  preferred, and used whenever the provider advertises it (`dpop_signing_alg_values_supported`). Every
-  request then carries two headers:
-
-    | Header | Content |
-    |--------|---------|
-    | `Authorization: DPoP <token>` | The access token issued by the IDP |
-    | `DPoP: <proof>` | A short-lived JWT, signed with a private key generated at first launch, binding the token to this specific request (method + URI + timestamp) |
-
-    If the server returns a `DPoP-Nonce` header, the next proof carries it — preventing
-    replay attacks.
-
-- **Bearer tokens** — the fallback when the provider does not advertise DPoP. Requests carry a plain
-  `Authorization: Bearer <token>` header and no proof.
-
-This negotiation happens automatically; your app doesn't need to know which scheme is in effect.
-
----
-
-## IPC: How Your App Calls the Host
-
-The `client` library binds to five Android services inside Solid Share — sign-in, resources, data modules, sharing and notifications. It binds them **by intent action** inside the host's package, so the host is free to name and move its own classes:
-
-```mermaid
-sequenceDiagram
-    participant App as Your App
-    participant Client as client
-    participant Binder as Solid Share binder
-    participant RM as SolidResourceManager
-    participant Pod as Solid Pod
-
-    App->>Client: Solid.getResourceClient(context)
-    App->>Client: resourceClient.read(url, MyNote::class.java)
-    Client->>Binder: bindService(ACTION_RESOURCES)
-    Binder-->>Client: onServiceConnected
-    Client->>Binder: AIDL call: read(url, className)
-    Note over Binder: checks the app's grant:<br/>a read needs View on that resource
-    Binder->>RM: resourceManager.read(webId, uri, clazz)
-    RM->>Pod: GET /data/note.ttl<br/>Authorization: DPoP …<br/>DPoP: <proof>
-    Pod-->>RM: 200 OK  (Turtle body)
-    RM-->>Binder: SolidResult.Success(note)
-    Binder-->>Client: AIDL callback: onResult(note)
-    Client-->>App: returns MyNote
-```
-
-Binding is asynchronous, but every call waits for it, so there is nothing to collect first. The `Flow<Boolean>` connection state is there for UI that wants to show it. A call that the grant does not cover fails with `NotPermissionException` before any HTTP request is made — see [App access](../build/app-access.md).
-
----
-
-## Multi-Account Routing
-
-The host manages several signed-in Solid accounts at once, and the client library passes the target WebID on every call so the host can route the request to the correct token set.
-
-```mermaid
-sequenceDiagram
-    participant App as Your App
-    participant ASS as Solid Share
-    participant Pod1 as pod.example.org
-    participant Pod2 as another.pod.net
-
-    App->>ASS: read(webId="alice@pod.example.org", url)
-    ASS->>Pod1: GET /data/file.ttl<br/>(token for alice)
-
-    App->>ASS: read(webId="bob@another.pod.net", url)
-    ASS->>Pod2: GET /data/other.ttl<br/>(token for bob)
-```
-
-Persist the WebID after login: `signInClient.getAccount(webId)?.webId`, or take it straight from
-`SolidSignInResult.Authorized`. Pass it on every subsequent call.
-
----
-
-## Resource Operations: What Happens Under the Hood
-
-When your app calls `resourceClient.read(url, clazz)`, the host:
-
-1. Checks the calling app's grant covers a read of that resource, and refuses with `NotPermissionException` if not.
-2. Looks up the access token for the given WebID.
-3. Refreshes it if expired (using the stored refresh token, plus a fresh DPoP proof when DPoP is in use).
-4. Issues a `GET` with the negotiated auth headers — `Authorization: DPoP` + a `DPoP` proof, or a plain `Authorization: Bearer`.
-5. Parses the response body (Turtle, JSON-LD, or raw bytes) into your data class.
-6. Returns `SolidResult.Success(value)` or `SolidResult.Failure(error)` — never throws.
-
-For `update()` and `patch()`, passing an `ifMatch` ETag from a prior `head()` or `read()` adds conditional write protection: the server rejects the write with `412 Precondition Failed` if someone else changed the resource since you last read it.
-
----
-
-## Direct API Mode (no host app)
-
-If you use `api` directly (no host app), the flow is the same — but your app owns the auth state, and nothing scopes what it may do:
+**Through Solid Share**, your app never talks to the pod. It calls Solid Share over Android IPC, and Solid
+Share makes the request.
 
 ```mermaid
 graph LR
-    A["Your App"] -- "direct HTTPS + DPoP/Bearer" --> B["Solid Pod"]
-    A -- "OIDC" --> C["OpenID Provider"]
+    subgraph phone ["The phone"]
+        A["Your app<br/>(client)"]
+        B["Solid Share<br/>(host)"]
+    end
+    C["Pod server"]
+    D["OpenID provider"]
+
+    A -- "IPC (AIDL)" --> B
+    B -- "HTTPS with proofs" --> C
+    B -- "sign-in, new tokens" --> D
 ```
 
-You call `Authenticator.getInstance(context)` and manage the token lifecycle yourself. Use this when you want a fully self-contained app, or when Solid Share cannot be a prerequisite.
+- **One sign-in.** The user signs in one time, and all Solid apps on the phone use this account.
+- **No token in your app.** The tokens and the keys do not leave Solid Share.
+- **Access with limits.** Solid Share checks each call against what the user gave to your app.
 
----
+**Direct to the pod**, your app holds the session. The code for the pod is the same in both cases: Solid
+Share is built on the same modules.
 
-## Access Grant Flow
+```mermaid
+graph LR
+    A["Your app<br/>(auth, resources, …)"] -- "HTTPS with proofs" --> B["Pod server"]
+    A -- "sign-in, new tokens" --> C["OpenID provider"]
+```
 
-Before a third-party app can touch a pod, the host requires an explicit grant from the user — and the grant says *what* and *where*, not just *yes*:
+## The sign-in
+
+Through Solid Share, your app opens one screen, and Solid Share does the rest:
 
 ```mermaid
 sequenceDiagram
-    participant App as Third-party App
-    participant ASS as Solid Share
+    actor User
+    participant App as Your app
+    participant Host as Solid Share
+    participant Browser
+    participant IdP as OpenID provider
+    participant Pod as Pod server
+
+    App->>Host: AuthorizeWithSolid(request)
+    Host->>User: The accounts, and what the app asks for
+    opt No account yet
+        Host->>IdP: Read the configuration of the provider
+        Host->>Browser: Open the page for the sign-in
+        User->>Browser: Name and password
+        Browser->>Host: Code
+        Host->>IdP: Code and proof
+        IdP-->>Host: Tokens that belong to the key of this account
+        Host->>Pod: Read the WebID document
+    end
+    User->>Host: Approve, or change the access first
+    Host-->>App: Authorized(webId, grant)
+```
+
+Direct to the pod, your app does the part between `Host`, the browser and the provider. The module `auth`
+has the code for it.
+
+The session stays after a restart. On Android, it is in a file that is encrypted with a key of the Android
+Keystore (AES-256-GCM). On iOS, it is in the Keychain.
+
+!!! tip "Give your app a stable identity"
+    Without a client ID, the library registers your app at the provider during each new sign-in. Some
+    providers delete such a registration after a day, and the session ends with it. A
+    [Client ID Document](../reference/client-id-document.md) prevents this, and the user then sees the name
+    of your app at the provider.
+
+## Proofs and tokens
+
+A stolen token must be useless. Therefore the library uses
+[DPoP](https://datatracker.ietf.org/doc/html/rfc9449) with each provider that supports it. Each account has
+a key of its own, and this key cannot leave the device. Each request has two headers:
+
+| Header | Content |
+|---|---|
+| `Authorization: DPoP <token>` | the access token of the provider |
+| `DPoP: <proof>` | a small signed text, for only this request: its method, its address and its time |
+
+A server can ask for a nonce in the proof. The library then sends the request again with it.
+
+A provider without DPoP gives a normal Bearer token. The library sends it without a proof. Your app does
+not see the difference.
+
+## A call through Solid Share
+
+`client` binds to five services of Solid Share: sign-in, resources, data modules, sharing and
+notifications. It finds each of them by the action of an intent, inside the package of Solid Share.
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Client as client
+    participant Host as Solid Share
+    participant Pod as Pod server
+
+    App->>Client: resources.read(webId, uri, NoteRDF::class.java)
+    Client->>Host: Bind to the service, if there is no connection
+    Client->>Host: The call
+    Note over Host: The grant of your app must cover<br/>a read of this resource.
+    Host->>Pod: GET with token and proof
+    Pod-->>Host: The document (Turtle)
+    Host-->>Client: The resource
+    Client-->>App: NoteRDF
+```
+
+Each call waits for the connection, thus you do not need to wait for it yourself. A call that the grant
+does not cover fails with a `NotPermissionException`, and Solid Share sends no request. See
+[App access](../build/app-access.md).
+
+## More than one account
+
+A user can have more than one account, for example a private pod and a pod for work. Each call has a WebID as
+its first argument, and this WebID selects the session.
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Lib as Solid Share, or the library
+    participant Pod1 as alice.pod.example
+    participant Pod2 as bob.pod.example
+
+    App->>Lib: read(webId of Alice, uri)
+    Lib->>Pod1: GET with the session of Alice
+    App->>Lib: read(webId of Bob, uri)
+    Lib->>Pod2: GET with the session of Bob
+```
+
+Keep the WebID that you get from the sign-in, and give it to each call.
+
+## A request, step by step
+
+For each request, the library does these steps:
+
+1. It gets a new access token when the old one ends soon. More than one call can wait for the same refresh.
+2. It adds the headers for the token and the proof.
+3. It sends the request, and it follows a redirect itself. The credentials go only to the server of the
+   first address.
+4. It sends the request again when the server asks for a nonce, or when it says that the token is too old.
+5. It reads the answer. An RDF document can be Turtle, JSON-LD, N-Triples or N-Quads.
+6. It gives you a value, or a problem with a type. It does not throw an exception for a problem of the
+   server. (`client` changes the problem into a `SolidException`, because an answer of a service has no other
+   form.)
+
+A write can have a condition. You give the ETag of your last read to `ifMatch`, and the server refuses the
+write when another app changed the resource in the meantime.
+
+## The access of your app
+
+Before your app gets something from a pod, the user must agree. The agreement tells **what** and **where**,
+and it is not only a "yes":
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Host as Solid Share
     actor User
 
-    App->>ASS: launch AuthorizeWithSolid(AccessRequest)
-    ASS->>User: "App X wants Edit on notes/ in your pod"
-    alt User approves
-        User->>ASS: Pick an account, narrow the scope if they like
-        ASS->>ASS: Persist the AppGrant in DataStore
-        ASS-->>App: Authorized(webId, grant)
-    else User dismisses
-        User->>ASS: Tap outside / back
-        ASS-->>App: Dismissed
+    App->>Host: AuthorizeWithSolid(AccessRequest)
+    Host->>User: "This app wants Edit on notes/ in your pod"
+    alt The user agrees
+        User->>Host: Selects an account, and can reduce the access
+        Host->>Host: Stores the grant on this phone
+        Host-->>App: Authorized(webId, grant)
+    else The user closes the screen
+        Host-->>App: Dismissed
     end
 ```
 
-Grants are stored per app and shown in Solid Share's Apps tab, where the user can narrow or revoke them at any time. Your app can revoke its own with `disconnectFromSolid()`. Every subsequent IPC call is checked against the stored grant; see [App access](../build/app-access.md) for what each verb needs.
+The user sees all grants on the tab **Apps** of Solid Share, and can reduce or remove them there. Your app can
+remove its own with `disconnectFromSolid(webId)`.
 
----
+An app that goes direct to the pod has no such limit. It can do all that the account can do.
 
-## Sharing & Access Control
+## Sharing with other people
 
-The SDK can also share pod resources with **other people** — distinct from the app grants above,
-which are about which apps may act for you. A share writes an authorization onto the resource's
-access control so the receiver's own credentials let them reach it:
+The access of an app and the access of a person are two different things. When a user shares a resource, the
+library writes a rule into the access control of the pod. The other person then uses their own account to
+read the resource, with any Solid app.
 
-- **Backend** — Web Access Control (WAC, `.acl`) or Access Control Policy (ACP, `.acr`). The SDK detects
-  which the pod uses from the resource's advertised authorization links and writes the right one.
-- **Modes** — **View** (`acl:Read`), **Add** (`acl:Read` + `acl:Append`), or **Edit** (`acl:Read` +
-  `acl:Write`). WAC has no mode subsumption, so the implied modes are written explicitly and folded
-  back into one logical level per receiver when listed.
-- **Receivers** — a single WebID, a `vcard:Group` (members inherit), or the public.
-- **Containers** — sharing a container uses `acl:default` so its members inherit the access.
-- **Index** — the SDK keeps a private `given_shares.ttl` / `received_shares.ttl` pair under
-  `/solidshare/` so a user can list what they've shared and received without re-walking the pod; it
-  can be rebuilt from the pod's own ACLs.
-- **Links** — a share can be handed off out-of-band as an `https://solidshare.app/s…` App Link or QR
-  code; opening it adds the resource to the receiver's "shared with me" list after verifying access.
+- **Two systems.** A pod uses Web Access Control (`.acl`) or Access Control Policy (`.acr`). The library
+  finds out which one, and it writes the correct one.
+- **Three levels.** **View** reads. **Add** also makes new resources in a folder. **Edit** also changes and
+  deletes.
+- **Who gets access.** One person by their WebID, a group, or everybody.
+- **Folders.** The access to a folder is also the access to all in it.
+- **A list on the pod.** The library keeps the shares in two private files, below `solidshare/` in the pod.
+  Thus an app can list them without a search through the complete pod. It can make the lists again from the
+  rules.
+- **Links.** A share link or a QR code brings a share to a person who is not in your contacts.
 
-## Notifications Inbox
+[Sharing](../build/sharing.md) has the details.
 
-Sharing across pods is coordinated through each user's [Linked Data Notifications](https://www.w3.org/TR/ldn/)
-(LDN) inbox. The inbox is advertised on the WebID — or, where the WebID document is read-only as
-on Inrupt, in the extended profile, which is then made publicly readable — and granted **public
-append-but-not-read**: anyone can POST a notification, but only the owner can read it. A sender
-that finds no advertised inbox falls back to `{storage}inbox/`, the container `ensureInbox()`
-provisions. The flow is **pull-only** — apps poll the inbox (e.g. a 15-minute background worker)
-rather than holding a push connection.
+## The inbox
+
+Two pods tell each other about a share through an inbox
+([Linked Data Notifications](https://www.w3.org/TR/ldn/)). Everybody can put a message into the inbox of a
+person, but only the owner can read it.
 
 ```mermaid
 sequenceDiagram
-    actor Requester
-    participant RInbox as Requester inbox
-    participant OInbox as Owner inbox
-    actor Owner
+    actor Bob
+    participant BInbox as Inbox of Bob
+    participant AInbox as Inbox of Alice
+    actor Alice
 
-    Requester->>OInbox: AccessRequest (resource, requested mode)
-    Owner->>OInbox: listRequests()  (poll)
-    alt Owner approves
-        Owner->>Owner: write share authorization to the resource ACL
-        Owner->>RInbox: as:Accept (granted mode)
-    else Owner declines
-        Owner->>RInbox: as:Reject (reason)
+    Bob->>AInbox: "May I read this resource?"
+    Alice->>AInbox: Reads the requests
+    alt Alice agrees
+        Alice->>Alice: Writes the rule for Bob
+        Alice->>BInbox: "Yes, View"
+    else Alice does not agree
+        Alice->>BInbox: "No", with a reason
     end
-    Requester->>RInbox: listNotifications()  (poll)
+    Bob->>BInbox: Reads the messages
 ```
 
-An owner can also push access proactively (`as:Offer`) and later withdraw it (`as:Undo`); the
-receiver's next poll updates their received-shares list. Senders are verified cross-pod by reading
-their WebID profile anonymously, so a notification can't spoof who it came from.
+The sender of a message can write any name into it. Therefore the library checks each message before your app
+sees it: the person who offers a resource must be its owner.
+
+Nothing tells your app about a new message. Read the inbox when the user opens your app, and from time to
+time in the background. [Notifications](../build/notifications.md) has an example.

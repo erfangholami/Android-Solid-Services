@@ -1,6 +1,6 @@
 ---
 title: Access control
-description: What the pod actually enforces — WAC and ACP, the modes they grant, and how to check what a user may do.
+description: What the pod enforces - WAC and ACP, their access modes, and how to find out what a user can do.
 tags:
   - access control
   - wac
@@ -9,19 +9,21 @@ tags:
 
 # Access control
 
-[Sharing](sharing.md) is the API you call. This is what the pod does underneath, and it is worth
-knowing because the two access-control systems in the Solid ecosystem behave differently and your
-users' servers will not all speak the same one.
+Your app changes the access with the functions on the page [Sharing](sharing.md). This page tells what the pod
+does with them. Solid has two systems for access control, and pod servers use one or the other.
 
-The library picks the backend per resource and writes whichever the server understands, so you do
-not branch on it. What you do need is the modes, and how to check them before offering an action.
+The library finds out which system a resource uses, and it writes the correct rules. Your code is the same for
+both. You need to know the modes, and how to ask what a user can do before you show a button.
+
+Reading of the access is in the module `resources`, and changes of the access are in `sharing`. Through Solid
+Share, both are in `client`.
 
 ## What you can build
 
-- UI that shows the right controls: edit for those who may edit, read-only for those who may not.
-- A drop-box — others can add, but cannot read what is already there.
-- Confidence that "revoke" really revoked, by reading the ACL rather than your own index.
-- Recovery when a resource's ACL loses its owner and becomes unmanageable.
+- A screen with the correct buttons: "Edit" only for a user who can edit.
+- A folder where other people can add files, but cannot change them.
+- A screen that shows who has access, directly from the rules of the pod.
+- A repair for a resource whose owner lost the control.
 
 ## The modes
 
@@ -31,12 +33,12 @@ not branch on it. What you do need is the modes, and how to check them before of
 | `APPEND` | Add | create new members, without reading or changing existing ones |
 | `WRITE` | Edit | read, change and delete |
 
-Granting one writes the modes it implies — Add is Read + Append, Edit is Read + Write — because
-partial sets behave inconsistently between servers. Reading them back collapses to a single
-logical mode per receiver.
+The library writes all modes that belong together: Add is Read and Append, Edit is Read and Write. If not, some
+servers let a person write a file that the person cannot read. When you read the access, you get one mode for
+each receiver.
 
-**Control** is the fourth WAC mode and the library never grants it. It lets the holder rewrite the
-ACL itself, which means granting away the ability to revoke.
+**Control** is a fourth mode, and the library gives it to nobody. A person with this mode can change the rules,
+and can thus take the access from the owner.
 
 ## Recipes
 
@@ -52,11 +54,12 @@ when (val probe = resources.probeAccess(webId, uri)) {
 }
 ```
 
-This reads the server's `WAC-Allow` header — the pod's own answer, not a guess from your index.
+The answer comes from the pod itself, from the header `WAC-Allow`. Direct to the pod, the call gives a
+`SolidResult`: use `getOrThrow()`.
 
-!!! danger "A failure is not a denial"
-    A 401 blip, a 5xx or a dropped connection **throws**. It does not come back as `Denied`.
-    Treating an error as "no access" is how apps hide controls the user is entitled to.
+!!! danger "A failure is not a "no""
+    When the connection stops, or when the server has a problem, the call fails. It does not give `Denied`. Do
+    not show "no access" then: the user would lose buttons that they can use.
 
 ### Read who actually has access
 
@@ -64,8 +67,8 @@ This reads the server's `WAC-Allow` header — the pod's own answer, not a guess
 val live = sharing.getGivenSharesForResource(webId, uri)
 ```
 
-Straight from the resource's ACL, bypassing the index. This is the authoritative answer, and the
-one to show on a screen where the user is auditing access.
+The answer comes from the rules of the pod, and not from the list of shares. Use it on a screen where the user
+checks who has access.
 
 ### Make something private again
 
@@ -73,7 +76,9 @@ one to show on a screen where the user is auditing access.
 sharing.makePrivate(webId, uri)
 ```
 
-Strips every share in one call, leaving the resource owner-only.
+On a pod with WAC, this removes all shares, and only the owner has access. On a pod with ACP, it only makes sure
+that the owner has access, because the document can have rules of the server. Use `revokeShare` for each
+receiver there.
 
 ### Repair a resource that lost its owner
 
@@ -81,9 +86,9 @@ Strips every share in one call, leaving the resource owner-only.
 sharing.repairOwnerControl(webId, uri)
 ```
 
-If an ACL was written elsewhere without the owner's `acl:Control`, nobody can change access any
-more — including the owner. This re-asserts it. The library refuses to write an ACL that would
-cause this in the first place, but resources touched by other tools can arrive in that state.
+Another program can write rules without the mode `Control` for the owner. Then nobody can change the access, also
+not the owner. This call puts the mode back. It works only while the server still lets the owner write the
+rules. The library itself never writes such rules.
 
 ### Know which backend a server uses
 
@@ -97,39 +102,39 @@ You rarely need to, but it explains behaviour differences:
 | Inheritance | a container's ACL defaults down to members | policies matched per resource |
 | Creating rules | PUT the `.acl` | the endpoint refuses PUT-to-create; policies are patched |
 
-The library probes the resource and uses whichever it finds. A server that offers neither raises
-`UnsupportedAuthBackendException`.
+The library looks at the resource and uses the system that it finds. If there is none, the call fails with
+`SolidError.UnsupportedAuthBackend`.
 
 ## How it flows
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SDK as SDK
+    participant Lib as sharing
     participant Pod as Pod server
 
-    SDK->>Pod: HEAD resource
-    Pod-->>SDK: Link rel="acl"; WAC-Allow: user="read write"
+    Lib->>Pod: HEAD resource
+    Pod-->>Lib: Link rel="acl"; WAC-Allow: user="read write"
     alt the link is a sidecar on the same origin, and its name does not end with .acr
-        Note over SDK: WAC
-        SDK->>Pod: PUT .acl with the implied modes
+        Note over Lib: WAC
+        Lib->>Pod: PUT .acl with the implied modes
     else the link ends with .acr, or points at an authorization origin
-        Note over SDK: ACP
-        SDK->>Pod: PATCH the ACR's policies
+        Note over Lib: ACP
+        Lib->>Pod: PATCH the ACR's policies
     end
-    Pod-->>SDK: 205
+    Pod-->>Lib: 205
 ```
 
 ## Errors you'll hit
 
 | What you see | Why | What to do |
 |---|---|---|
-| `UnsupportedAuthBackendException` | the server offers neither WAC nor ACP | access control is unavailable there |
-| `AccessDeniedException` | you lack `acl:Control` on the resource | only the owner can change access |
-| `StaleAclException` | the ACL changed under a conditional write | re-read and reapply |
-| `403` where your index says you have access | the ACL was changed outside your app | `getGivenSharesForResource` for the truth, then refresh |
-| Nobody can change access, not even the owner | the ACL lost its owner `Control` | `repairOwnerControl` |
-| A grant "worked" but the receiver cannot read | only a partial mode set was written by another tool | re-grant; this library always writes implied modes |
+| `UnsupportedAuthBackend` | the server has neither WAC nor ACP, or the receiver is a group on a pod with ACP | you cannot share there, or select a person |
+| `Forbidden` | the user does not have the mode `Control` for the resource | only the owner can change the access |
+| `StaleAcl` | another app changed the rules at the same time | read them again, and do the change again |
+| `403`, but the list of shares says that the user has access | another app changed the rules | `getGivenSharesForResource` gives the truth |
+| Nobody can change the access, also not the owner | the rules do not have `Control` for the owner | `repairOwnerControl` |
+| The receiver can write but cannot read | another program wrote only a part of the modes | share it again with this library |
 
 ## Under the hood
 
@@ -137,8 +142,7 @@ Every share the library creates ends life as an edit to an access-control docume
 pod. Two mechanisms exist in the wild for that document — Web Access Control, where a `.acl`
 sidecar carries `acl:Authorization` rules, and Access Control Policy, where an Access Control
 Resource (ACR) carries policies and matchers — and the library implements both behind one internal
-interface, `AccessBackend`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/access/AccessBackend.kt:7`). The
+interface, `AccessBackend` in the module `resources`. The
 sharing engine speaks five verbs — grant, revoke, list, make owner-only, reclaim owner control —
 and never knows which dialect it is writing. Which backend answers is decided per resource, from
 how the server advertises the document, not per pod and not by configuration.
@@ -155,8 +159,7 @@ below are exactly what the backends write; the documents go over the wire as
 #### WAC — the `.acl` sidecar
 
 A grant is one `acl:Authorization` per receiver, minted as `#share-{uuid}` on the ACL's own URI,
-next to the `#owner` rule the backend re-asserts on every write
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/access/WacBackend.kt:61` and `:328`).
+next to the `#owner` rule the backend re-asserts on every write.
 This is a container's ACL after sharing it with Bob at View level and opening it publicly for
 Append (the LDN-inbox pattern):
 
@@ -187,17 +190,15 @@ Append (the LDN-inbox pattern):
 ```
 
 The public form is `acl:agentClass foaf:Agent` — `ShareReceiver.Public.toRdfSubject()` resolves to
-the `foaf:Agent` IRI
-(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/vocab/Solid.kt:69`). The
+the `foaf:Agent` IRI. The
 container-inheritance form is `acl:default`: a rule on a container carries both `acl:accessTo` and
 `acl:default` naming the container itself, so members inherit; a rule on a plain resource carries
-`acl:accessTo` only (`WacBackend.kt:61`). Group grants use `acl:agentGroup` with the group's URI.
+`acl:accessTo` only. Group grants use `acl:agentGroup` with the group's URI.
 
 #### ACP — the ACR
 
 A grant is a chain of three fragments minted with one shared UUID suffix — access control, policy,
-matcher — appended by `AcpBackend.appendPolicy`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/access/AcpBackend.kt:300`). The same
+matcher — appended by `AcpBackend.appendPolicy`. The same
 container shared with Bob at Edit level:
 
 ```turtle
@@ -224,9 +225,9 @@ container shared with Bob at Edit level:
     acp:agent <https://bob.pod/profile/card#me> .
 ```
 
-The public form is `acp:agent acp:PublicAgent` on the matcher (`AcpBackend.kt:334`). The
+The public form is `acp:agent acp:PublicAgent` on the matcher. The
 container-inheritance form is the ACR linking the same access control through **both**
-`acp:accessControl` and `acp:memberAccessControl` (`AcpBackend.kt:314`), so the policy applies to
+`acp:accessControl` and `acp:memberAccessControl`, so the policy applies to
 the container and transitively to its members. `acp:allow` values are the WAC mode IRIs — ACP
 reuses them, so `ShareMode` maps identically on both backends. An owner self-control chain uses
 the same shape with suffix `owner-{uuid}` and `acp:allow acl:Read, acl:Write, acl:Control`.
@@ -237,18 +238,17 @@ the same shape with suffix `owner-{uuid}` and `acp:allow acl:Read, acl:Write, ac
 <summary>Public surface</summary>
 
 
-Apps never see `AccessBackend`. The verbs surface on `SharingManager`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/SharingManager.kt`), which
+Apps never see `AccessBackend`. The verbs surface on `SharingManager`, which
 also maintains the bookkeeping indexes and notifications documented in [Sharing](sharing.md):
 
 | Verb | Backend effect |
 |---|---|
-| `createShare(webId, resourceUri, mode, receiver, …)` (`:173`) | `grant` — one authorization/policy per receiver, prior grant to the same receiver replaced |
-| `updateShare(…)` (`:198`) | `grant` with the new mode; the pair's old rule is dropped first, so widening and narrowing are the same write |
-| `revokeShare(webId, resourceUri, receiver)` (`:217`) | `revoke` — the receiver's rule removed, everyone else untouched |
-| `getGivenSharesForResource(webId, resourceUri)` (`:147`) | `listShares` — read straight from the live ACL/ACR, authoritative over the stored index |
-| `makePrivate(webId, resourceUri)` (`:138`) | `ensureOwnerOnly` — WAC resets the document to a single owner rule; ACP guarantees an owner policy (see below) |
-| `repairOwnerControl(webId, resourceUri)` (`:124`) | `reclaimOwnerControl` — re-asserts owner Read/Write/Control without touching anyone else |
+| `createShare(webId, resourceUri, mode, receiver, …)` | `grant` — one authorization/policy per receiver, prior grant to the same receiver replaced |
+| `updateShare(…)` | `grant` with the new mode; the pair's old rule is dropped first, so widening and narrowing are the same write |
+| `revokeShare(webId, resourceUri, receiver)` | `revoke` — the receiver's rule removed, everyone else untouched |
+| `getGivenSharesForResource(webId, resourceUri)` | `listShares` — read straight from the live ACL/ACR, authoritative over the stored index |
+| `makePrivate(webId, resourceUri)` | `ensureOwnerOnly` — WAC resets the document to a single owner rule; ACP guarantees an owner policy (see below) |
+| `repairOwnerControl(webId, resourceUri)` | `reclaimOwnerControl` — re-asserts owner Read/Write/Control without touching anyone else |
 
 Probing what *you* hold on someone else's resource never reads their ACL — you cannot. It reads
 the `WAC-Allow` response header instead:
@@ -257,12 +257,10 @@ the `WAC-Allow` response header instead:
 suspend fun probeAccess(webId: String, uri: String): SolidResult<AccessProbe>
 ```
 
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/SolidResourceManager.kt:144`.)
 The result is three-valued on purpose: `AccessProbe.Accessible(modes, ownerWebId)`,
 `AccessProbe.Denied` for a definitive 403/404, and `SolidResult.Failure` for anything
 indeterminate (a 401 refresh blip, 5xx, transport error) — so a flaky network is never mistaken
-for a revocation
-(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/resource/AccessProbe.kt`).
+for a revocation.
 Servers work the same way on both backends here: ACP servers emit `WAC-Allow` too.
 
 </details>
@@ -274,66 +272,59 @@ Servers work the same way on both backends here: ACP servers emit `WAC-Allow` to
 #### Backend selection
 
 `pickBackend`
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/access/AuthBackendDiscovery.kt:12`)
 decides per resource from one HEAD. The WAC backend answers when the advertised `rel="acl"` URI has the
 same scheme, host and port as the resource, and its path does not end with `.acr`. Everything else goes
 to ACP: Inrupt PodSpaces keeps its ACRs on `authorization.inrupt.com`, a different host from the
-storage, and a Community Solid Server with ACP keeps `document.acr` next to the document. A resource with no `acl` link at all also routes to ACP, which then fails
-with `SharingException.UnsupportedAuthBackend` (`AcpBackend.kt:241`) rather than inventing a
-document location. When the HEAD itself fails, `SharingManagerHelper.backendFor` falls back to WAC
-(`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/sharing/implementation/SharingManagerHelper.kt:163`).
+storage, and a Community Solid Server with ACP keeps `document.acr` next to the document. A resource
+with no `acl` link at all also routes to ACP, which then fails with `SolidError.UnsupportedAuthBackend`
+rather than inventing a document location. When the HEAD itself fails, `SharingManagerHelper.backendFor` falls back to WAC.
 There is no server-capability negotiation and no cached per-pod answer; the heuristic is re-run on
 every operation because it costs a HEAD the operation needed anyway.
 
 #### Granting to a WebID
 
-WAC (`WacBackend.kt:41`) is a read-modify-write of the whole sidecar: read the ACL and its strong
+WAC is a read-modify-write of the whole sidecar: read the ACL and its strong
 ETag; find every existing rule that touches this `(resource, receiver)` pair plus every owner
 self-rule; drop those subjects; write back all remaining quads verbatim plus a fresh `#owner` rule
 and a fresh `#share-{uuid}` rule; PUT with `If-Match`. Dropping-then-re-adding is what makes
-re-granting idempotent — the tests pin that granting Bob View then Edit yields one rule, not two
-(`WacBackendTest.kt:111`). When the resource has no own ACL yet (the ACL URI answered 404), the
+re-granting idempotent — the tests pin that granting Bob View then Edit yields one rule, not two. When the resource has no own ACL yet (the ACL URI answered 404), the
 base rules are seeded from the nearest ancestor container's `acl:default` rules — walked up to 32
-levels (`WacBackend.kt:222`) and materialized as `#inherited-{n}` rules on the child — so sharing
+levels and materialized as `#inherited-{n}` rules on the child — so sharing
 a child of a shared folder starts from the folder's audience instead of silently disinheriting
-everyone else. The same walk backs `listShares` on ACL-less children (`WacBackendTest.kt:75`).
+everyone else. The same walk backs `listShares` on ACL-less children.
 
-ACP (`AcpBackend.kt:25`) is surgical where WAC is wholesale: it finds matchers targeting this
+ACP is surgical where WAC is wholesale: it finds matchers targeting this
 receiver, follows them backwards through `acp:allOf` to policies and `acp:apply` to access
-controls, removes exactly that cascade (`AcpBackend.kt:50`), appends an owner self-control chain
+controls, removes exactly that cascade, appends an owner self-control chain
 if none survives, appends the new chain, and PUTs the result. Every quad it did not positively
 match survives verbatim — ACRs routinely carry server-managed policies the library never wrote,
 and rewriting them from a partial model would destroy them.
 
 #### Granting publicly
 
-The same paths with the receiver swapped: WAC writes `acl:agentClass foaf:Agent`
-(`WacBackend.kt:70`), ACP writes `acp:agent acp:PublicAgent` (`AcpBackend.kt:334`). On the read
+The same paths with the receiver swapped: WAC writes `acl:agentClass foaf:Agent`, ACP writes `acp:agent acp:PublicAgent`. On the read
 side both map back to `ShareReceiver.Public`, and both hide the owner's own WebID from the listing
-so "shared with" never lists yourself (`WacBackend.kt:128`, `AcpBackend.kt:400`).
+so "shared with" never lists yourself.
 
 #### Revoking
 
-WAC revoke (`WacBackend.kt:88`) must handle rules it did not write: a hand-authored rule can name
-several agents or several resources at once. `narrowAuthorization` (`WacBackend.kt:345`) splits
+WAC revoke must handle rules it did not write: a hand-authored rule can name
+several agents or several resources at once. `narrowAuthorization` splits
 such a rule instead of deleting it — a `-keepres` copy keeps the other resources, a `-keepsubj`
-copy keeps the other agents — so revoking Bob never revokes Carol
-(`WacBackendTest.kt:144`). ACP revoke removes the receiver's matcher cascade and, as always,
-re-asserts owner control before the write (`AcpBackend.kt:88`).
+copy keeps the other agents — so revoking Bob never revokes Carol. ACP revoke removes the receiver's matcher cascade and, as always,
+re-asserts owner control before the write.
 
 #### Implied modes
 
 WAC has no mode subsumption — `acl:Write` does not grant `acl:Read` — so the library's three UI
-levels expand to explicit mode sets: View → `Read`; Add → `Read, Append`; Edit → `Read, Write`
-(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareMode.kt:34`).
+levels expand to explicit mode sets: View → `Read`; Add → `Read, Append`; Edit → `Read, Write`.
 Without the explicit Read, an Edit receiver could overwrite a resource they cannot GET.
 `AcpBackend.grant` expands the same set into `acp:allow` values — ESS resolves modes just as
 independently, and an earlier version that wrote only the named mode produced approved cross-pod
 shares the receiver could not read. Both `grant` signatures take `includeImpliedModes: Boolean`
 (default true); the one caller of `false` is inbox provisioning, where public Append must *not*
-leak Read (`WacBackendTest.kt:87`, `AcpBackendTest.kt:87`). Reading collapses the expansion back:
-each `(receiver, resource)` pair folds to its strongest mode via `collapseByReceiver`
-(`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/sharing/ShareCollapse.kt:12`),
+leak Read. Reading collapses the expansion back:
+each `(receiver, resource)` pair folds to its strongest mode via `collapseByReceiver`,
 so a receiver appears once, at Edit, not three times.
 
 </details>
@@ -343,49 +334,41 @@ so a receiver appears once, at Edit, not three times.
 
 
 - **Owner lockout is prevented, not repaired after the fact.** Every WAC rebuild and every ACP
-  grant/revoke re-asserts the owner's Read/Write/Control before writing (`WacBackend.kt:81`,
-  `AcpBackend.kt:61`), so no sequence of shares and revocations can strip the owner. For documents
+  grant/revoke re-asserts the owner's Read/Write/Control before writing, so no sequence of shares and revocations can strip the owner. For documents
   damaged by *other* clients there is `repairOwnerControl`, which adds the owner rule without
   touching anyone else's. It works only while the owner still holds Control; if even the HEAD
   fails with 401/403 the helper gives up with an explicit message that the lockout must be cleared
-  through the pod provider's tooling (`SharingManagerHelper.kt:221`) — the library cannot write an
+  through the pod provider's tooling — the library cannot write an
   ACL it cannot reach.
 - **ACP fails fast on an ACR it cannot read.** `readAcr` distinguishes "the ACR does not exist"
   (start from empty, write fresh) from "the ACR exists but did not parse" — the latter sets
   `parseFailed` and every verb then throws `UnsupportedAuthBackend("ACP (unreadable ACR)")` before
-  any PUT (`AcpBackend.kt:222`). The alternative — treating unparseable as empty — would rewrite
-  the ACR from nothing and silently drop every co-share; the tests pin that no PUT happens
-  (`AcpBackendTest.kt:148`).
+  any PUT. The alternative — treating unparseable as empty — would rewrite
+  the ACR from nothing and silently drop every co-share; the tests pin that no PUT happens.
 - **Inrupt ACRs are parsed offline.** PodSpaces serves ACRs as JSON-LD whose `@context` lives at
   `authorization.inrupt.com` and does not always dereference, which used to fail the generic
   JSON-LD reader and trip the fail-fast above. `InruptAcrJson`
-  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/access/InruptAcrJson.kt:13`)
   recognizes that context marker and maps the document to ACP quads with a hand-rolled walker —
-  no network, no context resolution — hooked in ahead of the generic reader
-  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/resource/implementation/SolidResourceParser.kt`).
+  no network, no context resolution — hooked in ahead of the generic reader.
   The library asks for Turtle first, so this path is only for a server that answers with JSON-LD.
-  A non-Inrupt context declines so the generic reader still runs (`InruptAcrJsonTest.kt:63`).
+  A non-Inrupt context declines so the generic reader still runs.
 - **Weak ETags never reach `If-Match`.** `SolidMetadata.etag` carries only strong validators —
   `getETag()` reports `null` for a `W/"…"` tag
-  (`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/util/HeaderExtensions.kt:122`)
   — because a weak validator can never satisfy `If-Match` and sending one guarantees a 412 (Node
   Solid Server emits only weak ETags for RDF). With no strong tag the ACL write goes
   unconditional, and the WAC backend also seeds its base rules from ancestor defaults as if the
   ACL were fresh, while still preserving every quad it actually read. A *genuine* 412 — the
-  document changed between read and write — raises `SharingException.StaleAcl`
-  (`api/src/commonMain/kotlin/com/erfangholami/androidsolidservices/api/exceptions/SharingException.kt:85`);
-  the WAC backend retries the whole read-modify-write up to three times (`WacBackend.kt:29`,
-  pinned at `WacBackendTest.kt:155`), the ACP backend lets it propagate to the caller.
+  document changed between read and write — raises `SolidError.StaleAcl`;
+  the WAC backend retries the whole read-modify-write up to three times, the ACP backend lets it propagate to the caller.
 - **401/403 on the ACL itself means no Control.** Reading the subject resource's headers is not
   reading its ACL; a server answers 401/403 on the ACL URI precisely when the requesting agent
   lacks `acl:Control`. The WAC backend treats only 404 as "no ACL yet" and surfaces every other
-  read failure as an error (`WacBackend.kt:280`) — an Edit receiver can modify a file but can
+  read failure as an error — an Edit receiver can modify a file but can
   never list or change who it is shared with.
 - **Two deliberate asymmetries.** Group receivers (`acl:agentGroup`) exist only on WAC; ACP has no
-  equivalent concept and `grant` rejects a `GroupReceiver` before writing anything
-  (`AcpBackend.kt:231`, pinned at `AcpBackendTest.kt:177`). And `makePrivate` resets a WAC
-  document to a single owner rule (`WacBackend.kt:156`) but on ACP only guarantees the owner
-  policy exists (`AcpBackend.kt:174`): its caller is the duplicate flow, where the fresh copy's
+  equivalent concept and `grant` rejects a `GroupReceiver` before writing anything. And `makePrivate` resets a WAC
+  document to a single owner rule but on ACP only guarantees the owner
+  policy exists: its caller is the duplicate flow, where the fresh copy's
   ACR has no grants to strip, and a wholesale ACR reset would delete server-managed policies the
   library did not author.
 
@@ -398,8 +381,8 @@ so a receiver appears once, at Edit, not three times.
 The seam is `AccessBackend` — five suspend functions over `(webId, resourceUri, isContainer)`
 plus the shared `ShareMode` / `ShareReceiver` / `GivenShare` types:
 
-```kotlin
-internal interface AccessBackend {
+```
+interface AccessBackend {
     suspend fun grant(webId, resourceUri, mode, receiver, isContainer, includeImpliedModes = true)
     suspend fun revoke(webId, resourceUri, receiver, isContainer)
     suspend fun listShares(webId, resourceUri): List<GivenShare>
@@ -409,14 +392,13 @@ internal interface AccessBackend {
 ```
 
 A new backend implements those five and earns a branch in `pickBackend`; nothing above the
-`SharingManagerHelper` dispatch sites (`SharingManagerHelper.kt:171`, `:195`, `:210`, `:221`,
-`:234`) changes. The contract the engine relies on, beyond the signatures: every write re-asserts
+`SharingManagerHelper` dispatch sites changes. The contract the engine relies on, beyond the signatures: every write re-asserts
 owner control; `grant` replaces rather than accumulates for a `(receiver, resource)` pair;
 `listShares` collapses to one row per receiver and omits the owner; concurrent-modification
 surfaces as `StaleAcl`; and an access document the backend cannot faithfully round-trip is an
-error, never a rewrite. The interface is `internal` on purpose — the engine trusts those
-invariants, and a third-party backend that broke them would corrupt access documents the library
-gets blamed for. It becomes public when a real second consumer exists, not before.
+error, never a rewrite. The interface has the annotation `@InternalSolidApi` on purpose — the engine
+trusts those invariants, and a third-party backend that broke them would corrupt access documents the
+library gets blamed for. It becomes public when a real second consumer exists, not before.
 
 </details>
 
@@ -424,24 +406,23 @@ gets blamed for. It becomes public when a real second consumer exists, not befor
 <summary>Tests</summary>
 
 
-`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/access/` holds the suite, all running
-against `InMemoryAccessPod` (`InMemoryAccessPod.kt:16`) — a `SolidResourceManager` that stores
-documents as N-Triples bytes, mints ETags, advertises `{resource}.acl` links, and can be told to
+The suite is in the module `resources`, and it runs against `InMemoryAccessPod`, a `SolidResourceManager` that
+stores documents as N-Triples bytes, mints ETags, advertises `{resource}.acl` links, and can be told to
 412 the next PUT or make a document unreadable.
 
-- `WacBackendTest.kt` pins the write shapes (Edit writes Read+Write; a container grant carries
+- `WacBackendTest` pins the write shapes (Edit writes Read+Write; a container grant carries
   `acl:default`; a non-container grant does not; Append-only with implied modes off writes no
   Read), the collapse-and-hide-owner listing, inherited-default listing on ACL-less children,
   replace-not-accumulate on re-grant, revoke keeping the owner rule and the other receiver, and
   the 412-retry landing the grant.
-- `AcpBackendTest.kt` pins the same behavioural surface in ACP terms (`memberAccessControl` on
+- `AcpBackendTest` pins the same behavioural surface in ACP terms (`memberAccessControl` on
   container grants, `PublicAgent` round-tripping as `Public`) plus the two guardrails: fail-fast
   on an unreadable ACR with zero PUTs, and group-receiver rejection with zero PUTs.
-- `InruptAcrJsonTest.kt` pins the offline Inrupt mapping — including declining non-Inrupt contexts
+- `InruptAcrJsonTest` pins the offline Inrupt mapping — including declining non-Inrupt contexts
   so the generic reader runs. The W3C test suite in `rdf-turtle` pins the wire format.
-- `SolidServerTest.kt` runs both backends against a real server, one with WAC and one with ACP. See
+- `SolidServerTest` runs both backends against a real server, one with WAC and one with ACP. See
   [Contributing](../project/contributing.md#against-a-real-server).
-- One level up, `api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/sharing/SharingEngineTest.kt:40`
+- One level up, `SharingEngineTest`
   pins that a failed index write rolls back a fresh WAC grant, and that a failed index write on a
   mode change leaves the receiver's live access in place — the ACL, not the index, is the thing
   that must never end up wrong.
@@ -462,8 +443,7 @@ documents as N-Triples bytes, mints ETags, advertises `{resource}.acl` links, an
   client/issuer/VC matchers are preserved on round-trip but never written, for the same reason.
   ACP access grants (`acp:AccessGrant`) are not implemented.
 - [Solid Protocol — `WAC-Allow`](https://solidproject.org/TR/protocol) — `probeAccess` and the
-  received-share refresh read the header via `WacAllow.parse`
-  (`Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/access/WacAllow.kt:43`).
+  received-share refresh read the header via `WacAllow.parse`.
   Two deliberate readings beyond the letter of the spec: user and public mode groups are folded
   together, because the probe answers "can I act" rather than "why"; and a reachable resource
   with no `WAC-Allow` at all is reported as View access, because the 200 already proved readability

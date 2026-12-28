@@ -9,49 +9,61 @@ tags:
 
 # Tickets
 
-A wallet that lives on the user's pod: event tickets, boarding passes, memberships and
-reservations, each keeping the original file it came from alongside the structured data.
+A wallet on the pod of the user: tickets for events, boarding passes, memberships and reservations. Each ticket
+keeps its data, and also the file that it came from.
 
-Modelled on schema.org, so a ticket written here is readable by anything that speaks the same
-vocabulary rather than only by your app.
+The data uses the words of schema.org, thus other apps can read a ticket too.
 
 ## What you can build
 
-- A pass wallet whose contents survive the user changing phones or apps.
-- Import from `.pkpass`, a PDF or an email attachment, keeping the original intact.
-- Boarding passes and event tickets that can be shared with the person travelling with you.
-- A trip view that spans providers, because every ticket is on the same pod.
+- A wallet that stays when the user changes the phone or the app.
+- An import from a `.pkpass` file, a PDF or an email, which keeps the original file.
+- A button "Share this ticket" for the person who travels with the user.
+- A list of a complete trip, with the tickets of all companies.
 
 ## Setup
 
 !!! info "Needs the Tickets module"
-    These verbs need a grant on the **Tickets** data module (`RequestedTarget.Module(DataModuleId.TICKETS)`)
-    or on the whole pod: View to read, Add to create, Edit to change or delete. See
-    [App access](app-access.md).
+    Through Solid Share, these calls need a grant for the **Tickets**
+    (`RequestedTarget.Module(DataModuleId.TICKETS)`) or for the complete pod: View to read, Add to create,
+    Edit to change or delete. See [App access](app-access.md).
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
-    --8<-- "dependency-client.md"
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:client")
+    }
+    ```
 
     ```kotlin
-    import com.erfangholami.androidsolidservices.client.sdk.Solid
+    import com.erfangholami.solidservices.client.Solid
 
     val tickets = Solid.getTicketsDataModule(context)
     ```
 
-    Calls return `T?` and throw `SolidException` on failure.
+    A call gives a value or `null`, and it throws a `SolidException` when it fails.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
-    --8<-- "dependency-api.md"
-
-    ```kotlin
-    import com.erfangholami.androidsolidservices.api.datamodule.tickets.SolidTicketsDataModule
-
-    val tickets = SolidTicketsDataModule.getInstance(authenticator)
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        --8<-- "bom.kts"
+        implementation("com.erfangholami.solidservices:auth")
+        implementation("com.erfangholami.solidservices:tickets")
+    }
     ```
 
-    Calls return `SolidResult<T>`.
+    ```kotlin
+    import com.erfangholami.solidservices.tickets.SolidTicketsDataModule
+
+    val tickets = SolidTicketsDataModule.getInstance(authenticator).tickets
+    ```
+
+    A call gives a `SolidResult<T>`.
+
+The types of a ticket are in the package `com.erfangholami.solidservices.tickets.model`.
 
 ## Recipes
 
@@ -60,8 +72,8 @@ vocabulary rather than only by your app.
 A ticket is described by `NewTicket`. Only `title` is required; fill in what the source gives you.
 
 ```kotlin
-import com.erfangholami.androidsolidservices.shared.model.tickets.NewTicket
-import com.erfangholami.androidsolidservices.shared.model.tickets.TicketCategory
+import com.erfangholami.solidservices.tickets.model.NewTicket
+import com.erfangholami.solidservices.tickets.model.TicketCategory
 
 val pass = NewTicket(
     title = "Amsterdam → Berlin",
@@ -74,7 +86,7 @@ val pass = NewTicket(
 )
 ```
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```{ .kotlin .annotate }
     val ticket = tickets.createTicket(
@@ -86,14 +98,14 @@ val pass = NewTicket(
     )
     ```
 
-    1. The file the ticket came from, stored beside it. Keeping it means the pass still opens in
-       whatever produced it, even if your app never learns to render every field.
+    1. The file that the ticket came from. The library stores it beside the ticket. Thus the user can still open
+       the original, also when your app does not show each field.
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
-    val ticket = tickets.createTicket(
-        webId = webId,
+    val ticket = tickets.create(
+        ownerWebId = webId,
         newTicket = pass,
         artifact = pkpassBytes,
         artifactContentType = "application/vnd.apple.pkpass",
@@ -101,23 +113,23 @@ val pass = NewTicket(
     ).getOrThrow()
     ```
 
-!!! warning "Artifacts cross Binder inline"
-    On the `client` path the bytes are subject to the ~1 MB transaction limit. A larger pass fails
-    the call rather than truncating. The `api` path is unbounded.
+!!! warning "Through Solid Share, a file has a limit of 1 MB"
+    The bytes go from your app to Solid Share through Binder, and Android has a limit of approximately 1 MB for
+    this. A call with a larger file fails. Direct to the pod, there is no such limit.
 
 ### List the wallet
 
-=== "Client (via Solid Share)"
+=== "Through Solid Share"
 
     ```kotlin
     val wallet = tickets.listTickets(webId)?.tickets.orEmpty()
     wallet.forEach { println("${it.title} — ${it.uri}") }
     ```
 
-=== "API (direct to the pod)"
+=== "Direct to the pod"
 
     ```kotlin
-    val wallet = tickets.listTickets(webId).getOrThrow().tickets
+    val wallet = tickets.list(webId).getOrThrow().tickets
     ```
 
 Listing reads the index document only — one request, no matter how many tickets there are. The
@@ -125,61 +137,118 @@ summaries carry enough to render a list; fetch the full ticket when someone open
 
 ### Read one ticket, and its original file
 
-```kotlin
-val ticket = tickets.getTicket(webId, ticketUri)
+=== "Through Solid Share"
 
-val artifact = ticket?.artifactUri?.let { tickets.getTicketArtifact(webId, it) }
-// artifact.bytes is the original .pkpass / PDF, byte for byte
-```
+    ```kotlin
+    val ticket = tickets.getTicket(webId, ticketUri)
+    val artifact = ticket?.artifactUri?.let { tickets.getTicketArtifact(webId, it) }
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    val ticket = tickets.get(webId, ticketUri).getOrThrow()
+    val artifact = ticket.artifactUri?.let { tickets.getArtifact(webId, it).getOrThrow() }
+    ```
+
+`artifact.bytes` has the original `.pkpass` or PDF, and `artifact.contentType` has its type.
 
 ### Update a ticket
 
-```kotlin
-tickets.updateTicket(webId, ticketUri, pass.copy(validThrough = "2026-09-14T15:10:00Z"))
-```
+=== "Through Solid Share"
+
+    ```kotlin
+    tickets.updateTicket(webId, ticketUri, pass.copy(validThrough = "2026-09-14T15:10:00Z"))
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    tickets.update(webId, ticketUri, pass.copy(validThrough = "2026-09-14T15:10:00Z")).getOrThrow()
+    ```
+
+An update replaces all data of the ticket: a field that is not in the `NewTicket` is removed.
 
 The index is rewritten under compare-and-set, so two devices editing different tickets in the same
 wallet do not lose each other's changes.
 
 ### Replace the artifact
 
-```kotlin
-tickets.putTicketArtifact(
-    webId = webId,
-    ticketUri = ticketUri,
-    artifact = updatedPkpass,
-    artifactContentType = "application/vnd.apple.pkpass",
-)
-```
+=== "Through Solid Share"
+
+    ```kotlin
+    tickets.putTicketArtifact(
+        webId = webId,
+        ticketUri = ticketUri,
+        artifact = updatedPkpass,
+        artifactContentType = "application/vnd.apple.pkpass",
+    )
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    tickets.putArtifact(
+        ownerWebId = webId,
+        ticketUri = ticketUri,
+        artifact = updatedPkpass,
+        artifactContentType = "application/vnd.apple.pkpass",
+    ).getOrThrow()
+    ```
 
 The binary is stored before the document links it, so an interrupted call never leaves a ticket
 pointing at a file that is not there.
 
 ### Delete a ticket
 
-```kotlin
-tickets.deleteTicket(webId, ticketUri)
-```
+=== "Through Solid Share"
 
-Each ticket owns a container holding its artifact and images, so this removes all of it, then
-drops the index row.
+    ```kotlin
+    tickets.deleteTicket(webId, ticketUri)
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    tickets.delete(webId, ticketUri).getOrThrow()
+    ```
+
+Each ticket has a container with its file and its pictures. The call deletes this container, and then the row
+of the ticket in the list.
 
 ### Share a ticket with someone
 
-A ticket is a shareable entity, not just a file — sharing it grants its whole container, so the
-receiver gets the pass and its images together:
+Share the **container** of the ticket. Then the receiver gets the ticket with its file and its pictures. With
+the type and the name, the app of the receiver can show "a ticket", and not only a folder:
 
-```kotlin
-sharing.createShare(
-    webId = webId,
-    resourceUri = ticketUri,
-    mode = ShareMode.READ,
-    receiver = ShareReceiver.WebIdReceiver(theirWebId),
-)
-```
+=== "Through Solid Share"
 
-Unlike contacts, tickets **can** be shared publicly — the artifact is self-contained, so a
-link-holder gets something that makes sense without pod access. See [Sharing](sharing.md).
+    ```kotlin
+    sharing.createShare(
+        webId = webId,
+        resourceUri = ticketUri.substringBeforeLast('/') + "/",
+        mode = ShareMode.READ,
+        receiver = ShareReceiver.WebIdReceiver(theirWebId),
+        resourceType = "https://schema.org/Ticket",
+        resourceName = ticket.title,
+    )
+    ```
+
+=== "Direct to the pod"
+
+    ```kotlin
+    sharing.createShare(
+        webId = webId,
+        resourceUri = tickets.shareTarget(ticketUri),
+        mode = ShareMode.READ,
+        receiver = ShareReceiver.WebIdReceiver(theirWebId),
+        resourceType = tickets.entityTypeIri,
+        resourceName = tickets.displayName(ticket),
+    ).getOrThrow()
+    ```
+
+You can also share a ticket with a public link, but only its original file: `tickets.publicShareTarget(ticket)`
+gives the address of the file, or `null` when the issuer does not allow it. See [Sharing](sharing.md).
 
 ## How it flows
 
@@ -187,25 +256,25 @@ link-holder gets something that makes sense without pod access. See [Sharing](sh
 sequenceDiagram
     autonumber
     participant App as Your app
-    participant SDK as SDK
+    participant Lib as tickets
     participant Pod as Solid pod
 
-    App->>SDK: createTicket(…, artifact)
-    SDK->>Pod: PUT {ticket}/artifact.pkpass
-    Pod-->>SDK: 201
-    Note over SDK: artifact first — the document<br/>never links a missing file
-    SDK->>Pod: PUT {ticket}/index (schema.org RDF)
-    Pod-->>SDK: 201
-    SDK->>Pod: PATCH wallet index (compare-and-set)
-    Pod-->>SDK: 205
-    SDK-->>App: Ticket
+    App->>Lib: createTicket(…, artifact)
+    Lib->>Pod: PUT {ticket}/artifact.pkpass
+    Pod-->>Lib: 201
+    Note over Lib: artifact first — the document<br/>never links a missing file
+    Lib->>Pod: PUT {ticket}/index (schema.org RDF)
+    Pod-->>Lib: 201
+    Lib->>Pod: PATCH wallet index (compare-and-set)
+    Pod-->>Lib: 205
+    Lib-->>App: Ticket
 ```
 
 ## Errors you'll hit
 
 | What you see | Why | What to do |
 |---|---|---|
-| Call fails on a large pass | the ~1 MB Binder limit on `client` | use the `api` path for oversized artifacts |
+| A call with a large pass fails | the limit of 1 MB through Solid Share | save the ticket without the file |
 | Empty wallet on a fresh pod | no index registered yet | expected — creating the first ticket bootstraps it |
 | `403` on create | no write access to the pod's `datamodule/` root | the account must own the storage |
 | A ticket with no artifact | it was created without one, or the upload failed | `artifactUri` is null; the ticket is still valid |
@@ -218,7 +287,7 @@ coupons — as `schema:Ticket` resources on the user's own pod, one per ticket, 
 container beside the original imported file and the pass images. It is a data module on the
 shared collection toolkit described in [Data modules](../project/adding-a-data-module.md): container bootstrap,
 type-index registration, UUID allocation, index caching and attachment naming
-are inherited from `api/datamodule/core/` and documented there, not here. This page covers only
+come from the module `datamodule` and are documented there, not here. This page covers only
 what is ticket-specific: the RDF a ticket is made of, the `TicketStore` verbs, the artifact and
 image handling, and how a ticket behaves as a shareable data identity.
 
@@ -236,7 +305,7 @@ image handling, and how a ticket behaves as a shareable data identity.
     └── logo.png, icon.png, …   ← optional stored pass images, one file per pkpass image role
 ```
 
-The name constants live in `Shared/.../shared/model/tickets/Constants.kt`; `index` and `ticket`
+`index` and `ticket`
 are extension-less for the reason given in [Data modules](../project/adding-a-data-module.md#pod-shape) — linked
 data reached by followed URL, the URI never encoding a representation. Everything belonging to
 one ticket lives inside its `{uuid}/` container, so a single grant on that container shares the
@@ -248,8 +317,7 @@ below builds on.
 The primary subject `#this` is always a `schema:Ticket`. What the ticket admits to hangs off a
 reservation envelope — schema.org's only ticket↔event link is `Reservation.reservedTicket`
 pointing *inward*, so the module mints `solidshare:reservation` as the forward link — and the
-rest of the pass lives on sibling fragment nodes of the same document
-(`Shared/.../shared/rdf/tickets/TicketRDF.kt:45`):
+rest of the pass lives on sibling fragment nodes of the same document:
 
 ```
 #this        schema:Ticket
@@ -260,10 +328,10 @@ rest of the pass lives on sibling fragment nodes of the same document
 └─ #issuer, #holder, #membership, #style, #carrier
 ```
 
-This is the document `TicketRDF.setTicketData` (`TicketRDF.kt:184`) writes for a pkpass-imported
+This is the document `TicketRDF.setTicketData` writes for a pkpass-imported
 bus ticket — the worked example from the vocabulary reference, with node names exactly as the
 codec mints them (zero-based `#seat0` / `#barcode0`, the operating carrier on its own `#carrier`
-node, `TicketRDF.kt:85`, `TicketRDF.kt:438`):
+node):
 
 ```turtle
 @prefix schema:     <https://schema.org/> .
@@ -331,8 +399,7 @@ Reads follow the links, never the node names: the reservation, trip and event ar
 through `solidshare:reservation` and `schema:reservationFor` regardless of how a foreign writer
 named the fragments.
 
-**Every `solidshare:`-prefixed term is minted**, under `https://solidshare.app/ns#`
-(`Shared/.../shared/vocab/SolidShare.kt:18`). In the excerpt that is: `category`, `source`,
+**Every `solidshare:`-prefixed term is minted**, under `https://solidshare.app/ns#`. In the excerpt that is: `category`, `source`,
 `reservation`, `artifact`, `logoImage`, `fareClass`, `departurePlatform` (buses and boats only —
 trains use `schema:departurePlatform`), `duration`, `cityName`, `timeZone`, the whole barcode
 node (`Barcode`, `payload`, `symbology`, `encoding`, `altText`) and the whole style node
@@ -352,8 +419,7 @@ feature context in the same repository's `documents/TICKETS.md`.
 
 `{container}index` is the document the type-index registration points at — a
 `solidshare:TicketIndex` (minted) caching one row per ticket so a wallet list renders from a
-single GET. The Turtle from the codec's own KDoc
-(`Shared/.../shared/rdf/tickets/TicketsIndexRDF.kt:22`):
+single GET. The Turtle from the codec's own KDoc:
 
 ```turtle
 <> rdf:type solidshare:TicketIndex .
@@ -367,8 +433,7 @@ single GET. The Turtle from the codec's own KDoc
     schema:validThrough "2026-07-14T23:59:00Z"^^xsd:dateTime .
 ```
 
-A row also carries the pass colours (`solidshare:backgroundColor` / `foregroundColor`,
-`TicketsIndexRDF.kt:95`) so the list can paint each card without fetching its document.
+A row also carries the pass colours (`solidshare:backgroundColor` / `foregroundColor`) so the list can paint each card without fetching its document.
 `solidshare:issuer` here is minted too — a cached display-name literal, distinct from the
 document's `schema:issuedBy` node. Rows without a title are skipped on read.
 
@@ -378,15 +443,13 @@ document's `schema:issuedBy` node. Rows without a title are skipped on read.
 <summary>Public surface</summary>
 
 
-`SolidTicketsDataModule` (`api/.../datamodule/tickets/SolidTicketsDataModule.kt:18`) is the
+`SolidTicketsDataModule` is the
 facade, obtained via `getInstance(authenticator)` or `getInstance(resourceManager)`; its single
 role interface is `tickets: TicketStore`. The engine behind it is
-`TicketEngine` (`api/.../tickets/implementation/TicketEngine.kt:12`), a thin adapter that wraps
+`TicketEngine`, a thin adapter that wraps
 every helper call in `solidCatching` so each verb returns a `SolidResult`.
 
 #### `TicketStore` verbs
-
-`api/.../datamodule/tickets/TicketStore.kt`
 
 | Verb | What it does |
 |---|---|
@@ -398,25 +461,25 @@ every helper call in `solidCatching` so each verb returns a `SolidResult`.
 | `delete(ownerWebId, ticketUri)` | Removes the ticket: its index row and its whole `{uuid}/` container. Returns the removed ticket. |
 | `getArtifact(ownerWebId, artifactUri)` | Downloads a stored binary — the artifact or any image — as `TicketArtifact(uri, contentType, bytes)`. |
 
-The models are in `Shared/src/commonMain/kotlin/com/erfangholami/androidsolidservices/shared/model/tickets/Ticket.kt`: `NewTicket` (`:422`) is the
-complete writable state, `Ticket` (`:473`) adds the server-managed fields (`uri`, `artifactUri`,
+The models are in the package `tickets.model`: `NewTicket` is the
+complete writable state, `Ticket` adds the server-managed fields (`uri`, `artifactUri`,
 `artifactVerified`, `images`, timestamps, `etag`), `TicketSummary`/`TicketList` are the index
-rows, and `NewTicketImages` (`:374`) carries the binary image slots on create. Unknown stored
+rows, and `NewTicketImages` carries the binary image slots on create. Unknown stored
 enum values are tolerated on read (category falls back to `GENERIC`, source to `MANUAL`,
 symbology to `QR_CODE`), so foreign or future writers cannot make a ticket unreadable.
 
 #### The shareable-entity contract
 
-`TicketStore` implements `ShareableEntityStore<Ticket>`
-(`api/.../datamodule/ShareableEntityStore.kt:24`), which is what lets the sharing engine treat a
+`TicketStore` implements `ShareableEntityStore<Ticket>`, which is what lets the sharing engine treat a
 ticket as a data identity while staying type-open:
 
 - **`entityTypeIri`** is `https://schema.org/Ticket` — the discriminator written on typed share
   records and notifications.
-- **`shareTarget(entityUri)`** (`TicketStore.kt:54`) maps `…/{uuid}/ticket#this` to `…/{uuid}/`:
+- **`shareTarget(entityUri)`** maps `…/{uuid}/ticket#this` to `…/{uuid}/`:
   a person-to-person share grants on the ticket's own container, so one authorization covers the
   document, the artifact and the images (WAC `acl:default` / ACP member policies make members
-- **`publicShareTarget(entity)`** (`TicketStore.kt:63`) is the original artifact
+  inherit).
+- **`publicShareTarget(entity)`** is the original artifact
   (`entity.artifactUri`) — the single file an anyone-with-the-link receiver can consume without
   a Solid client — and `null` when there is no artifact or the pass carries
   `solidshare:sharingProhibited`, in which case there is deliberately no public form at all.
@@ -433,7 +496,7 @@ ticket as a data identity while staying type-open:
 #### Creating a ticket with an artifact and images
 
 `SolidTicketsDataModuleHelper.createTicket`
-(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:83`) is the toolkit's
+is the toolkit's
 canonical create, with the ticket-specific cargo:
 
 1. `ensureIndex` returns the index to write to, bootstrapping container, index and registration
@@ -444,24 +507,23 @@ canonical create, with the ticket-specific cargo:
 4. The artifact, when given, is stored as `{uuid}/artifact{ext}` via the toolkit's
    `putAttachment` (extension derived from the content type, so a pkpass lands as
    `artifact.pkpass`), and each non-null image slot as `{uuid}/{role}.png` with content type
-   `image/png` (`SolidTicketsDataModuleHelper.kt:239`). The returned URIs go into the document
+   `image/png`. The returned URIs go into the document
    **before** it is written — the document is never published pointing at files that do not
    exist.
 5. The document is created, and `updateIndex` adds the row under compare-and-set.
 
 #### Updating and reindexing
 
-`update` runs a `casUpdate` on the document (`SolidTicketsDataModuleHelper.kt:134`): re-read,
+`update` runs a `casUpdate` on the document: re-read,
 apply `setTicketData`, write with `If-Match`, retry on conflict. `setTicketData` has replace
 semantics — every fragment node and optional property is rebuilt from the snapshot, and anything
 absent is gone. Only the type triple, `dcterms:created`, `solidshare:artifact`,
 `solidshare:artifactVerified` and the image links survive, because they belong to the resource
-lifecycle rather than the ticket's editable content (`TicketRDF.kt:184`); a document that never
-had `dcterms:created` gets one backfilled. The fresh document then goes through `reindex`
-(`SolidTicketsDataModuleHelper.kt:218`), which replaces the cached row — or adds it if the index
+lifecycle rather than the ticket's editable content; a document that never
+had `dcterms:created` gets one backfilled. The fresh document then goes through `reindex`, which replaces the cached row — or adds it if the index
 had somehow lost it.
 
-`putArtifact` (`SolidTicketsDataModuleHelper.kt:154`) reuses the ticket's existing artifact URI
+`putArtifact` reuses the ticket's existing artifact URI
 so the file is overwritten in place and no link moves; a ticket that never had an artifact gets
 one at `{uuid}/artifact{ext}`. Provided
 image roles are re-uploaded and merged link-wise — roles absent from the call keep their stored
@@ -476,7 +538,7 @@ tolerant container delete — then drops its index row under compare-and-set.
 #### Reading a ticket out of a shared container
 
 A receiver holds only "somebody granted me this container". `findInContainer`
-(`TicketEngine.kt:24` over `SolidTicketsDataModuleHelper.findTicketInContainer:97`) delegates to
+delegates to
 the toolkit's `findEntity`: the membership is listed, a member named `ticket` is read typed, and
 otherwise each member document is scanned for a subject typed `schema:Ticket` — a container
 whose writer named the document differently still resolves, from a foreign pod, with no guessed
@@ -492,15 +554,14 @@ than fetched again.
 - **A missing artifact is a shape, not an error.** `publicShareTarget` returns `null` and the
   consumer offers no public link; `putArtifact` mints a URI and creates the link;
   `getArtifact` on a dangling link fails with `NOT_FOUND` like any read.
-  derives the artifact name from the document name; stored image roles are skipped for it
-  (`SolidTicketsDataModuleHelper.kt:170`) — there is no per-ticket container to put them in, and
-  scattering role-named files through the shared collection was rejected.
+- **An old ticket can be beside the index**, without a container of its own. `putArtifact` then makes the name
+  of the file from the name of the document, and it stores no images: two old tickets would use the same
+  names. `delete` removes only the document and the file of such a ticket.
 - **Delete is tolerant end to end.** If the document cannot be read first, the container (or
   document) is still removed and the index row still cleared; the returned `Ticket` is then an
-  empty-titled shell rather than a failure (`SolidTicketsDataModuleHelper.kt:207`).
+  empty-titled shell rather than a failure.
 - **Index reconciliation is continuous, not a repair job.** `reindex` re-adds a row that went
-  missing; `list` swallows a broken or missing index document and simply reads the others
-  (`SolidTicketsDataModuleHelper.kt`); removing a row that is not there is a no-write. All
+  missing; `list` swallows a broken or missing index document and simply reads the others; removing a row that is not there is a no-write. All
   index rewrites ride the toolkit's compare-and-set, so two devices reindexing concurrently do
   not lose rows.
 - Everything else — bootstrap create races, the 404 rule, storage discovery failure — is the
@@ -512,8 +573,7 @@ than fetched again.
 <summary>Extension points</summary>
 
 
-What the module contributes to the toolkit is exactly its `CollectionSpec`
-(`api/.../tickets/implementation/SolidTicketsDataModuleHelper.kt:45`), and nothing more:
+What the module contributes to the toolkit is exactly its `CollectionSpec`, and nothing more:
 
 | Field | Tickets value |
 |---|---|
@@ -538,13 +598,12 @@ toolkit and is documented in [Data modules](../project/adding-a-data-module.md).
 <summary>Tests</summary>
 
 
-`api/src/commonTest/kotlin/com/erfangholami/androidsolidservices/api/datamodule/tickets/TicketEngineTest.kt`
-runs `TicketEngine` against the shared `inMemoryPod` fixture and pins the ticket-specific
+`TicketEngineTest` runs `TicketEngine` against the shared `inMemoryPod` fixture and pins the ticket-specific
 decisions: create puts the document, `artifact.pkpass` and only the provided `{role}.png` files
 in one fresh `{uuid}/` container, caches the index row and registers the index in the private
-`solid:instanceContainer` registration is migrated onto its existing `index.ttl`, old flat rows
-and new per-container rows sharing it; delete removes the whole per-ticket container, while a
-update re-caches the row; `copiedFrom` provenance survives the create round trip;
+type index; an old `solid:instanceContainer` registration moves to its existing `index.ttl`, thus old rows and
+new rows are in the same index; delete removes the whole container of a ticket, but only the files of a
+ticket beside the index; update re-caches the row; `copiedFrom` provenance survives the create round trip;
 `findInContainer` resolves by the conventional document name, falls back to type-scanning for
 unconventional names, and fails `NOT_FOUND` on a ticketless container; the shareable-entity
 contract maps both layouts' share targets and withholds the public artifact when it is absent or
@@ -566,14 +625,14 @@ underneath is pinned separately in `EntityCollectionTest` — see
   nothing — barcodes (`schema:Barcode` is an image class with no payload or symbology),
   scheduled-versus-actual times, pass presentation, and the `Detail` no-data-lost catch-all are
   the largest families. The primary barcode payload is mirrored into `schema:ticketToken`
-  (`TicketRDF.kt:246`) so a plain schema.org reader still sees it. Two pending schema.org terms
+so a plain schema.org reader still sees it. Two pending schema.org terms
   are used knowingly (`BoatReservation`/`BoatTrip` have no stable alternative;
   `schema:provider` supersedes `Flight.carrier`), and `FlightReservation`-scoped terms are
   reused on train and bus reservations because `domainIncludes` is non-constraining.
 - [Solid type index](https://github.com/solid/type-indexes) — discovery via `solid:instance` for
   `schema:Ticket`, with one deliberate bend: the registration points at the tickets *index
-  document* rather than at each ticket instance, trading strict instance semantics for one
-  `solid:instanceContainer` form is still read and is migrated on first write.
+  document* rather than at each ticket instance, trading strict instance semantics for one read of a list.
+  The older `solid:instanceContainer` form is still read, and it moves to the new form with the first write.
 - [Solid Protocol](https://solidproject.org/TR/protocol) — inherited through the resource
   manager and the toolkit; nothing ticket-specific is added on top.
 
