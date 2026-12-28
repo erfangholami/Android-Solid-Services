@@ -6,9 +6,14 @@ description: Frequent problems with a sign-in, a pod, a share or a build, their 
 # Troubleshooting
 
 Each part has a problem, its cause and its correction. All types of errors are on the page
-[Errors](../reference/errors.md). Your problem is not here?
-[Open an issue](https://github.com/erfangholami/Android-Solid-Services/issues) with the version of the library, the
-version of Android or iOS, the name of your pod server, and the complete text of the error.
+[Errors](../reference/errors.md).
+
+Your problem is not here? [Open an issue](https://github.com/erfangholami/Android-Solid-Services/issues) with:
+
+- the version of the library
+- the version of Android or iOS
+- the name of your pod server
+- the complete text of the error
 
 ## Solid Share and `client`
 

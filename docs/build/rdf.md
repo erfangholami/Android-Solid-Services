@@ -165,8 +165,8 @@ what the specification allows.
 <details class="info" markdown id="what-a-round-trip-keeps">
 <summary>What a document loses when you read and write it</summary>
 
-A `RdfQuad` is one statement. The comments, the prefixes and the order of the text of a document are not in
-the statements, thus a document that you write again looks different. It says the same.
+A `RdfQuad` is one statement. The statements do not have the comments, the prefixes and the order of the text.
+Thus a document that you write again looks different, but it says the same.
 
 - The writer for Turtle puts the statements of one subject together, and it uses the prefixes that you give.
 - The writer for JSON-LD makes a flat document: one object for each subject.

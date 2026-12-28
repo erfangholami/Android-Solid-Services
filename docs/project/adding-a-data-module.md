@@ -33,8 +33,8 @@ Thus it compiles, and it does what this page says.
     ```
 
     !!! warning "The engine can change in each version"
-        The types of the engine have the annotation `@InternalSolidApi`, and this is why the build file needs
-        the line with `optIn`. A new version of the library can change them. If you do not want this, write
+        The types of the engine have the annotation `@InternalSolidApi`. This is why the build file needs the
+        line with `optIn`. A new version of the library can change them. If you do not want this, write
         your module with `SolidResourceManager` alone: see [Resources](../build/resources.md).
 
 === "In this repository"
@@ -105,7 +105,7 @@ with one request.
 --8<-- "datamodule/src/commonTest/kotlin/com/erfangholami/solidservices/datamodule/example/Bookmarks.kt:store"
 ```
 
-- **`registerRdf` is necessary.** Kotlin cannot make an object from only the name of its class on iOS, thus the
+- **`registerRdf` is necessary.** On iOS, Kotlin cannot make an object from only the name of its class. Thus the
   library has a table with a function for each class.
 - **`solidCatching`** changes an exception to a `SolidResult`, and it lets a cancellation go through.
 - **The document comes first, and the row after it.** If the connection stops between the two steps, the list
@@ -178,7 +178,7 @@ All modules put new containers below one folder of the pod:
 
 - **An entry has a container of its own.** Thus one share includes the document and its files.
 - **The names `index`, `bookmark` and `ticket` have no ending.** The pod can give the same document as Turtle
-  or as JSON-LD, thus an ending would be wrong for one of them.
+  or as JSON-LD. An ending would be wrong for one of them.
 - **Contacts have more levels**, because the layout is the one of SolidOS.
 
 ### An old collection stays where it is { #existing-pods-are-not-relocated-and-that-is-a-decision }

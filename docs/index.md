@@ -74,8 +74,8 @@ val authorize = registerForActivityResult(
 ```
 
 **Direct to the pod**, your app signs the user in itself, and it does not need another app. The library does
-the difficult parts: the OpenID Connect flow, a DPoP key in the Android Keystore or in the Secure Enclave,
-the nonces, and the refresh of the tokens. This way also works on iOS.
+the difficult parts: the OpenID Connect flow, the DPoP proofs, and the refresh of the tokens. The key is in the
+Android Keystore or in the Secure Enclave. This way also works on iOS.
 
 ```kotlin
 // commonMain: the same code on Android and iOS.

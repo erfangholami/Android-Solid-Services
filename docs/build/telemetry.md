@@ -39,17 +39,16 @@ class YourApplication : Application() {
 }
 ```
 
-1. Gate it on a build flag. Solid Share, the host app, installs its sink in release builds only
-   and leaves the no-op in place for debug, so development never ships noise to a dashboard.
+1. Use a build flag for this. Solid Share installs its sink only in release builds, thus the work of a developer
+   makes no reports.
 
-`Telemetry.uninstall()` puts the no-op back — useful when a user withdraws consent at runtime.
+`Telemetry.uninstall()` removes the sink. Call it when the user takes back their consent.
 
 ## Recipes
 
 ### Report to your own backend
 
-`TelemetrySink` has five functions: spans, network spans, exceptions, breadcrumbs and keys. Implement all of
-them:
+`TelemetrySink` has five functions. Implement all of them:
 
 ```kotlin
 class YourSink : TelemetrySink {
@@ -82,10 +81,9 @@ class YourSink : TelemetrySink {
 }
 ```
 
-1. `url` here is the request **origin** — `https://alice.solidcommunity.net` — never the path. See
-   below.
+1. `url` is only the server, for example `https://alice.solidcommunity.net`. It never has a path, see below.
 
-### Make collection user-consented
+### Ask the user first { #make-collection-user-consented }
 
 ```kotlin
 fun onConsentChanged(granted: Boolean) {
@@ -98,272 +96,213 @@ each report.
 
 ## What you get, and what you never get
 
-Network spans report the **origin only** — `https://alice.solidcommunity.net`, never the path.
+A report about a request names only the server, for example `https://alice.solidcommunity.net`. It never has the path.
 
-!!! danger "Pod paths identify the user"
-    A path like `/contacts/b1/Person/p3/index.ttl` says this person keeps contacts and how many.
-    The instrumentation is built so a path cannot reach your dashboard even if you want it to.
-    Do not add one in your own sink.
+!!! danger "The path of a resource tells something about the user"
+    The path `/contacts/b1/Person/p3/index.ttl` tells that this person has contacts, and how many. The library removes the
+    path before your sink gets the report. Do not add it in your own sink.
 
-Also never reported: WebIDs, tokens, DPoP proofs, resource bodies, RDF contents, and the names of
-anything on a pod.
+These things are never in a report: a WebID, a token, a DPoP proof, the content of a resource, and the name of a resource.
 
 ## How it flows
 
 ```mermaid
 flowchart LR
-    A["A library call<br/>(read, share, refresh…)"] --> B{"Telemetry:<br/>sink installed?"}
-    B -->|"no — the default"| C["No-op.<br/>Nothing recorded,<br/>no dependency loaded"]
+    A["A call of the library<br/>(read, share, refresh…)"] --> B{"Telemetry:<br/>is there a sink?"}
+    B -->|"no, the default"| C["Nothing happens"]
     B -->|"yes"| D["Your TelemetrySink"]
-    D --> E["Your backend"]
-    D -.->|"origin only,<br/>never the path"| E
+    D --> E["Your service"]
 ```
 
-The decision is made per call against a single installed reference, so installing or uninstalling
-takes effect immediately — no restart, and no flag to thread through call sites.
+A change of the sink works at once, without a new start of the app.
 
 ## Errors you'll hit
 
 | What you see | Why | What to do |
 |---|---|---|
-| No data in your dashboard | no sink installed, or installed after the calls | install in `Application.onCreate` |
-| Debug builds reporting | the build flag was not gated | gate `install` on a release-only flag |
-| No reports of an app that uses your library | the crash reporter of one app cannot report for another app | this is normal: each app installs its own sink |
-| Paths in your dashboard | your sink added them | the library never emits them — remove it from your sink |
+| Your service has no data | there is no sink, or your app installed it too late | install it in `Application.onCreate` |
+| A debug build sends reports | the app installs the sink in each build | use a build flag |
+| There are no reports of an app that uses your library | the crash reporter of one app cannot report for another app | this is normal: each app installs its own sink |
+| Your service shows paths of a pod | your sink adds them | remove them from your sink, because the library never gives a path |
 
 ## Under the hood
 
-A session that dies on a stranger's phone cannot be debugged from a stack trace you never
-received. The library therefore has to be observable in production — but a library that ships an
-analytics dependency makes that dependency, and its privacy posture, every consumer's problem.
-`Telemetry` solves this: one object in `core` through which every signal of the library passes, and behind
-which there is nothing until your app installs a `TelemetrySink`. No sink, no dependency, no bytes leaving the
-process. The library never knows which backend it is talking to — Firebase, Sentry,
-OpenTelemetry and plain logs are all one interface away — and the FOSS build of the host app
-proves the point by installing nothing at all.
+A session that ends on the phone of a user leaves no trace for you. The library must thus report some things. But a library
+with an analytics SDK gives this SDK to each app, together with all its questions about privacy.
+
+`Telemetry` is one object in `core`. All reports go through it, and nothing receives them until your app installs a sink.
+The library does not know the service behind the sink: Firebase, Sentry, OpenTelemetry or a text file.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
 
-
-None, and that is the point. Telemetry owns no containers, no documents and no RDF — nothing is
-ever written to or read from any pod, and no signal references one beyond its hostname. Signals
-exist only in process and leave it only through whatever sink the host installed.
+There is none. This part of the library reads nothing from a pod, and writes nothing to it.
 
 </details>
 
 <details class="info" markdown id="public-surface">
 <summary>Public surface</summary>
 
-
-#### `Telemetry` — the entry point
+#### `Telemetry`
 
 | Member | What it does |
 |---|---|
-| `install(sink)` / `uninstall()` | Sets the destination for all subsequent signals; uninstall restores the built-in no-op. The most recently installed sink wins. |
-| `isInstalled` | Whether anything other than the no-op is installed. |
-| `startSpan(name)` | A timed unit of work; returns a no-op span when no sink is installed, so callers never null-check. |
-| `startNetworkSpan(url, method)` | A timed outbound HTTP request. `url` is the request *origin* only — callers strip the path, query and fragment before reporting, because pod URLs identify the user. |
-| `recordException(throwable, attributes)` | A handled, non-fatal error with contextual attributes; map and vararg overloads. |
-| `log(message)` | A breadcrumb attached to subsequent reports. |
-| `setKey(key, value)` | A key/value pair attached to subsequent reports. |
+| `install(sink)`, `uninstall()` | Sets the sink, or removes it. The last sink wins. |
+| `isInstalled` | Tells if there is a sink. |
+| `startSpan(name)` | Starts to measure the time of some work. Without a sink, the span does nothing. |
+| `startNetworkSpan(url, method)` | The same for one request. `url` is only the server: the caller removes the path, the query and the fragment. |
+| `recordException(throwable, attributes)` | Reports an error that the library handled. |
+| `log(message)` | Adds a line. The service shows these lines together with the next report. |
+| `setKey(key, value)` | Adds a value to all next reports. |
 
-Every member is thread-safe and none ever throws: an exception raised by the installed sink is
-swallowed rather than propagated into the library, and the span factories fall back to no-op span
-objects when the sink fails. A broken monitoring backend can lose signals;
-it cannot break a login.
+You can call each member from each thread, and no member throws. When your sink throws an exception, the library ignores it.
+A defect in your sink can thus lose reports, but it cannot stop a sign-in.
 
-#### The span contracts
+#### The spans
 
-`TelemetrySpan` carries `putAttribute`, `putMetric` and an idempotent `stop`;
-`TelemetryNetworkSpan` carries `setResponseCode`, `setRequestPayloadSize`,
-`setResponsePayloadSize`, `setResponseContentType`, `putAttribute` and `stop`. The privacy rule
-is stated on the contract itself: attributes are low-cardinality labels, and user-identifying
-data — WebIDs, pod resource paths, tokens — must never be passed, because sinks forward
-attributes to third-party backends.
+- `TelemetrySpan` has `putAttribute`, `putMetric` and `stop`. A second `stop` does nothing.
+- `TelemetryNetworkSpan` has `setResponseCode`, `setRequestPayloadSize`, `setResponsePayloadSize`,
+  `setResponseContentType`, `putAttribute` and `stop`.
 
-#### `traced` and the attribute vocabulary
+Give only general values as attributes, for example a result or a kind of error. Never give a WebID, a path or a token,
+because the sink sends the attributes to a service.
 
-`traced(name) { … }` runs a block inside a span, marks
-`outcome=success/error`, reports a thrown exception with the span's name attached, and always
-stops the span. `TelemetryAttribute` fixes the names the library reports —
-`outcome`, `span`, `operation`, `calling_app`, `error_type`, `host`, `method` — so dashboards
-built on one release survive the next.
+#### `traced` and the names
 
-Three parts of this surface have no library call site today, and that is deliberate. The two
-auth spans manage their lifecycle by hand instead of through `traced` because their outcome
-vocabulary is richer than success/error (`terminal`, `transient`). `putMetric` and the `host` /
-`method` constants are part of the contract for sinks and future spans — the network span
-carries its origin and method as constructor arguments instead — and they are exercised by the
-tests so a sink must implement them.
+`traced(name) { … }` runs your code in a span. It sets `outcome` to `success` or `error`, reports an exception, and stops the
+span. The library does not use it, because the results of its own spans have more values.
+
+`TelemetryAttribute` has the names of the attributes: `outcome`, `span`, `operation`, `calling_app`, `error_type`, `host` and
+`method`. They stay the same between versions, thus you can use them in your dashboards.
 
 </details>
 
 <details class="info" markdown id="how-it-flows">
 <summary>How it flows</summary>
 
-
 #### Installing a sink
 
-The host calls `Telemetry.install(sink)` from `Application.onCreate`. Solid Share, the host app,
-is the reference in both directions: its `gms` flavour installs a Firebase sink in release builds,
-mapping spans to Performance traces and exceptions, breadcrumbs and keys to Crashlytics; its
-`foss` flavour installs nothing, so the no-op sink stays and the libraries emit nothing. That
-absence is a decision with a stated reason: F-Droid rejects proprietary analytics, and its
-Tracking anti-feature covers any reporting that is not opt-in and off by default, so a future FOSS
-sink has to be consent-gated.
+Your app calls `Telemetry.install(sink)` in `Application.onCreate`. Solid Share is an example for both ways:
 
-#### What a consumer then sees
+- The version for Google Play installs a sink for Firebase in its release builds.
+- The version for F-Droid installs none, thus the library reports nothing. F-Droid marks an app that sends reports without a
+  question to the user.
 
-Once a sink is in, every pod request arrives as a network span: `SolidHttpClient.send` opens it
-with origin and method before the call, sets the request body size, then the status code,
-response size and content type, and stops it in a `finally` so transport failures are timed too.
-Logins and token refreshes arrive as the `solid_auth_login` and `solid_auth_refresh` spans.
-Handled failures arrive through `recordException` with `operation` attributes; breadcrumbs
-arrive through `log` and attach to whatever report comes next. In the IPC host, every AIDL call
-stamps `calling_app` with the caller's package name before doing anything else,
-so a report can be traced to the integrating app that triggered it.
+#### What the sink then gets
+
+- **Each request to a pod** is a network span: the server, the method, the sizes, the status and the content type. The span
+  also ends when the connection breaks.
+- **Each sign-in and each refresh** is a span: `solid_auth_login` and `solid_auth_refresh`.
+- **Each error that the library handled** comes through `recordException`, with the attribute `operation`.
+- **The app that called**, in a host such as Solid Share. Each call of another app first sets `calling_app` to the package name
+  of that app.
 
 </details>
 
 <details class="info" markdown id="what-is-reported">
 <summary>What is reported</summary>
 
-
 All spans:
 
-| Span | Attributes and measurements | Site |
+| Span | Attributes and values | File |
 |---|---|---|
-| network span (every pod request) | origin, method; request and response bytes; status code; response content type | `SolidHttpClient.kt` |
-| `solid_auth_login` | `outcome`; on failure `stage` (`token_exchange`, `no_id_token`, `id_token_validation`, `webid_profile`, `issuer_mismatch`, `storage`) and the OAuth `auth_error` code; on success the issuer host and `refresh_token` present/absent | `SignIn.kt` |
-| `solid_auth_refresh` | issuer host, `forced`; `outcome` `success` / `terminal` / `transient`; `rt_rotation` (`rotated`, `reissued_same`, `unrotated`) | `TokenRefreshCoordinator.kt` |
-| `solid_ipc_bind` | the service; `outcome`. The time until `client` has its connection to Solid Share. | `ServiceConnector.kt` |
+| a network span, for each request | the server, the method, the sizes, the status, the content type | `SolidHttpClient.kt` |
+| `solid_auth_login` | `outcome`. After a failure: the `stage` and the `auth_error`. After a success: the host of the provider, and if there is a refresh token. | `SignIn.kt` |
+| `solid_auth_refresh` | the host of the provider, `forced`, `outcome` (`success`, `terminal`, `transient`), `rt_rotation` (`rotated`, `reissued_same`, `unrotated`) | `TokenRefreshCoordinator.kt` |
+| `solid_ipc_bind` | the service, `outcome`. This is the time until `client` has its connection to Solid Share. | `ServiceConnector.kt` |
+
+The values of `stage` are `token_exchange`, `no_id_token`, `id_token_validation`, `webid_profile`, `issuer_mismatch` and
+`storage`.
 
 All reports through `recordException`:
 
-| `operation` | Extra attributes | Raised when |
+| `operation` | More attributes | When |
 |---|---|---|
-| `solid.http` | `error_type` (exception class name) | a non-I/O throwable escapes a request — a request refused because the WebID has no usable session (`SolidError.NotAuthenticated`) is a breadcrumb instead |
-| `solid.auth.refresh` | `auth_error`, issuer host | a refresh fails terminally — `invalid_grant` / `invalid_client` |
-| `solid.auth.expiry` | `auth_error`, `reason=no_refresh_token`, issuer host | the access token is spent and there is no refresh token |
-| `solid.auth.profile_store` | `auth_error` ∈ `store_init_failed`, `store_corrupt`; only on Android also `store_decrypt_failed` (+ `strikes`), `store_quarantined` (+ `preserved`), `store_key_unrecoverable` | the store of the accounts misbehaves (`ProfileManager.kt`; on Android `ProfileListSerializer.kt`, `DataStoreSessionStore.kt` and `KeystoreCipher.kt`; on iOS `KeychainSessionStore.kt`) |
-| `solid.auth.dpop_key` | `auth_error=dpop_key_unrecoverable` | a DPoP key exists on the device but cannot be loaded |
+| `solid.http` | `error_type` | a request failed for a reason that is not the network |
+| `solid.auth.refresh` | `auth_error`, the host of the provider | the provider ended the session: `invalid_grant` or `invalid_client` |
+| `solid.auth.expiry` | `auth_error`, `reason=no_refresh_token`, the host of the provider | the access token ended, and there is no refresh token |
+| `solid.auth.profile_store` | `auth_error`: see below | the library cannot read the accounts on the device |
+| `solid.auth.dpop_key` | `auth_error=dpop_key_unrecoverable` | the device has a DPoP key, but does not give it |
 | `solid.ipc.bind` | the service | `client` waited ten seconds, and it has no connection to Solid Share |
-| `aidl.dispatch` / `aidl.callback` | `error_type`, `calling_app` / `callback_method` | an uncaught throwable in a host binder, or a callback the calling app can no longer receive |
-| `host.grants.decode` | — | the host's grant store holds a value that no longer parses; it reads as no grants |
+| `aidl.dispatch` | `error_type`, `calling_app` | an error in the code of a host |
+| `aidl.callback` | `error_type`, `callback_method` | the other app cannot receive the answer any more |
+| `host.grants.decode` | none | a host cannot read its list of grants. The list is then empty. |
 
-Breadcrumbs (`Telemetry.log`) narrate the decisions between those events: whether a 401 was kept
-as an authorization outcome or converted into a forced token refresh, with the request origin
-and the `WWW-Authenticate` value truncated to 60 characters, and a forced refresh that fails, after
-which the 401 is returned as it stands; the status and the OAuth error code of a
-token endpoint that refuses, and a provider that gives no answer; transient refresh
-failures by OAuth error code; token-endpoint 429 backoff in seconds and
-forced-refresh suppression; the authorization response's error code when a login is
-abandoned; JWKS refetch falling back to cached keys, by issuer host and cache age; DPoP signing retries after a Keystore operation prune, the generation of a DPoP
-key, and a key that the device does not delete. The
-breadcrumb about a new key has its name on the device, which is a random identifier for each login and
-not the WebID. On iOS, a breadcrumb says why a key is not in the Secure Enclave. The active-account
-reconciler reports that it moved or cleared the active account, with profile *counts* only. An I/O transport failure is the exception class plus the message, and a request
-without a signed-in session has a line of its own. In `client`, a breadcrumb tells when a connection to
-Solid Share starts and ends. The one `setKey` call site is the host, which writes
-`calling_app`.
+The values of `auth_error` for `solid.auth.profile_store` are:
+
+- `store_init_failed` and `store_corrupt`
+- only on Android: `store_decrypt_failed` with the number of `strikes`, `store_quarantined` with `preserved`, and
+  `store_key_unrecoverable`
+
+These lines come through `Telemetry.log`:
+
+- **After a `401`:** the library keeps the answer or gets new tokens, with the server and 60 characters of the header. Also: a
+  refresh that did not help.
+- **Tokens:** the status and the error code of the provider, or that it does not answer. Also: a pause after a `429`, a refresh
+  that was not necessary, and a refresh that stopped.
+- **Sign-in:** the error code of the provider, and the use of older public keys of the provider.
+- **Keys:** a new DPoP key, a key that the device does not delete, and a second attempt to sign. On iOS also: the reason for a
+  key outside the Secure Enclave. A key has a random name, and not the WebID.
+- **Accounts:** a change of the active account, with the number of accounts.
+- **Requests:** a broken connection with the text of its exception, and a request without a session.
+- **`client`:** the start and the end of a connection to Solid Share.
+
+Only the host uses `setKey`, for `calling_app`.
 
 </details>
 
 <details class="info" markdown id="what-is-never-reported">
 <summary>What is never reported</summary>
 
+This is the most important part. You can check each rule in the code.
 
-This is the load-bearing half, and each rule is visible at a call site:
+- **No token, in no form.** This is true for access tokens, refresh tokens, ID tokens, DPoP proofs and keys. The log of the
+  device has a fingerprint of a token (`tokenFp`), and a report does not. `rt_rotation` tells only that a token changed.
+- **No complete address.** `telemetryOrigin()` keeps the scheme, the host and the port. It removes the path, the query, the
+  fragment and the user name. An address without a host becomes `scheme://unknown`.
+- **No WebID.** A report has the host of the provider, or only a number of accounts. The log of the device can have a WebID, and
+  this log stays on the device. `calling_app` names an app, and not a person.
+- **No long text of a server.** The header `WWW-Authenticate` has a limit of 60 characters. The lines about the sign-in have the
+  error code, and not its description.
+- **No content of a pod.** A report has the size of an answer, and never the answer. An error of a parser names the line and the
+  column, and shows no text of the document. The same is true for the file with the sessions.
 
-- **Tokens, never, in any form.** Access, refresh and ID tokens, DPoP proofs and key material
-  appear in no span, attribute, breadcrumb or exception attribute. Where the auth log needs to
-  correlate token rotation it uses the log of the device with fingerprints (`tokenFp`). Compare the log
-  lines in `TokenRefreshCoordinator.kt`, which fingerprint the refresh token, with the span next to them,
-  which reports only the issuer host and a `forced` flag. `rt_rotation` reports *that* rotation happened,
-  not anything about the token.
-- **Full resource URLs, never.** Network spans carry `telemetryOrigin()` — lowercased scheme,
-  host and explicit port, with path, query, fragment and userinfo all dropped, and hostless URIs
-  degrading to `scheme://unknown` rather than leaking what follows the scheme.
-  The 401 breadcrumbs likewise report `scheme://authority` only. A pod path like
-  `/private/2026/health/…` is user data; the host is enough to tell providers apart.
-- **WebIDs, never — a host suffices.** Wherever a WebID is in hand, what crosses the seam is the
-  issuer host (`issuerHost`, with an `unknown` fallback) or a
-  bare count. The reconciler is the clearest example: its lines in the log of the device name the WebIDs
-  being moved between, while the parallel telemetry breadcrumbs say `profiles=N`. The one identity that is reported by design is the
-  `calling_app` package name over IPC — attribution to an app, not to a person.
-- **Server strings are truncated.** The `WWW-Authenticate` header is cut to 60 characters before
-  it enters a breadcrumb. The breadcrumbs of the sign-in have the OAuth error *code*
-  and not its description.
-- **No pod content, ever.** Document bodies, RDF, contact fields and ticket fields appear at no
-  call site; response *sizes* are reported, response bytes are not. An error of a parser names the line
-  and the column, and it never shows text of the document. The same is true for the file with the
-  sessions: its report has no text of the file.
-
-One boundary is stated honestly rather than papered over: `recordException` hands the
-`Throwable` itself to the sink, message included. The exception of a refused refresh has the
-description that the provider sent. The `solid.http` transport breadcrumb
-carries the `IOException`'s own message — which, coming from OkHttp, can name the host it could
-not reach. The invariants above are enforced on everything the library composes: every span
-name, attribute, key and breadcrumb string. Solid Share's Firebase sink additionally clamps
-attribute values to 100 characters and sanitises names on its side of the seam.
+!!! note "The text of an exception comes from another place"
+    `recordException` gives the exception itself to your sink, with its message. After a refused refresh, the message has the
+    description of the provider. After a broken connection, the message can have the name of the server. If this is too much
+    for your app, remove the message in your sink.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
-
-- **Any backend is one class.** Implement `TelemetrySink` — five methods — and install it from
-  `Application.onCreate`. Solid Share's Firebase sink is the worked example of sink-side duties:
-  mapping the span contracts onto the backend's types, sanitising names to the backend's
-  charset and length limits, clamping values, and guarding against use-after-stop.
-- **Consent is the host's job, and the seam has no opinion.** Nothing reports until `install`,
-  `uninstall` returns to silence, and `isInstalled` lets a settings screen reflect the state —
-  which is exactly the shape an opt-in flow needs, and the reason the FOSS flavor can ship the
-  identical library with telemetry structurally absent.
-- **New spans reuse the vocabulary.** `traced` for success/error work, hand-managed spans where
-  the outcome set is richer, and `TelemetryAttribute` constants rather than fresh strings, so
-  one dashboard covers all emitters.
-- **Cross-process attribution is built in.** An IPC host sets
-  `TelemetryAttribute.CALLING_APP` per call, as `AidlDispatch.beginAttributedCall` does, and
-  every subsequent report names the integrating app.
+- **A new service is one class.** Implement the five functions of `TelemetrySink`. Check the limits of your service, for example
+  the length of a name or of a value.
+- **Your app asks for the consent.** Nothing is reported before `install`, and nothing after `uninstall`. `isInstalled` helps you
+  to show the state in the settings.
+- **Your own spans** can use `traced` and the names in `TelemetryAttribute`. Your dashboards then show them next to those of the
+  library.
+- **Your own host** sets `TelemetryAttribute.CALLING_APP` for each call, as `AidlDispatch` in the module `host` does.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-
-`TelemetryTest` pins the seam's guarantees: nothing is installed by default; signals are discarded until a sink
-is installed; an installed sink receives logs, keys and exceptions with their attributes;
-uninstall goes quiet again; a hostile sink that throws on every call never reaches the caller
-and still yields usable span objects; `traced` marks success, marks failure with the span name
-attached and rethrows the block's own exception even when the sink is hostile; and the most
-recently installed sink wins.
-
-`TelemetryOriginTest` pins the redaction rule segment by segment: the container path, query and fragment are dropped;
-userinfo never survives; a non-default port is kept so providers stay distinguishable; scheme
-and host are lowercased so one provider is one bucket; a hostless URI degrades to `unknown`
-rather than leaking the rest; and no path segment of a deep pod URI appears anywhere in the
-output.
+- `TelemetryTest`: nothing is reported without a sink, the last sink wins, and a sink that throws never stops the library. It
+  also has the tests for `traced`.
+- `TelemetryOriginTest`: the server is all that stays of an address. There is one test for each part of an address.
 
 </details>
 
 <details class="info" markdown id="specifications">
 <summary>Specifications</summary>
 
+There is no specification of Solid for this part, because nothing goes to a pod. These documents are about privacy:
 
-No Solid or W3C wire specification governs this feature, because it deliberately has no wire
-shape: telemetry writes nothing to a pod and defines no RDF. The relevant documents are about
-privacy posture rather than protocol:
-
-- [Solid Security Considerations](https://solid.github.io/security-considerations/) — pod URLs
-  and WebIDs identify people; the origin-only and host-only rules above treat them as the
-  personal data they are.
-- [F-Droid Anti-Features](https://f-droid.org/docs/Anti-Features/) — the Tracking anti-feature
-  is why the FOSS flavor installs no sink and why any future one must be consent-gated, as
-  recorded in that installer's own documentation.
-
+- [Solid Security Considerations](https://solid.github.io/security-considerations/): an address on a pod and a WebID can tell who
+  a person is.
+- [F-Droid Anti-Features](https://f-droid.org/docs/Anti-Features/): the rules for an app that sends reports.
 
 </details>

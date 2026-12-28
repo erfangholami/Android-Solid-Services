@@ -110,7 +110,7 @@ Each port has one adapter for each platform.
 - **The parsers are for you to replace.** An app can install a parser of its own with one line: see
   [Replace or add a syntax](../build/rdf.md#replace-or-add-a-syntax).
 - **The other ports are internal for now.** A new HTTP library or a new platform needs a new adapter in this
-  repository, and no change in the common code.
+  repository. The common code stays as it is.
 
 ### What common code uses in place of Java types
 

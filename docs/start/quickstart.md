@@ -270,4 +270,4 @@ You signed a user in, you wrote a file, and you read it back.
 
 !!! tip "An app that you can run"
     The [sample app](https://github.com/erfangholami/Android-Solid-Service_client-sample) runs each call of
-    `client` against a real pod, and it shows each call next to the code that made it.
+    `client` against a real pod. It shows each call next to the code that made it.

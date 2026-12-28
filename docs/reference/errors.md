@@ -43,7 +43,7 @@ How a call tells you about a failure depends on your way to the pod:
     `SolidError`.
 
 !!! tip "The message is for you, and not for the user"
-    The text of an error is in English, and it can have the address of a resource in it. Look at the type or
+    The text of an error is in English. It can have the address of a resource in it. Look at the type or
     at the `code`, and show a text of your own.
 
 ## Through Solid Share: `SolidException`

@@ -273,11 +273,11 @@ These rules came from the work. A new format must obey them, and `RdfFormatContr
 a relative address in a context resolves against the first address and not against the last one.
 
 The live tests are in `SolidServerTest`. They run only when a server is named. See
-`docs/project/contributing.md`. They also found three old defects, which are in the changelog: the type
-index address with two slashes, the choice between WAC and ACP, and the order of the first writes.
+`docs/project/contributing.md`. They also found three old defects, and the changelog has them: the
+type index address with two slashes, the choice between WAC and ACP, and the order of the first writes.
 
-One old limit stays open. `InboxReader` accepts a share notification only when the server names the owner
-of the document, or when the profile of the sender has a `pim:storage` link. A pod with the default
+One old limit stays open. `InboxReader` must know the owner of the document before it accepts a share notification.
+The server can name the owner, or the profile of the sender can have a `pim:storage` link. A pod with the default
 settings of the Community Solid Server has neither. The receiver then does not see the notification.
 
 ## 7. Phase 2 — `Shared` becomes multiplatform
@@ -391,9 +391,9 @@ Rules that came from the work:
 - **An address has one form.** `addressOf` gives it: escapes, a lower-case host, no default port, no `..`
   segment and no user name. A check of the text is thus also a check of the place where the request goes.
 - **Each function of a manager returns a `SolidResult`.** A Kotlin exception that leaves a suspend function
-  ends an iOS app, thus a malformed address is a `SolidError.Malformed` and not an exception.
-- **A server writes the list of a container.** A function that goes along this list in the name of the user
-  must check each address with `pathInside`.
+  ends an iOS app. Thus a malformed address is a `SolidError.Malformed` and not an exception.
+- **A server writes the list of a container.** A function can go along this list in the name of the user. It
+  must then check each address with `pathInside`.
 - **The cancellation of a caller stops a read and the upload of a stream.** A small write goes on to its end.
 
 Facts about `NSURLSession` that the engine must know:
@@ -540,9 +540,9 @@ These checks are open, because they need your accounts or your domain:
 | API guard | `checkKotlinAbi` compares the five KMP modules with the dumps in `<module>/api` |
 | Publication | a dry run into a local folder makes all artifacts of the eight modules |
 | Documentation | the site builds without a warning about a link; new page "Use it on iOS" |
-| Solid Share, with a snapshot of all phases | both flavours compile without a change, 267 tests pass, the check for a release (`lintVital`) passes, and R8 makes 200 KB less code than with 0.8.1 |
+| Solid Share, with a snapshot of all phases | both flavours compile without a change. 267 tests pass. The check for a release (`lintVital`) passes. R8 makes 200 KB less code than with 0.8.1 |
 | Solid Contacts, with the same snapshot | compiles without a change, with Kotlin 2.3.21 and AGP 9.2.0 |
-| A new KMP project outside the repository, with the same snapshot | the code of the page "Use it on iOS" compiles; the iOS framework links; an own Turtle format replaces the one of the library, on Android and on iOS |
+| A new KMP project outside the repository, with the same snapshot | The code of the page "Use it on iOS" compiles. The iOS framework links. An own Turtle format replaces the one of the library, on Android and on iOS. |
 
 ## 12. Phase 7 — The name Solid Services and small modules
 

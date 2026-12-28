@@ -114,8 +114,8 @@ val pass = NewTicket(
     ```
 
 !!! warning "Through Solid Share, a file has a limit of 1 MB"
-    The bytes go from your app to Solid Share through Binder, and Android has a limit of approximately 1 MB for
-    this. A call with a larger file fails. Direct to the pod, there is no such limit.
+    The bytes go from your app to Solid Share through Binder. Android has a limit of approximately 1 MB for this, thus
+    a call with a larger file fails. Direct to the pod, there is no such limit.
 
 ### List the wallet
 

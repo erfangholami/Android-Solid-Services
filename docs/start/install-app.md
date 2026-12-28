@@ -55,8 +55,8 @@ it wants by its WebID.
 
 ## Give an app access
 
-When an app asks for your pod for the first time, Solid Share shows you which account it wants, what it
-wants to do, and where. The app gets nothing until you approve it.
+When an app asks for your pod for the first time, Solid Share shows you the account, what the app wants to do,
+and where. The app gets nothing until you approve it.
 
 An app asks for a **level**: View, Add, Edit or Full access. The level is for the **complete pod**, for
 **some folders**, or for a **data module** such as your contacts. You can reduce it before you approve it.

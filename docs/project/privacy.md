@@ -45,8 +45,8 @@ Two rules are a part of the library, for each app:
 
 ## The access of an app
 
-Through Solid Share, an app has only the access that the user approved: a level for the complete pod, for some
-folders, or for the contacts or the tickets. Solid Share checks each call. The user can change or remove the access at
+Through Solid Share, an app has only the access that the user approved. This is a level for the complete pod, for some
+folders, or for one kind of data, for example the contacts. Solid Share checks each call. The user can change or remove the access at
 each time. See [App access](../build/app-access.md).
 
 An app that signs in itself has the complete access of the account. There is no such check.
