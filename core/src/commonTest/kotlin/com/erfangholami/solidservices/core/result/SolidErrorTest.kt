@@ -5,7 +5,9 @@ import com.erfangholami.solidservices.rdf.RdfException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -43,6 +45,22 @@ class SolidErrorTest {
         assertFalse(SolidError.fromHttp(404).retryable)
         assertFalse(SolidError.fromHttp(412).retryable)
         assertFalse(SolidError.fromHttp(418).retryable)
+        assertTrue(SolidError.fromHttp(408).retryable, "Request Timeout")
+        assertTrue(SolidError.fromHttp(425).retryable, "Too Early")
+    }
+
+    @Test
+    fun `only an answer about the resource means that there is nothing`() {
+        val nothing = listOf(403, 404, 410, 406).map { SolidError.fromHttp(it) } + SolidError.Malformed()
+        val notKnown = listOf(401, 408, 429, 500, 503).map { SolidError.fromHttp(it) } +
+            listOf(SolidError.Network(), SolidError.Timeout(), SolidError.Tls(), SolidError.NotAuthenticated(), SolidError.Unknown("?"))
+
+        nothing.forEach { assertNull(SolidResult.Failure(it).getOrNullIfMissing(), it.message) }
+        notKnown.forEach { error ->
+            val thrown = assertFailsWith<SolidResultException>(error.message) { SolidResult.Failure(error).getOrNullIfMissing() }
+            assertSame(error, thrown.error)
+        }
+        assertEquals("a", SolidResult.Success("a").getOrNullIfMissing())
     }
 
     @Test

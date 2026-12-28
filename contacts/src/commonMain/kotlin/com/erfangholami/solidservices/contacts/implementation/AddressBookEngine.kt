@@ -40,12 +40,8 @@ internal class AddressBookEngine(
     }
 
     private suspend fun readBookList(ownerWebId: String): AddressBookList = AddressBookList(
-        publicAddressBookUris = runCatching {
-            pod.publicTypeIndex(ownerWebId).getInstances(VCARD.ADDRESS_BOOK)
-        }.getOrDefault(emptyList()),
-        privateAddressBookUris = runCatching {
-            pod.privateTypeIndex(ownerWebId).getInstances(VCARD.ADDRESS_BOOK)
-        }.getOrDefault(emptyList()),
+        publicAddressBookUris = pod.readableAddressBooks(ownerWebId, isPrivate = false),
+        privateAddressBookUris = pod.readableAddressBooks(ownerWebId, isPrivate = true),
     )
 
     override suspend fun get(
@@ -90,7 +86,7 @@ internal class AddressBookEngine(
         ownerWebId: String,
         addressBookUri: String,
     ): SolidResult<AddressBook> = solidCatching {
-        val book = runCatching { readBook(ownerWebId, addressBookUri) }.getOrNull()
+        val book = solidCatching { readBook(ownerWebId, addressBookUri) }.getOrNull()
 
         val bookContainer = containerOf(addressBookUri)
         pod.solidResourceManager.delete(ownerWebId, bookContainer).getOrThrow()

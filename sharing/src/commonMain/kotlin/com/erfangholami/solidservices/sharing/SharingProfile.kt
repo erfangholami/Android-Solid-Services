@@ -30,7 +30,7 @@ public interface SharingProfile {
 
 /**
  * The default profile: SolidShare's vocabulary (`https://solidshare.app/ns#`),
- * `solidshare/` pod layout, `solidshare://` links, and the catalog enabled.
+ * `solidshare/` pod layout, `https://solidshare.app/s` links, and the catalog enabled.
  */
 public object SolidShareProfile : SharingProfile {
     override val vocabulary: ShareVocabulary = SolidShareVocabulary

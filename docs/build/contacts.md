@@ -134,7 +134,10 @@ With `create`, you make an address book with a name of your own:
     val allUris = books.privateAddressBookUris + books.publicAddressBookUris
     ```
 
-When the pod has no type index, or when nobody can read it, the lists are **empty**. This is not an error: a new pod has no
+When the pod has no type index, the lists are **empty**. This is not an error: a new pod has no contacts. It is the same for a
+type index that the user cannot read.
+
+When the pod does not answer, the call fails. Thus your app can trust an empty list, for example to clean its own copy of the
 contacts.
 
 ### Add a contact
@@ -658,10 +661,14 @@ container, and looks for the class `vcard:Individual`.
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-- **A list that is not there is empty.** This is not an error. It is the same for a type index that nobody can read, and for an
-  address book that a different app wrote only in part.
+- **A list that is not there is empty.** This is not an error. It is the same for a type index that the user cannot read. An
+  address book of another app can also have no list of its contacts.
+- **A pod that does not answer gives a failure.** This is true for `books.list`, `contacts.list` and `findByWebId`. An app that
+  keeps a copy of the contacts must know the difference: an empty list tells it to delete its copy.
+- **One bad contact does not hide the others.** `contacts.list` leaves out a contact that is missing, closed or broken.
 - **A photo that does not load is only a problem of the photo.** The contact opens nevertheless, and only `getPhoto` fails.
-- **`findByWebId` skips an address book that it cannot read.** When it finds nobody, the result is an empty `ContactMatch`.
+- **`findByWebId` skips an address book that is missing or closed.** When it finds nobody, the result is an empty
+  `ContactMatch`.
 - **Two devices can write at the same time.** Each update of a list has the condition `If-Match`. After a `412`, the library reads
   the list again. Thus no device removes the entry of the other one.
 - **A delete that stops leaves the entry.** The library first deletes the data, and then the entry. Thus nothing stays on the pod

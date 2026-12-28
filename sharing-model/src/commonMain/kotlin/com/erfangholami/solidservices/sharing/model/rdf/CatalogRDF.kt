@@ -63,6 +63,9 @@ public class CatalogRDF : SolidRDFResource {
         entry.depictionUri?.let { addQuad(entry.resourceUri, FOAF.DEPICTION, it) }
     }
 
+    /** Removes the entry for [resourceUri]. Returns `true` when the catalog had this entry. */
+    public fun removeEntry(resourceUri: String): Boolean = quads.removeAll { it.subject == resourceUri }
+
     private fun forSubject(subject: String, predicate: String): String? =
         getAllQuads().firstOrNull { it.subject == subject && it.predicate == predicate }?.`object`
 }

@@ -3,10 +3,13 @@ package com.erfangholami.solidservices.notifications
 import com.erfangholami.solidservices.core.profile.WebId
 import com.erfangholami.solidservices.core.resource.SolidMetadata
 import com.erfangholami.solidservices.core.result.SolidError
+import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.vocab.FOAF
 import com.erfangholami.solidservices.core.vocab.LDP
 import com.erfangholami.solidservices.core.vocab.PIM
+import com.erfangholami.solidservices.core.vocab.RDFS
 import com.erfangholami.solidservices.notifications.implementation.InboxDiscovery
 import com.erfangholami.solidservices.notifications.implementation.OwnInbox
 import com.erfangholami.solidservices.rdf.RdfQuad
@@ -88,6 +91,32 @@ class InboxDiscoveryTest {
 
         assertEquals(OwnInbox("https://carol.pod/inbox/", advertisedIn = extended), own)
     }
+
+    @Test
+    fun `a profile that does not answer is not a person without an inbox`() {
+        val storage = RdfQuad(target, PIM.STORAGE, "https://carol.pod/")
+        val own = "https://carol.pod/profile/extended"
+        val foreign = "https://gone.example/more"
+        fun own(vararg failing: Pair<String, SolidError>) = FakeSolidResourceManager(onRead = { uri ->
+            failing.toMap()[uri]?.let { SolidResult.Failure(it) }
+                ?: SolidResult.Success(if (uri == target) profile(storage, RdfQuad(target, RDFS.SEE_ALSO, own), RdfQuad(target, RDFS.SEE_ALSO, foreign)) else WebId(uri, emptyList()))
+        })
+
+        assertEquals(SolidErrorCode.NETWORK, failureOf { InboxDiscovery(own(target to SolidError.Network())).resolveOwnInbox(target) })
+        assertEquals(SolidErrorCode.SERVER_ERROR, failureOf { InboxDiscovery(own(own to SolidError.fromHttp(503))).resolveOwnInbox(target) })
+        assertNull(runBlocking { InboxDiscovery(own(own to SolidError.fromHttp(404), foreign to SolidError.Network())).resolveOwnInbox(target) })
+    }
+
+    @Test
+    fun `the inbox of another person is not known when the profile does not answer`() {
+        fun other(error: SolidError) = InboxDiscovery(FakeSolidResourceManager(onReadPublic = { SolidResult.Failure(error) }))
+
+        assertEquals(SolidErrorCode.TIMEOUT, failureOf { other(SolidError.Timeout()).resolveInboxOf(target, asWebId) })
+        assertNull(runBlocking { other(SolidError.fromHttp(401)).resolveInboxOf(target, asWebId) }, "a closed profile names no inbox")
+    }
+
+    private fun failureOf(discover: suspend () -> String?): SolidErrorCode? =
+        runBlocking { solidCatching { discover() } }.errorOrNull()?.code
 
     @Test
     fun `resolveOwnInboxDetailed reports no advertising document for an inbox in the WebID document`() {

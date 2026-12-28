@@ -69,7 +69,7 @@ The types of a ticket are in the package `com.erfangholami.solidservices.tickets
 
 ### Add a ticket
 
-A ticket is described by `NewTicket`. Only `title` is required; fill in what the source gives you.
+`NewTicket` has all data of a ticket. Only the `title` is necessary. Fill in what your source has.
 
 ```kotlin
 import com.erfangholami.solidservices.tickets.model.NewTicket
@@ -132,8 +132,11 @@ val pass = NewTicket(
     val wallet = tickets.list(webId).getOrThrow().tickets
     ```
 
-Listing reads the index document only — one request, no matter how many tickets there are. The
-summaries carry enough to render a list; fetch the full ticket when someone opens one.
+The list is one document, thus the number of tickets makes no difference. A `TicketSummary` has the title, the
+category, the dates, the issuer and the colours. Read the complete ticket when the user opens it.
+
+An empty list means that there are no tickets. When the pod does not answer, the call fails. Thus your app can trust
+an empty list, for example to clean its own copy of the wallet.
 
 ### Read one ticket, and its original file
 
@@ -167,12 +170,12 @@ summaries carry enough to render a list; fetch the full ticket when someone open
     tickets.update(webId, ticketUri, pass.copy(validThrough = "2026-09-14T15:10:00Z")).getOrThrow()
     ```
 
-An update replaces all data of the ticket: a field that is not in the `NewTicket` is removed.
+An update replaces all data of the ticket: a field that is not in the `NewTicket` goes away. The original file, the
+pictures and the date of the creation stay.
 
-The index is rewritten under compare-and-set, so two devices editing different tickets in the same
-wallet do not lose each other's changes.
+Two devices can change different tickets of the same wallet at the same time, and no change gets lost.
 
-### Replace the artifact
+### Replace the original file { #replace-the-artifact }
 
 === "Through Solid Share"
 
@@ -196,8 +199,8 @@ wallet do not lose each other's changes.
     ).getOrThrow()
     ```
 
-The binary is stored before the document links it, so an interrupted call never leaves a ticket
-pointing at a file that is not there.
+The library writes the file first, and then the link in the ticket. If the connection stops between the two steps, the
+ticket has no link to a missing file. The parameter `images` replaces the pictures too.
 
 ### Delete a ticket
 
@@ -260,12 +263,12 @@ sequenceDiagram
     participant Pod as Solid pod
 
     App->>Lib: createTicket(…, artifact)
-    Lib->>Pod: PUT {ticket}/artifact.pkpass
+    Lib->>Pod: PUT {uuid}/artifact.pkpass
     Pod-->>Lib: 201
-    Note over Lib: artifact first — the document<br/>never links a missing file
-    Lib->>Pod: PUT {ticket}/index (schema.org RDF)
+    Note over Lib: the file first: the ticket never<br/>has a link to a missing file
+    Lib->>Pod: PUT {uuid}/ticket (schema.org RDF)
     Pod-->>Lib: 201
-    Lib->>Pod: PATCH wallet index (compare-and-set)
+    Lib->>Pod: PUT the list of the wallet (If-Match)
     Pod-->>Lib: 205
     Lib-->>App: Ticket
 ```
@@ -274,50 +277,41 @@ sequenceDiagram
 
 | What you see | Why | What to do |
 |---|---|---|
-| A call with a large pass fails | the limit of 1 MB through Solid Share | save the ticket without the file |
-| Empty wallet on a fresh pod | no index registered yet | expected — creating the first ticket bootstraps it |
-| `403` on create | no write access to the pod's `datamodule/` root | the account must own the storage |
-| A ticket with no artifact | it was created without one, or the upload failed | `artifactUri` is null; the ticket is still valid |
-| Index row missing after a failed delete | the container delete failed first, deliberately | the ticket stays discoverable; retry the delete |
+| A call with a large file fails | the limit of 1 MB through Solid Share | save the ticket without the file |
+| The wallet is empty on a new pod | there is no ticket yet | nothing: the first ticket makes the list |
+| `403` when you create a ticket | the user has no right to write to this place | use the pod of the user, and not one of another person |
+| `artifactUri` is `null` | nobody gave a file for this ticket | show the ticket without the button for the file |
+| A deleted ticket is still in the list | the delete stopped before its last step | call `delete` again |
 
 ## Under the hood
 
-The tickets module stores wallet passes — event tickets, boarding passes, loyalty cards,
-coupons — as `schema:Ticket` resources on the user's own pod, one per ticket, each in its own
-container beside the original imported file and the pass images. It is a data module on the
-shared collection toolkit described in [Data modules](../project/adding-a-data-module.md): container bootstrap,
-type-index registration, UUID allocation, index caching and attachment naming
-come from the module `datamodule` and are documented there, not here. This page covers only
-what is ticket-specific: the RDF a ticket is made of, the `TicketStore` verbs, the artifact and
-image handling, and how a ticket behaves as a shareable data identity.
+A wallet is a list, and a container for each ticket. A ticket is a `schema:Ticket`, and its container also has the
+original file and the pictures.
+
+The module uses the [toolkit for data modules](../project/adding-a-data-module.md). The toolkit makes the containers,
+the entries in the type index and the names of the files, and its page describes them. This page has only what is special
+for tickets.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
 
-
 ```
 {storage}datamodule/tickets/
-├── index                       ← the tickets index (solidshare:TicketIndex); registered in the
-│                                 type index as a solid:instance for schema:Ticket
-└── {uuid}/                     ← one container per ticket
-    ├── ticket                  ← the schema:Ticket document, subject #this
-    ├── artifact.pkpass         ← optional original imported file (solidshare:artifact)
-    └── logo.png, icon.png, …   ← optional stored pass images, one file per pkpass image role
+├── index                       ← the list (solidshare:TicketIndex); the type index has its address
+└── {uuid}/                     ← one container for each ticket
+    ├── ticket                  ← the document, with the subject #this
+    ├── artifact.pkpass         ← the original file (solidshare:artifact)
+    └── logo.png, icon.png, …   ← the pictures, one file for each role
 ```
 
-`index` and `ticket`
-are extension-less for the reason given in [Data modules](../project/adding-a-data-module.md#pod-shape) — linked
-data reached by followed URL, the URI never encoding a representation. Everything belonging to
-one ticket lives inside its `{uuid}/` container, so a single grant on that container shares the
-complete pass — document, artifact and images. That layout decision is what the sharing contract
-below builds on.
+`index` and `ticket` have no file extension. See [Data modules](../project/adding-a-data-module.md#pod-shape) for the
+reason. Everything of a ticket is in its container, thus one access rule for the container shares the complete ticket.
 
-#### The ticket document
+#### The document of a ticket
 
-The primary subject `#this` is always a `schema:Ticket`. What the ticket admits to hangs off a
-reservation envelope — schema.org's only ticket↔event link is `Reservation.reservedTicket`
-pointing *inward*, so the module mints `solidshare:reservation` as the forward link — and the
-rest of the pass lives on sibling fragment nodes of the same document:
+The subject `#this` is a `schema:Ticket`. In schema.org, only a reservation points to a ticket (`reservedTicket`). The
+library also needs the opposite direction, and it uses `solidshare:reservation` for it. The other parts are nodes in the
+same document:
 
 ```
 #this        schema:Ticket
@@ -328,10 +322,7 @@ rest of the pass lives on sibling fragment nodes of the same document:
 └─ #issuer, #holder, #membership, #style, #carrier
 ```
 
-This is the document `TicketRDF.setTicketData` writes for a pkpass-imported
-bus ticket — the worked example from the vocabulary reference, with node names exactly as the
-codec mints them (zero-based `#seat0` / `#barcode0`, the operating carrier on its own `#carrier`
-node):
+This is a bus ticket from a `.pkpass` file, as `TicketRDF.setTicketData` writes it:
 
 ```turtle
 @prefix schema:     <https://schema.org/> .
@@ -395,31 +386,31 @@ node):
     solidshare:backgroundColor "rgb(115,196,63)" .
 ```
 
-Reads follow the links, never the node names: the reservation, trip and event are discovered
-through `solidshare:reservation` and `schema:reservationFor` regardless of how a foreign writer
-named the fragments.
+The library reads a ticket through its links, and never through the names of the nodes. Thus another app can give
+different names to them.
 
-**Every `solidshare:`-prefixed term is minted**, under `https://solidshare.app/ns#`. In the excerpt that is: `category`, `source`,
-`reservation`, `artifact`, `logoImage`, `fareClass`, `departurePlatform` (buses and boats only —
-trains use `schema:departurePlatform`), `duration`, `cityName`, `timeZone`, the whole barcode
-node (`Barcode`, `payload`, `symbology`, `encoding`, `altText`) and the whole style node
-(`PassStyle`, `backgroundColor`). The full model mints further families the excerpt does not
-show: artifact bookkeeping (`artifactVerified`, the six image-role links), pkpass pass identity
-(`serialNumber`, `passTypeIdentifier`, `teamIdentifier`, `webServiceUrl`,
-`authenticationToken`, `sharingProhibited`, `groupingIdentifier`, `voided`, `silenceRequested`,
-`organizationName`), delay tracking (`originalDepartureTime`, `boardingTime`, `transitStatus`,
-…), relevance (`relevantDate`, `RelevantLocation`, `Beacon`, `WifiNetwork`), the `Detail`
-label/value catch-all, and per-node extras on seats, stops, venues, events and memberships. The
-rule is schema.org first — mint only where schema.org demonstrably has nothing — and the
-per-term justification is not repeated here: the normative dictionary is the SolidShare app
-repository's `documents/TICKET_VOCAB.md` (which `TicketRDF`'s KDoc cites), with the app-facing
-feature context in the same repository's `documents/TICKETS.md`.
+#### Terms of our own
 
-#### The index document
+A term with `solidshare:` is from this project, in the namespace `https://solidshare.app/ns#`. The library uses such a term
+only when schema.org has none. These are the groups:
 
-`{container}index` is the document the type-index registration points at — a
-`solidshare:TicketIndex` (minted) caching one row per ticket so a wallet list renders from a
-single GET. The Turtle from the codec's own KDoc:
+- **The ticket:** `category`, `source`, `reservation`, `fareClass`.
+- **The files:** `artifact`, `artifactVerified`, and a link for each picture, for example `logoImage`.
+- **The barcode:** `Barcode`, `payload`, `symbology`, `encoding`, `altText`.
+- **The look:** `PassStyle`, `backgroundColor`, and the other colours and texts.
+- **The trip:** `departurePlatform` for buses and boats, `duration`, `cityName`, `timeZone`, `boardingTime`,
+  `originalDepartureTime`, `transitStatus`.
+- **The Apple pass:** `serialNumber`, `passTypeIdentifier`, `teamIdentifier`, `webServiceUrl`, `authenticationToken`,
+  `sharingProhibited`, `groupingIdentifier`, `voided`, `silenceRequested`, `organizationName`.
+- **The time and the place to show a pass:** `relevantDate`, `RelevantLocation`, `Beacon`, `WifiNetwork`.
+- **All other fields:** `Detail`, with a label and a value.
+
+The repository of Solid Share has the complete list with the reason for each term:
+[`TICKET_VOCAB.md`](https://github.com/erfangholami/SolidShare/blob/main/documents/TICKET_VOCAB.md).
+
+#### The list
+
+The list has one row for each ticket, thus a wallet needs only one `GET`:
 
 ```turtle
 <> rdf:type solidshare:TicketIndex .
@@ -433,149 +424,115 @@ single GET. The Turtle from the codec's own KDoc:
     schema:validThrough "2026-07-14T23:59:00Z"^^xsd:dateTime .
 ```
 
-A row also carries the pass colours (`solidshare:backgroundColor` / `foregroundColor`) so the list can paint each card without fetching its document.
-`solidshare:issuer` here is minted too — a cached display-name literal, distinct from the
-document's `schema:issuedBy` node. Rows without a title are skipped on read.
+A row can also have `solidshare:backgroundColor` and `solidshare:foregroundColor`. The name of the issuer is a text here,
+and not a node as in the ticket. The library skips a row without a title.
 
 </details>
 
 <details class="info" markdown id="public-surface">
 <summary>Public surface</summary>
 
+`SolidTicketsDataModule.getInstance(…)` takes your `Authenticator` or a `SolidResourceManager`. It has two members:
 
-`SolidTicketsDataModule` is the
-facade, obtained via `getInstance(authenticator)` or `getInstance(resourceManager)`; its single
-role interface is `tickets: TicketStore`. The engine behind it is
-`TicketEngine`, a thin adapter that wraps
-every helper call in `solidCatching` so each verb returns a `SolidResult`.
+- `tickets` is the `TicketStore`. Each of its functions returns a `SolidResult`.
+- `rootContainers(ownerWebId)` gives the containers of this module on a pod. A host needs them for the access of other apps.
 
-#### `TicketStore` verbs
+#### `TicketStore`
 
-| Verb | What it does |
+| Function | What it does |
 |---|---|
-| `list(ownerWebId)` | Ticket summaries from every registered tickets index (`solid:instance`, both type indexes). One GET per index; a missing or unreadable index contributes nothing. |
-| `get(ownerWebId, ticketUri)` | The full ticket at a URI, read as `TicketRDF` and decoded to `Ticket`. |
-| `create(ownerWebId, newTicket, storage, artifact, artifactContentType, images, isPrivate, container)` | Creates the ticket in its own `{uuid}/` sub-container, storing the artifact and image roles beside it; bootstraps the collection on first use. `isPrivate` picks the type index (private by default); `container` pins a collection instead of the registered one. |
-| `update(ownerWebId, ticketUri, updated)` | Rewrites the document from a `NewTicket` with replace semantics under compare-and-set, then re-caches the index row. |
-| `putArtifact(ownerWebId, ticketUri, artifact, artifactContentType, images)` | Replaces the stored binaries in place — the artifact, plus whichever image roles are provided — refreshing the document links and `dcterms:modified`. Built for issuer pass refresh (the pkpass web service). |
-| `delete(ownerWebId, ticketUri)` | Removes the ticket: its index row and its whole `{uuid}/` container. Returns the removed ticket. |
-| `getArtifact(ownerWebId, artifactUri)` | Downloads a stored binary — the artifact or any image — as `TicketArtifact(uri, contentType, bytes)`. |
+| `list(ownerWebId)` | Reads each list that the two type indexes have. It leaves out a list that is missing, closed or broken. |
+| `get(ownerWebId, ticketUri)` | Reads one ticket. |
+| `create(ownerWebId, newTicket, storage, artifact, artifactContentType, images, isPrivate, container)` | Makes a ticket in a new container, with its file and its pictures. The first ticket also makes the list. |
+| `update(ownerWebId, ticketUri, updated)` | Replaces the data of the ticket, and changes its row. |
+| `putArtifact(ownerWebId, ticketUri, artifact, artifactContentType, images)` | Replaces the original file, and the pictures that you give. Use it when the issuer sends a new version of a pass. |
+| `delete(ownerWebId, ticketUri)` | Deletes the container of the ticket and its row, and returns the ticket. |
+| `getArtifact(ownerWebId, artifactUri)` | Reads the original file or a picture. |
 
-The models are in the package `tickets.model`: `NewTicket` is the
-complete writable state, `Ticket` adds the server-managed fields (`uri`, `artifactUri`,
-`artifactVerified`, `images`, timestamps, `etag`), `TicketSummary`/`TicketList` are the index
-rows, and `NewTicketImages` carries the binary image slots on create. Unknown stored
-enum values are tolerated on read (category falls back to `GENERIC`, source to `MANUAL`,
-symbology to `QR_CODE`), so foreign or future writers cannot make a ticket unreadable.
+`isPrivate` selects the type index for a new list, and the private one is the default. `container` selects a different
+collection.
 
-#### The shareable-entity contract
+The types are in the package `tickets.model`. `NewTicket` has all data that your app can write. `Ticket` also has the fields
+that the library makes: `uri`, `artifactUri`, `artifactVerified`, `images`, the dates and the `etag`.
 
-`TicketStore` implements `ShareableEntityStore<Ticket>`, which is what lets the sharing engine treat a
-ticket as a data identity while staying type-open:
+A different app can write a value that the library does not know. The ticket opens nevertheless, with these values:
+`GENERIC` for the category, `MANUAL` for the source, and `QR_CODE` for the kind of the barcode.
 
-- **`entityTypeIri`** is `https://schema.org/Ticket` — the discriminator written on typed share
-  records and notifications.
-- **`shareTarget(entityUri)`** maps `…/{uuid}/ticket#this` to `…/{uuid}/`:
-  a person-to-person share grants on the ticket's own container, so one authorization covers the
-  document, the artifact and the images (WAC `acl:default` / ACP member policies make members
-  inherit).
-- **`publicShareTarget(entity)`** is the original artifact
-  (`entity.artifactUri`) — the single file an anyone-with-the-link receiver can consume without
-  a Solid client — and `null` when there is no artifact or the pass carries
-  `solidshare:sharingProhibited`, in which case there is deliberately no public form at all.
-- **`displayName(entity)`** is the title, used to label shares and notifications.
-- **`findInContainer(ownerWebId, containerUri)`** resolves the ticket inside a container someone
-  shared, by followed links only (below).
+#### A ticket as a share
+
+`TicketStore` is a `ShareableEntityStore<Ticket>`. The module `sharing` thus can share a ticket, and does not know what a
+ticket is:
+
+- **`entityTypeIri`** is `https://schema.org/Ticket`. It is in the list of the shares and in the messages.
+- **`shareTarget(entityUri)`** is the container `…/{uuid}/`. One access rule is for the document, the file and the pictures.
+- **`publicShareTarget(entity)`** is the original file, because a person without a Solid app can open it. It is `null` when
+  there is no file, or when the pass has `sharingProhibited`.
+- **`displayName(entity)`** is the title.
+- **`findInContainer(ownerWebId, containerUri)`** finds the ticket in a container that another person shared.
 
 </details>
 
 <details class="info" markdown id="how-it-flows">
 <summary>How it flows</summary>
 
+#### Making a ticket
 
-#### Creating a ticket with an artifact and images
+1. `ensureIndex` finds the list. On a new pod, it makes the container, the list and the entry in the type index.
+2. `allocateEntity` makes the container `{uuid}/`.
+3. The library writes the original file as `artifact`, with the extension of its content type: `artifact.pkpass`.
+4. It writes each picture as `{role}.png`. The roles are `logo`, `icon`, `strip`, `thumbnail`, `footer` and `background`.
+5. It writes the document of the ticket, with the links to these files and the two dates.
+6. `updateIndex` adds the row to the list, with `If-Match`.
 
-`SolidTicketsDataModuleHelper.createTicket`
-is the toolkit's
-canonical create, with the ticket-specific cargo:
+#### Changing a ticket
 
-1. `ensureIndex` returns the index to write to, bootstrapping container, index and registration
-   on a fresh pod.
-2. `allocateEntity` mints and creates `{collection}{uuid}/`.
-3. The `TicketRDF` is built at `{uuid}/ticket#this` from the `NewTicket`, stamped with
-   `dcterms:created` and `dcterms:modified`.
-4. The artifact, when given, is stored as `{uuid}/artifact{ext}` via the toolkit's
-   `putAttachment` (extension derived from the content type, so a pkpass lands as
-   `artifact.pkpass`), and each non-null image slot as `{uuid}/{role}.png` with content type
-   `image/png`. The returned URIs go into the document
-   **before** it is written — the document is never published pointing at files that do not
-   exist.
-5. The document is created, and `updateIndex` adds the row under compare-and-set.
+`update` reads the document, replaces the data, and writes it with `If-Match`. After a `412`, it starts again. These parts
+stay, because they are not in a `NewTicket`: `dcterms:created`, `solidshare:artifact`, `solidshare:artifactVerified` and the
+links to the pictures.
 
-#### Updating and reindexing
+`putArtifact` writes the new file to the address of the old one, thus the link stays the same. A picture without a new
+version stays too. If the link leads out of the container of the ticket, the library does not write there. It makes a new
+file in the container.
 
-`update` runs a `casUpdate` on the document: re-read,
-apply `setTicketData`, write with `If-Match`, retry on conflict. `setTicketData` has replace
-semantics — every fragment node and optional property is rebuilt from the snapshot, and anything
-absent is gone. Only the type triple, `dcterms:created`, `solidshare:artifact`,
-`solidshare:artifactVerified` and the image links survive, because they belong to the resource
-lifecycle rather than the ticket's editable content; a document that never
-had `dcterms:created` gets one backfilled. The fresh document then goes through `reindex`, which replaces the cached row — or adds it if the index
-had somehow lost it.
+Both functions then replace the row in the list. When the row is missing, they add it.
 
-`putArtifact` reuses the ticket's existing artifact URI
-so the file is overwritten in place and no link moves; a ticket that never had an artifact gets
-one at `{uuid}/artifact{ext}`. Provided
-image roles are re-uploaded and merged link-wise — roles absent from the call keep their stored
-files — then the document is CAS-updated with the links and a fresh `dcterms:modified`, and the
-row is re-cached.
+#### Deleting a ticket
 
-#### Deleting
+`delete` first removes the container `{uuid}/` with all files, and then the row. If the first step fails, the row stays, and
+the user can try it again.
 
-`delete` removes the ticket's whole `{uuid}/` container — document, artifact and images in one
-tolerant container delete — then drops its index row under compare-and-set.
+#### Finding a ticket in a shared container
 
-#### Reading a ticket out of a shared container
-
-A receiver holds only "somebody granted me this container". `findInContainer`
-delegates to
-the toolkit's `findEntity`: the membership is listed, a member named `ticket` is read typed, and
-otherwise each member document is scanned for a subject typed `schema:Ticket` — a container
-whose writer named the document differently still resolves, from a foreign pod, with no guessed
-names. When the scan already read the document, its quads are wrapped into a `TicketRDF` rather
-than fetched again.
+The receiver of a share knows only the address of a container. `findInContainer` reads the list of its members. It takes the
+member with the name `ticket`. When there is none, it reads each document, and looks for a `schema:Ticket`. A different app
+can thus use other names.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
+- **A pod that does not answer gives a failure.** `list` is empty only when there are no tickets that the user can read.
+- **A ticket without a file is correct.** `publicShareTarget` is then `null`. `putArtifact` can add a file later.
+- **A file that is missing is only a problem of the file.** `getArtifact` fails with `NotFound`, and the ticket opens.
+- **An old ticket can be next to the list**, without a container of its own. `delete` then removes only the document and its
+  file. `putArtifact` makes the name of the file from the name of the document, and it writes no pictures. Two such tickets
+  would otherwise use the same names.
+- **A ticket that is missing or broken can be deleted.** The library removes the container and the row. The returned `Ticket`
+  has an empty title.
+- **Two devices can write at the same time.** Each change of the list has the condition `If-Match`, thus no row gets lost.
 
-- **A missing artifact is a shape, not an error.** `publicShareTarget` returns `null` and the
-  consumer offers no public link; `putArtifact` mints a URI and creates the link;
-  `getArtifact` on a dangling link fails with `NOT_FOUND` like any read.
-- **An old ticket can be beside the index**, without a container of its own. `putArtifact` then makes the name
-  of the file from the name of the document, and it stores no images: two old tickets would use the same
-  names. `delete` removes only the document and the file of such a ticket.
-- **Delete is tolerant end to end.** If the document cannot be read first, the container (or
-  document) is still removed and the index row still cleared; the returned `Ticket` is then an
-  empty-titled shell rather than a failure.
-- **Index reconciliation is continuous, not a repair job.** `reindex` re-adds a row that went
-  missing; `list` swallows a broken or missing index document and simply reads the others; removing a row that is not there is a no-write. All
-  index rewrites ride the toolkit's compare-and-set, so two devices reindexing concurrently do
-  not lose rows.
-- Everything else — bootstrap create races, the 404 rule, storage discovery failure — is the
-  toolkit's behaviour, documented in [Data modules](../project/adding-a-data-module.md#failure-behaviour).
+The rules for the list and the type index are on the page
+[Data modules](../project/adding-a-data-module.md#failure-behaviour).
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
+The module gives this `CollectionSpec` to the toolkit:
 
-What the module contributes to the toolkit is exactly its `CollectionSpec`, and nothing more:
-
-| Field | Tickets value |
+| Field | Value |
 |---|---|
 | `registeredTypeIri` | `schema:Ticket` |
 | `entityTypeIri` | `schema:Ticket` |
@@ -584,57 +541,33 @@ What the module contributes to the toolkit is exactly its `CollectionSpec`, and 
 | `entityFragment` | `#this` |
 | `indexDocumentName` | `index` |
 | `indexCodec` | `TicketsIndexRDF` |
-| `newIndex` | An empty JSON-LD `TicketsIndexRDF` at the given URI |
+| `newIndex` | an empty `TicketsIndexRDF` |
 
-Unlike contacts, `registeredTypeIri` and `entityTypeIri` are the same class: the type index
-registers the index document *for* `schema:Ticket`, and each entity *is* one. The RDF codecs
-(`TicketRDF`, `TicketsIndexRDF`) and the store verbs are the module's own work; every seam it
-plugs into — `EntityCollection`, the attachment helpers, `ShareableEntityStore` — belongs to the
-toolkit and is documented in [Data modules](../project/adding-a-data-module.md).
+The classes `TicketRDF` and `TicketsIndexRDF` are in `tickets-model`. They change a ticket to RDF and back. Your own data
+module needs two classes like these: see [Data modules](../project/adding-a-data-module.md).
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-
-`TicketEngineTest` runs `TicketEngine` against the shared `inMemoryPod` fixture and pins the ticket-specific
-decisions: create puts the document, `artifact.pkpass` and only the provided `{role}.png` files
-in one fresh `{uuid}/` container, caches the index row and registers the index in the private
-type index; an old `solid:instanceContainer` registration moves to its existing `index.ttl`, thus old rows and
-new rows are in the same index; delete removes the whole container of a ticket, but only the files of a
-ticket beside the index; update re-caches the row; `copiedFrom` provenance survives the create round trip;
-`findInContainer` resolves by the conventional document name, falls back to type-scanning for
-unconventional names, and fails `NOT_FOUND` on a ticketless container; the shareable-entity
-contract maps both layouts' share targets and withholds the public artifact when it is absent or
-the pass prohibits sharing; and `putArtifact` overwrites the artifact and the provided image
-roles in place while untouched roles keep their bytes and links. The toolkit behaviour
-underneath is pinned separately in `EntityCollectionTest` — see
-[Data modules](../project/adding-a-data-module.md#tests).
+- `TicketEngineTest`: all functions of the store with a pod in the memory. It also has the tickets next to the list, a pod that
+  does not answer, and a share.
+- `TicketContainersTest`: the containers for the access of other apps.
+- `TicketRDFTest`, `TicketRDFHygieneTest` and `TicketsIndexRDFTest` in `tickets-model`: each field of a ticket, there and back.
+- `TicketsIpcTest` in `client`: a ticket on its way through Solid Share.
+- `SolidServerTest`: a ticket on a real server. See [Contributing](../project/contributing.md#against-a-real-server).
 
 </details>
 
 <details class="info" markdown id="specifications">
 <summary>Specifications</summary>
 
-
-- [schema.org `Ticket`](https://schema.org/Ticket) and its reservation family
-  (`FlightReservation`, `TrainReservation`, `EventReservation`, …). Deliberate deviations, each
-  justified term-by-term in the SolidShare app repository's `documents/TICKET_VOCAB.md`: a
-  vocabulary is minted under `https://solidshare.app/ns#` only where schema.org confirmably has
-  nothing — barcodes (`schema:Barcode` is an image class with no payload or symbology),
-  scheduled-versus-actual times, pass presentation, and the `Detail` no-data-lost catch-all are
-  the largest families. The primary barcode payload is mirrored into `schema:ticketToken`
-so a plain schema.org reader still sees it. Two pending schema.org terms
-  are used knowingly (`BoatReservation`/`BoatTrip` have no stable alternative;
-  `schema:provider` supersedes `Flight.carrier`), and `FlightReservation`-scoped terms are
-  reused on train and bus reservations because `domainIncludes` is non-constraining.
-- [Solid type index](https://github.com/solid/type-indexes) — discovery via `solid:instance` for
-  `schema:Ticket`, with one deliberate bend: the registration points at the tickets *index
-  document* rather than at each ticket instance, trading strict instance semantics for one read of a list.
-  The older `solid:instanceContainer` form is still read, and it moves to the new form with the first write.
-- [Solid Protocol](https://solidproject.org/TR/protocol) — inherited through the resource
-  manager and the toolkit; nothing ticket-specific is added on top.
-
+- [schema.org `Ticket`](https://schema.org/Ticket) and the reservations, for example `FlightReservation` and
+  `EventReservation`. The first barcode is also in `schema:ticketToken`, thus an app without our terms can read it.
+  `BoatReservation` and `BoatTrip` are "pending" terms of schema.org.
+- [Solid type index](https://github.com/solid/type-indexes): `solid:instance` for `schema:Ticket`. Its address is the list,
+  and not each ticket. The specification permits this, because such an instance can be "an index".
+- [Solid Protocol](https://solidproject.org/TR/protocol): the requests, and the conditions for a write.
 
 </details>

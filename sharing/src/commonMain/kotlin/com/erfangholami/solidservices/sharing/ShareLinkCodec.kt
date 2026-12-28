@@ -5,8 +5,8 @@ import com.erfangholami.solidservices.sharing.model.ParsedShareLink
 /**
  * Encodes and parses the share links a profile puts in QR codes and shareable
  * URLs — the app-facing wrapping of a resource URI, distinct from the on-pod
- * access grant. Lets a profile use a scheme other than SolidShare's
- * `solidshare://`.
+ * access grant. Lets a profile use an address other than SolidShare's
+ * `https://solidshare.app/s`.
  *
  * The default is the SolidShare codec carried by [SolidShareProfile].
  */

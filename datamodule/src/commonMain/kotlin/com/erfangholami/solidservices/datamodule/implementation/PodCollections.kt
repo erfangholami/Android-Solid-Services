@@ -7,8 +7,9 @@ import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
+import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.result.solidCatching
-import com.erfangholami.solidservices.core.typeindex.SettingTypeIndex
 import com.erfangholami.solidservices.core.vocab.LDP
 import com.erfangholami.solidservices.core.vocab.RDF
 import com.erfangholami.solidservices.resources.SolidResourceManager
@@ -61,18 +62,20 @@ public suspend fun findEntityInContainer(
             return ContainerEntity(documentUri, "$documentUri$subjectFragment", raw = null)
         }
 
+    var unanswered: SolidError? = null
     members.forEach { member ->
         if (member.identifier.endsWith("/")) return@forEach
-        val raw = resourceManager
-            .read<SolidRDFResource>(ownerWebId, member.identifier)
-            .getOrNull() ?: return@forEach
+        val raw = resourceManager.read<SolidRDFResource>(ownerWebId, member.identifier).getOrElse { error ->
+            if (!error.isFinalAnswer) unanswered = error
+            return@forEach
+        }
         val subject = raw.getAllQuads()
             .firstOrNull { it.predicate == RDF.TYPE && it.`object` == entityTypeIri }
             ?.subject
         if (subject != null) return ContainerEntity(member.identifier, subject, raw)
     }
 
-    throw SolidError.fromHttp(404, "No $entityTypeIri entity found in $container").asException()
+    throw (unanswered ?: SolidError.fromHttp(404, "No $entityTypeIri entity found in $container")).asException()
 }
 
 /** The URIs registered as instances of [classIri] across both type indexes. */
@@ -80,7 +83,21 @@ internal suspend fun registeredInstances(
     resourceManager: SolidResourceManager,
     ownerWebId: String,
     classIri: String,
-): List<String> = BOTH_INDEXES.flatMap { isPrivate -> typeIndex(resourceManager, ownerWebId, isPrivate).getInstances(classIri) }
+): List<String> = BOTH_INDEXES.flatMap { isPrivate -> TypeIndexResolver.instancesOf(resourceManager, ownerWebId, classIri, isPrivate) }
+
+/**
+ * The URIs that the private or the public type index has for [classIri], for a function that only reads.
+ *
+ * A type index that is missing or closed counts as empty, see [getOrNullIfMissing].
+ */
+@InternalSolidApi
+public suspend fun readableInstances(
+    resourceManager: SolidResourceManager,
+    ownerWebId: String,
+    classIri: String,
+    isPrivate: Boolean,
+): List<String> =
+    solidCatching { TypeIndexResolver.instancesOf(resourceManager, ownerWebId, classIri, isPrivate) }.getOrNullIfMissing().orEmpty()
 
 /**
  * The containers that a data module occupies: the container of each registered document, and the place
@@ -96,26 +113,13 @@ public suspend fun moduleContainers(
     classIri: String,
     rootSuffix: String,
 ): List<String> {
-    val registered = BOTH_INDEXES.flatMap { isPrivate ->
-        solidCatching { typeIndex(resourceManager, ownerWebId, isPrivate).getInstances(classIri) }
-            .getOrElse { error -> if (error.isAnswer()) emptyList() else throw error.asException() }
-    }
+    val registered = BOTH_INDEXES.flatMap { isPrivate -> readableInstances(resourceManager, ownerWebId, classIri, isPrivate) }
     val newCollections = StorageDiscovery.discoverAll(resourceManager, ownerWebId)
         .map { storage -> storage.ensureTrailingSlash() + rootSuffix }
     return (registered.map { containerOf(it.substringBefore('#')) } + newCollections).distinct()
 }
 
-private fun SolidError.isAnswer(): Boolean = !retryable && code != SolidErrorCode.TLS && code != SolidErrorCode.NOT_AUTHENTICATED
-
-private suspend fun typeIndex(
-    resourceManager: SolidResourceManager,
-    ownerWebId: String,
-    isPrivate: Boolean,
-): SettingTypeIndex =
-    if (isPrivate) TypeIndexResolver.getPrivateTypeIndex(resourceManager, ownerWebId)
-    else TypeIndexResolver.getPublicTypeIndex(resourceManager, ownerWebId)
-
-private val BOTH_INDEXES = listOf(true, false)
+internal val BOTH_INDEXES: List<Boolean> = listOf(true, false)
 
 /**
  * Stores a binary beside an entity as `{container}{role}{ext}` and returns its URI.

@@ -239,7 +239,8 @@ public class SolidSharingClient private constructor(context: Context) {
 
     /**
      * Reads [ownerWebId]'s public catalog from [viewerWebId]'s perspective —
-     * used to browse what an owner accepts access requests for.
+     * used to browse what an owner accepts access requests for. The owner does
+     * not have to be signed in on this device.
      */
     public suspend fun getOwnerCatalog(
         viewerWebId: String,

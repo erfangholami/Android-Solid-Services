@@ -263,6 +263,7 @@ public final class com/erfangholami/solidservices/sharing/model/rdf/CatalogRDF :
 	public static synthetic fun addEntry$default (Lcom/erfangholami/solidservices/sharing/model/rdf/CatalogRDF;Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)V
 	public final fun getEntries (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
 	public static synthetic fun getEntries$default (Lcom/erfangholami/solidservices/sharing/model/rdf/CatalogRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+	public final fun removeEntry (Ljava/lang/String;)Z
 }
 
 public final class com/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {

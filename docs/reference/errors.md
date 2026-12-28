@@ -119,6 +119,10 @@ Each `SolidError` has:
 
 ### No answer, or an answer that is not usable
 
+A function that gives a list fails with one of these errors, and does not give an empty list. An empty list
+means that there is nothing that the user can read. Thus keep the data that your app already has, when a list
+fails.
+
 | Error | Cause |
 |---|---|
 | `NotAuthenticated` | no session for this WebID, or the session is at its end. The library sends no request. Start the sign-in again. |

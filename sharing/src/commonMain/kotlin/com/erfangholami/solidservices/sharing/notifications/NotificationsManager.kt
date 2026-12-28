@@ -50,27 +50,30 @@ public interface NotificationsManager {
     }
 
     /**
-     * Lists every `as:Offer` / `as:Accept` / `as:Undo` / `as:Reject`
+     * Lists every `as:Offer` / `as:Update` / `as:Accept` / `as:Undo` / `as:Reject`
      * notification currently in [webId]'s LDN inbox.
      *
-     * **Side effect** — `received_shares.ttl` is synced from the inbox
-     * contents:
-     * - `OFFER` / `ACCEPTED`: if access can be verified via WAC-Allow, the row
-     *   is added or updated; otherwise left alone.
-     * - `UNDO`: matching `(owner, resource)` row is removed.
-     * - `REJECT`: no effect on received_shares; surfaced for the UI only.
-     *
-     * Inbox items are not deleted by this call; use [deleteNotification] to
+     * This function writes nothing. Give the result to
+     * [SharingManager.syncReceivedShares][com.erfangholami.solidservices.sharing.SharingManager.syncReceivedShares]
+     * to change the list of the received shares, and use [deleteNotification] to
      * remove a handled or dismissed item.
+     *
+     * An item that the library cannot read, or whose sender does not own the resource,
+     * is left out. The list is empty when the user has no inbox. The result is a failure
+     * when the pod does not answer.
      */
     public suspend fun listNotifications(
         webId: String,
     ): SolidResult<List<ShareNotification>>
 
     /**
-     * Lists every `interop:AccessRequest` (or legacy `solidshare:AccessRequest`)
+     * Lists every `interop:AccessRequest` (or `solidshare:AccessRequest`, the older form)
      * currently in [webId]'s inbox — requests *from others* asking for access
      * to my resources.
+     *
+     * An item that the library cannot read, or that names a resource of another person, is
+     * left out. The list is empty when the user has no inbox. The result is a failure when
+     * the pod does not answer.
      */
     public suspend fun listRequests(
         webId: String,

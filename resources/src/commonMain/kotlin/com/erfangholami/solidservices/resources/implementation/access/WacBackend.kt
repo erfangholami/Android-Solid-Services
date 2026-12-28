@@ -8,6 +8,7 @@ import com.erfangholami.solidservices.core.access.SolidACLResource
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.util.IriUtils
 import com.erfangholami.solidservices.core.util.getETag
 import com.erfangholami.solidservices.core.vocab.ACL
@@ -182,7 +183,7 @@ public class WacBackend(private val rm: SolidResourceManager) : AccessBackend {
     private suspend fun aclOfContainer(webId: String, container: String): SolidACLResource? {
         val metadata = when (val head = rm.head(webId, container)) {
             is SolidResult.Success -> head.value
-            is SolidResult.Failure -> if (head.error.retryable) throw head.error.asException() else return null
+            is SolidResult.Failure -> if (head.error.isFinalAnswer) return null else throw head.error.asException()
         }
         return metadata.aclUri?.let { aclOrNull(webId, it) }
     }

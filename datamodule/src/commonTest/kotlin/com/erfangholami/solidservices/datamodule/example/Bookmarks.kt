@@ -109,7 +109,7 @@ class BookmarkStore(private val resources: SolidResourceManager) : ShareableEnti
     }
 
     suspend fun list(webId: String): SolidResult<List<Bookmark>> = solidCatching {
-        collection.indexes(webId).flatMap { index -> collection.readIndex(webId, index).list() }
+        collection.readIndexes(webId).flatMap { it.list() }
     }
 
     suspend fun add(webId: String, title: String, address: String): SolidResult<Bookmark> = solidCatching {

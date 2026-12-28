@@ -385,6 +385,9 @@ public interface SharingManager {
     /**
      * Removes the entry for [resourceUri] from the owner's catalog, if
      * present. Does not affect the resource itself or any share state.
+     *
+     * After a success, the public catalog does not have this entry. The result
+     * is a failure when the library cannot read or write the catalog.
      */
     public suspend fun removeCatalogEntry(
         webId: String,
@@ -395,6 +398,11 @@ public interface SharingManager {
      * Reads [ownerWebId]'s public catalog from the viewer's perspective.
      * Used by a requester to browse what an owner is willing to entertain
      * requests for.
+     *
+     * The owner does not have to be signed in on this device. The library finds
+     * the storage of the owner through the public profile. The list is empty
+     * when the owner has no catalog. The result is a failure when the server
+     * does not answer.
      *
      * @param viewerWebId WebID of the agent making the request (used for
      *   DPoP-authenticated HTTP).
@@ -407,8 +415,9 @@ public interface SharingManager {
 
     /**
      * Encoding used inside QR codes when the target is a Solid-aware
-     * receiver. Returns a `solidshare://` deep-link wrapping the original
-     * [resourceUri] so the SolidShare app picks it up directly.
+     * receiver. Returns a deep link that has the original [resourceUri] in it,
+     * so the SolidShare app picks it up directly. The default form is
+     * `https://solidshare.app/s?resource=…`.
      *
      * For non-Solid scanners (public shares, posters, anything that just
      * opens URLs in a browser), use [getShareBareUrl] instead so the QR
@@ -431,8 +440,8 @@ public interface SharingManager {
 
     /**
      * Extracts the resource URI — and, when present, the embedded owner WebID
-     * — from a [getShareDeepLink] string. Returns null when [deepLink] is not
-     * a `solidshare://` link.
+     * — from a [getShareDeepLink] string. The older `solidshare://share?resource=…`
+     * form is accepted too. Returns null when [deepLink] is not a share link.
      */
     public fun parseShareDeepLink(deepLink: String): ParsedShareLink?
 

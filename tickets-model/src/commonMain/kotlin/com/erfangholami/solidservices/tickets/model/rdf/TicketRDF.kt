@@ -39,15 +39,16 @@ import com.erfangholami.solidservices.tickets.model.TransportMode
  *
  * The document's primary subject `#this` is always a `schema:Ticket`. Everything the ticket admits
  * to hangs off a reservation envelope, and the rest of the pass lives on sibling fragment nodes of
- * the same document — see `documents/TICKET_VOCAB.md` for the full shape and the justification for
- * every minted `solidshare:` term.
+ * the same document. The
+ * [ticket dictionary](https://github.com/erfangholami/SolidShare/blob/main/documents/TICKET_VOCAB.md)
+ * has the full shape and the justification for every minted `solidshare:` term.
  *
  * ```
  * #this        schema:Ticket
  * ├─ #reservation  schema:*Reservation  →(reservationFor) #event | #trip
  * │  #trip         schema:Flight | TrainTrip | BusTrip | BoatTrip  →(dep/arr) #from / #to
  * │  #event        schema:Event | subtype  →(location) #venue
- * ├─ #seat{n}, #barcode{n}, #detail{n}, #rel{n}, #wifi{n}
+ * ├─ #seat{n}, #barcode{n}, #detail{n}, #rel{n}, #wifi{n}, #beacon{n}
  * └─ #issuer, #holder, #membership, #style, #carrier
  * ```
  *

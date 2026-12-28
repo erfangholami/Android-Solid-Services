@@ -6,7 +6,7 @@ import com.erfangholami.solidservices.tickets.model.rdf.TicketRDF
 
 /**
  * The kind of pass a ticket represents. Stored as a literal (`solidshare:category`) and used to
- * pick the reservation/trip RDF types — see `documents/TICKET_VOCAB.md` §1.
+ * pick the reservation/trip RDF types.
  */
 public enum class TicketCategory {
     EVENT,
@@ -466,8 +466,9 @@ public data class NewTicket(
 /**
  * A wallet ticket stored on the pod as a `schema:Ticket` resource — the complete read model.
  *
- * Mirrors [NewTicket] and adds the server-managed fields. See `documents/TICKET_VOCAB.md` for the
- * full term dictionary.
+ * Mirrors [NewTicket] and adds the server-managed fields. The
+ * [ticket dictionary](https://github.com/erfangholami/SolidShare/blob/main/documents/TICKET_VOCAB.md)
+ * has the RDF term of each field.
  */
 @CommonParcelize
 public data class Ticket(

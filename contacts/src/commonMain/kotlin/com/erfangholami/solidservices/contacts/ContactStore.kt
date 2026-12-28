@@ -47,7 +47,10 @@ public interface ContactStore : ShareableEntityStore<SolidContact> {
 
     /**
      * Lists every contact of the address book at [addressBookUri] with full detail.
-     * Contact documents are fetched concurrently; the call is all-or-nothing.
+     * Contact documents are fetched concurrently.
+     *
+     * A contact that is missing, closed or broken is left out. The result is a failure when one contact
+     * does not answer, thus a contact that is not in the list is not in the address book.
      */
     public suspend fun list(
         ownerWebId: String,
@@ -130,6 +133,9 @@ public interface ContactStore : ShareableEntityStore<SolidContact> {
      * Looks for a contact whose WebId-typed `vcard:url` equals [webId] across every
      * address book of [ownerWebId]. Intended for duplicate detection before adding a
      * scanned Solid profile. Costs one fetch per contact (O(books × contacts)).
+     *
+     * An address book or a contact that is missing, closed or broken is left out. The result is a
+     * failure when one of them does not answer, thus "no match" means that there is no such contact.
      */
     public suspend fun findByWebId(
         ownerWebId: String,

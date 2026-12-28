@@ -1,10 +1,13 @@
 package com.erfangholami.solidservices.notifications
 
 import com.erfangholami.solidservices.core.http.HTTPAcceptType
+import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.resource.SolidMetadata
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidError
+import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.vocab.LDP
 import com.erfangholami.solidservices.core.vocab.Notify
 import com.erfangholami.solidservices.http.SolidSession
 import com.erfangholami.solidservices.notifications.implementation.InboxDiscovery
@@ -123,9 +126,39 @@ class NotificationTransportTest {
     }
 
     @Test
+    fun `list leaves out an item that the server refuses and fails when the connection is gone`() = runBlocking<Unit> {
+        val inbox = "https://alice.pod/inbox/"
+        val members = listOf("${inbox}good", "${inbox}bad")
+        fun inboxWith(error: SolidError) = transport(
+            FakeSolidResourceManager(onRead = { uri ->
+                when (uri) {
+                    inbox -> SolidResult.Success(SolidContainer(inbox, quads = members.map { RdfQuad(inbox, LDP.CONTAINS, it) }))
+                    "${inbox}bad" -> SolidResult.Failure(error)
+                    else -> SolidResult.Success(SolidRDFResource(uri, emptyList(), null))
+                }
+            }),
+        )
+        suspend fun listed(error: SolidError) = inboxWith(error).list("https://alice.pod/card#me", inbox)
+
+        for (error in listOf(SolidError.fromHttp(500), SolidError.fromHttp(403), SolidError.Malformed())) {
+            assertEquals(listOf("${inbox}good"), listed(error).getOrThrow().map { it.uri }, error.message)
+        }
+        assertEquals(SolidErrorCode.NETWORK, listed(SolidError.Network()).errorOrNull()?.code)
+    }
+
+    @Test
+    fun `subscribe tells a pod without the service from a pod that does not answer`() = runBlocking<Unit> {
+        val fake = FakeSolidResourceManager(onHead = { SolidResult.Failure(SolidError.Network()) })
+
+        val result = authedTransport(fake).subscribe("https://alice.pod/card#me", "https://alice.pod/doc")
+
+        assertEquals(SolidErrorCode.NETWORK, result.errorOrNull()?.code)
+    }
+
+    @Test
     fun `discoverInbox returns null when nothing is advertised`() = runBlocking<Unit> {
         val fake = FakeSolidResourceManager(
-            onRead = { SolidResult.Failure(SolidError.fromThrowable(RuntimeException("profile has no body"))) },
+            onRead = { SolidResult.Failure(SolidError.Malformed("profile has no body")) },
             onHead = { SolidResult.Success(SolidMetadata.EMPTY) },
         )
 

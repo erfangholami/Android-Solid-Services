@@ -31,11 +31,8 @@ public class GroupRDF : SolidRDFResource {
         ensureType(getIdentifier(), VCARD.GROUP)
     }
 
-    /** Returns the group's display name (`vcard:fn`). */
-    public fun getTitle(): String =
-        quads.find {
-            it.subject == getIdentifier() && it.predicate == VCARD.FN
-        }!!.`object`
+    /** Returns the group's display name (`vcard:fn`), or an empty text when the group has none. */
+    public fun getTitle(): String = findPropertyForSubject(getIdentifier(), VCARD.FN).orEmpty()
 
     /** Sets the group's display name. */
     public fun setTitle(title: String) {
@@ -54,7 +51,8 @@ public class GroupRDF : SolidRDFResource {
      * Returns the [Contact] summaries for all members of this group (`vcard:hasMember`).
      *
      * Where an `owl:sameAs` alias is present (used to map a group-local blank-node member
-     * reference to the canonical contact URI), the canonical URI is returned.
+     * reference to the canonical contact URI), the canonical URI is returned. The name is empty for
+     * a member whose name is not in this document.
      */
     public fun getContacts(): List<Contact> {
         val members = quads
@@ -66,12 +64,7 @@ public class GroupRDF : SolidRDFResource {
                 sameAs?.`object` ?: triple.`object`
             }
 
-        return members.map { memberUri ->
-            val name = quads.find {
-                it.subject == memberUri && it.predicate == VCARD.FN
-            }!!.`object`
-            Contact(memberUri, name)
-        }
+        return members.map { Contact(it, findPropertyForSubject(it, VCARD.FN).orEmpty()) }
     }
 
     /**

@@ -23,6 +23,7 @@ class InMemoryPodResourceManager : SolidResourceManager {
     val patches: MutableList<Pair<String, String>> = mutableListOf()
     val headCalls: MutableList<String> = mutableListOf()
     val failDeletesFor: MutableSet<String> = mutableSetOf()
+    val failures: MutableMap<String, SolidError> = mutableMapOf()
     var conflictOnExistingCreate: Boolean = false
 
     fun put(resource: Resource) {
@@ -35,8 +36,8 @@ class InMemoryPodResourceManager : SolidResourceManager {
         resource: String,
         clazz: ResourceClass<T>,
     ): SolidResult<T> =
-        store[resource]
-            ?.let { SolidResult.Success(it as T) }
+        failures[resource]?.let { SolidResult.Failure(it) }
+            ?: store[resource]?.let { SolidResult.Success(it as T) }
             ?: SolidResult.Failure(SolidError.fromHttp(404, "not found: $resource"))
 
     override suspend fun <T : Resource> create(
@@ -103,8 +104,9 @@ class InMemoryPodResourceManager : SolidResourceManager {
 
     override suspend fun head(webId: String, uri: String): SolidResult<SolidMetadata> {
         headCalls += uri
+        failures[uri]?.let { return SolidResult.Failure(it) }
         return if (store.containsKey(uri) || rawPuts.containsKey(uri)) {
-            SolidResult.Success(SolidMetadata.EMPTY)
+            SolidResult.Success(SolidMetadata.EMPTY.copy(aclUri = "$uri.acl"))
         } else {
             SolidResult.Failure(SolidError.fromHttp(404, "not found: $uri"))
         }

@@ -10,6 +10,7 @@ import com.erfangholami.solidservices.contacts.model.SolidContact
 import com.erfangholami.solidservices.contacts.model.SolidContactList
 import com.erfangholami.solidservices.contacts.model.rdf.ContactRDF
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
 import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.vocab.VCARD
 import com.erfangholami.solidservices.datamodule.implementation.containerOf
@@ -129,9 +130,9 @@ internal class ContactEngine(
         addressBookUri: String,
         contactUri: String,
     ): SolidResult<SolidContact> = solidCatching {
-        val contact = runCatching {
+        val contact = solidCatching {
             SolidContact.createFromRdf(pod.contact(ownerWebId, contactUri))
-        }.getOrNull()
+        }.getOrNullIfMissing()
         val documentUri = contactUri.substringBefore('#')
         val container = containerOf(documentUri)
 
@@ -226,12 +227,9 @@ internal class ContactEngine(
         webId: String,
     ): SolidResult<ContactMatch> = solidCatching {
         val target = webId.trim()
-        val bookUris = pod.privateTypeIndex(ownerWebId).getInstances(VCARD.ADDRESS_BOOK) +
-                pod.publicTypeIndex(ownerWebId).getInstances(VCARD.ADDRESS_BOOK)
+        val bookUris = pod.readableAddressBooks(ownerWebId, isPrivate = true) + pod.readableAddressBooks(ownerWebId, isPrivate = false)
         for (bookUri in bookUris.distinct()) {
-            val contacts = runCatching {
-                fetchAll(ownerWebId, bookUri)
-            }.getOrDefault(emptyList())
+            val contacts = solidCatching { fetchAll(ownerWebId, bookUri) }.getOrNullIfMissing().orEmpty()
             val match = contacts.firstOrNull { it.data.webId()?.trim() == target }
             if (match != null) return@solidCatching ContactMatch(match, bookUri)
         }
@@ -266,9 +264,9 @@ internal class ContactEngine(
         return coroutineScope {
             entries.map { entry ->
                 async {
-                    SolidContact.createFromRdf(pod.contact(ownerWebId, entry.uri))
+                    solidCatching { SolidContact.createFromRdf(pod.contact(ownerWebId, entry.uri)) }.getOrNullIfMissing()
                 }
-            }.awaitAll()
+            }.awaitAll().filterNotNull()
         }
     }
 }

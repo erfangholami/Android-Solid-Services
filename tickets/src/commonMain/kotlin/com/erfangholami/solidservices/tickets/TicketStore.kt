@@ -29,12 +29,10 @@ import com.erfangholami.solidservices.tickets.model.TicketList
  *
  * Every hop is a followed URL, never a guessed name: the user's type index registers the
  * index document as a `solid:instance` for `schema:Ticket`, the index rows carry each
- * ticket's URI, and the ticket document links its attachments. The RDF documents are
- * deliberately extension-less — the module speaks JSON-LD and the server persists whatever
- * representation it likes. The container, the index and the registration are bootstrapped on
- * first use; a legacy `solid:instanceContainer` registration is migrated to the
- * `solid:instance` form (its `index.ttl` keeps its name, reached via the registration), and
- * tickets created flat inside the container by earlier versions remain readable.
+ * ticket's URI, and the ticket document links its attachments. The RDF documents have no file
+ * extension, because the server selects the format that it stores. The first [create] makes the
+ * container, the index and the registration. An index with another name, for example `index.ttl`
+ * of older versions, keeps its name, and a ticket directly in the container stays readable.
  *
  * Reached via [SolidTicketsDataModule.tickets], mirroring the contacts module's stores — so
  * the verbs match: [list] / [get] / [create] / [update] / [delete].
@@ -61,9 +59,11 @@ public interface TicketStore : ShareableEntityStore<Ticket> {
     override fun displayName(entity: Ticket): String? = entity.title
 
     /**
-     * Lists ticket summaries from every tickets container registered in [ownerWebId]'s private
-     * and public type indexes (via `solid:instance` index registrations, plus legacy
-     * `solid:instanceContainer` ones). Containers whose index document is missing are skipped.
+     * Lists the ticket summaries of each ticket index that the private and the public type index of
+     * [ownerWebId] have as a `solid:instance` for `schema:Ticket`. This function writes nothing.
+     *
+     * A type index or a ticket index that is missing, closed or broken is left out. The result is a
+     * failure when the pod does not answer, thus an empty list means that there are no tickets.
      */
     public suspend fun list(ownerWebId: String): SolidResult<TicketList>
 

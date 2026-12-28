@@ -189,6 +189,9 @@ val theirs = sharing.getOwnerCatalog(viewerWebId = webId, ownerWebId = otherPers
 sharing.removeCatalogEntry(webId, uri)
 ```
 
+The other person does not use your device: the library finds their catalog through their public profile. After
+`removeCatalogEntry`, nobody can read this entry. If the library cannot remove it, the call fails.
+
 ### Answer an access request
 
 Requests arrive through the [inbox](notifications.md):
@@ -377,7 +380,7 @@ The other functions:
 - `getAccessGrants` joins both lists, the open requests, and the grants in the SAI registries of the pod. A problem with the
   registries does not stop the call.
 - `publishCatalogEntry`, `removeCatalogEntry` and `getOwnerCatalog` are for the public list `catalog.ttl`. An entry there has
-  a title, a description and a picture.
+  a title, a description and a picture. Two devices of the owner can write at the same time, and no entry gets lost.
 
 There are two kinds of links:
 
@@ -468,7 +471,7 @@ When there is no access any more, the function removes the old entry.
   entries of the resource and of all resources in it, and it sends an `as:Undo` to each receiver.
 - **A network problem never removes an entry.** Only a `404` means that a resource is gone. An old entry is only one line too
   many on a screen. But without the entry, the user does not see who has access.
-- **A receiver gets the share also without a profile.** The library then uses the address as it is, and it writes a warning to
+- **A receiver gets the share also without a profile.** The library then uses the address as it is. It also writes a warning to
   the log. WAC possibly does not know the person by this address. Share again when the profile is there.
 - **`addReceivedShare` tells why it failed.** `AccessDenied` means that there is no access. `AccessIndeterminate` means that the
   library cannot find it out now, for example without a network.

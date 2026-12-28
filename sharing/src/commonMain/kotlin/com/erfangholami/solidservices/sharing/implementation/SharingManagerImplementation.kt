@@ -5,12 +5,15 @@ import com.erfangholami.solidservices.core.access.ShareReceiver
 import com.erfangholami.solidservices.core.concurrent.SingleInstance
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.util.IriUtils
 import com.erfangholami.solidservices.core.util.PlatformLog
 import com.erfangholami.solidservices.core.util.encodeIri
 import com.erfangholami.solidservices.http.SolidSession
 import com.erfangholami.solidservices.resources.SolidResourceManager
+import com.erfangholami.solidservices.resources.implementation.StorageDiscovery
+import com.erfangholami.solidservices.resources.implementation.casUpdate
 import com.erfangholami.solidservices.resources.read
 import com.erfangholami.solidservices.sharing.SharingManager
 import com.erfangholami.solidservices.sharing.SharingProfile
@@ -300,34 +303,23 @@ internal class SharingManagerImplementation private constructor(
         entry: CatalogEntry,
     ): SolidResult<Unit> = wrap {
         if (!profile.catalogEnabled) return@wrap
-        val normalizedEntry =
-            entry.copy(resourceUri = encodeIri(entry.resourceUri))
+        val published = entry.copy(resourceUri = encodeIri(entry.resourceUri))
         val podRoot = helper.getPodRoot(webId)
         helper.ensureSolidshareContainer(webId, podRoot)
         val catalogUri = helper.catalogUri(podRoot)
-        val existing: CatalogRDF? =
-            when (val read = rm.read<CatalogRDF>(webId, catalogUri)) {
-                is SolidResult.Success -> read.value
-                is SolidResult.Failure ->
-                    if (read.error.code == SolidErrorCode.NOT_FOUND) {
-                        null
-                    } else {
-                        error(
-                            "publishCatalogEntry: catalog read for $catalogUri failed: " +
-                                    "${read.error.message}",
-                        )
-                    }
-            }
-        val current = existing ?: CatalogRDF(catalogUri, "application/ld+json", null, null)
-        val survivingQuads =
-            current.getAllQuads().filterNot { it.subject == normalizedEntry.resourceUri }
-        val rebuilt = CatalogRDF(catalogUri, "application/ld+json", survivingQuads, null)
-        rebuilt.addEntry(normalizedEntry, profile.vocabulary)
-
-        if (existing != null) {
-            rm.update(webId, rebuilt).getOrThrow()
+        val updated = rm.casUpdate(
+            webId,
+            read = { rm.read<CatalogRDF>(webId, catalogUri) },
+            mutate = { catalog ->
+                catalog.removeEntry(published.resourceUri)
+                catalog.addEntry(published, profile.vocabulary)
+                true
+            },
+        )
+        if (updated.errorOrNull()?.code == SolidErrorCode.NOT_FOUND) {
+            rm.create(webId, CatalogRDF(catalogUri).apply { addEntry(published, profile.vocabulary) }).getOrThrow()
         } else {
-            rm.create(webId, rebuilt).getOrThrow()
+            updated.getOrThrow()
         }
         helper.grantAccess(webId, catalogUri, ShareMode.READ, ShareReceiver.Public)
     }
@@ -337,23 +329,13 @@ internal class SharingManagerImplementation private constructor(
         resourceUri: String,
     ): SolidResult<Unit> = wrap {
         if (!profile.catalogEnabled) return@wrap
-        val podRoot = helper.getPodRoot(webId)
-        val catalogUri = helper.catalogUri(podRoot)
-        val current = runCatching {
-            rm.read<CatalogRDF>(webId, catalogUri).getOrThrow()
-        }.onFailure { t ->
-            PlatformLog.warning(
-                SHARING_LOG_TAG,
-                "removeCatalogEntry: catalog read failed for $catalogUri; " +
-                        "nothing to remove.",
-                t,
-            )
-        }.getOrNull() ?: return@wrap
-        val canonicalUri = encodeIri(resourceUri)
-        val survivingQuads = current.getAllQuads().filterNot { it.subject == canonicalUri }
-        if (survivingQuads.size == current.getAllQuads().size) return@wrap
-        val rebuilt = CatalogRDF(catalogUri, "application/ld+json", survivingQuads, null)
-        rm.update(webId, rebuilt).getOrThrow()
+        val catalogUri = helper.catalogUri(helper.getPodRoot(webId))
+        val updated = rm.casUpdate(
+            webId,
+            read = { rm.read<CatalogRDF>(webId, catalogUri) },
+            mutate = { catalog -> catalog.removeEntry(encodeIri(resourceUri)) },
+        )
+        if (updated.errorOrNull()?.code != SolidErrorCode.NOT_FOUND) updated.getOrThrow()
     }
 
     override suspend fun getOwnerCatalog(
@@ -361,18 +343,10 @@ internal class SharingManagerImplementation private constructor(
         ownerWebId: String,
     ): SolidResult<List<CatalogEntry>> = wrap {
         if (!profile.catalogEnabled) return@wrap emptyList()
-        val ownerPodRoot = helper.getPodRoot(ownerWebId)
-        val catalogUri = helper.catalogUri(ownerPodRoot)
-        val catalog = runCatching {
-            rm.read<CatalogRDF>(viewerWebId, catalogUri).getOrThrow()
-        }.onFailure { t ->
-            PlatformLog.warning(
-                SHARING_LOG_TAG,
-                "getOwnerCatalog: catalog read failed for $catalogUri (viewer=$viewerWebId); " +
-                        "returning empty.",
-                t,
-            )
-        }.getOrNull() ?: return@wrap emptyList()
+        val podRoot = StorageDiscovery.discoverOf(rm, ownerWebId, viewerWebId) ?: return@wrap emptyList()
+        val catalog = rm.read<CatalogRDF>(viewerWebId, helper.catalogUri(podRoot)).getOrElse { error ->
+            if (error.isFinalAnswer) return@wrap emptyList() else throw error.asException()
+        }
         catalog.getEntries(profile.vocabulary)
     }
 

@@ -139,6 +139,7 @@ Add an entry to `DataModuleId` too. The user then sees your module on the consen
 |---|---|
 | `ensureIndex` | finds the list of the user. If there is none, it makes the container and the list, and registers them. |
 | `indexes` | gives the addresses of all lists of this class, from both type indexes |
+| `readIndexes` | reads all these lists, for a function that shows the entries. It fails when the pod does not answer. |
 | `allocateEntity` | makes a container with a new name for an entry |
 | `readIndex`, `updateIndex` | reads the list, or changes it without losing the change of another device |
 | `indexFor` | finds the list that has an entry |
@@ -193,6 +194,9 @@ For this reason, a module never makes an address from a path. It asks the
 
 - **A `404` is not a failure.** A pod without a list gives an empty list. A delete of something that is not
   there is correct.
+- **A pod that does not answer is a failure.** Never change it to an empty list. An app can keep a copy of the
+  data, and an empty list tells it to delete this copy. `readIndexes` leaves out only a list that is missing,
+  closed or broken.
 - **Two devices can start at the same time.** If another device made the list first, `ensureIndex` uses it.
 - **A change of the list is conditional.** `updateIndex` reads the list, changes it, and writes it with
   `If-Match`. If another device was faster, it starts again.

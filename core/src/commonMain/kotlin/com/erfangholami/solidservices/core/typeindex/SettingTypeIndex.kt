@@ -42,24 +42,21 @@ public abstract class SettingTypeIndex : SolidRDFResource {
     internal abstract fun setTypes()
 
     /**
-     * Returns all `solid:instance` URIs registered for the given [forClass] IRI.
+     * Returns all `solid:instance` URIs registered for the given [forClass] IRI. One
+     * registration can have more than one URI.
      */
-    public fun getInstances(forClass: String): List<String> =
-        quads
-            .filter { it.predicate == Solid.FOR_CLASS && it.`object` == forClass }
-            .mapNotNull { registration ->
-                quads.find { it.subject == registration.subject && it.predicate == Solid.INSTANCE }?.`object`
-            }
+    public fun getInstances(forClass: String): List<String> = registered(forClass, Solid.INSTANCE)
 
     /**
-     * Returns all `solid:instanceContainer` URIs registered for the given [forClass] IRI.
+     * Returns all `solid:instanceContainer` URIs registered for the given [forClass] IRI. One
+     * registration can have more than one URI.
      */
-    public fun getInstanceContainers(forClass: String): List<String> =
+    public fun getInstanceContainers(forClass: String): List<String> = registered(forClass, Solid.INSTANCE_CONTAINER)
+
+    private fun registered(forClass: String, predicate: String): List<String> =
         quads
             .filter { it.predicate == Solid.FOR_CLASS && it.`object` == forClass }
-            .mapNotNull { registration ->
-                quads.find { it.subject == registration.subject && it.predicate == Solid.INSTANCE_CONTAINER }?.`object`
-            }
+            .flatMap { registration -> findAllPropertiesForSubject(registration.subject, predicate) }
 
     /**
      * Registers a `solid:instance` entry for [forClass] pointing to [instanceUri].
@@ -87,14 +84,19 @@ public abstract class SettingTypeIndex : SolidRDFResource {
      * instanceContainer) for any class.
      */
     public fun containsResource(resourceUri: String): Boolean =
-        quads.any { it.`object` == resourceUri }
+        quads.any { it.isPointer && it.`object` == resourceUri }
 
     /**
-     * Removes the registration entry that points to [resourceUri] (removes
-     * the entire registration node including forClass and type triples).
+     * Removes [resourceUri] from each registration that has it. A registration without any other
+     * instance or instanceContainer goes away completely, with its forClass and type triples.
      */
     public fun removeResource(resourceUri: String) {
-        val anchor = quads.find { it.`object` == resourceUri } ?: return
-        quads.removeAll { it.subject == anchor.subject || it.`object` == anchor.subject }
+        val changed = quads.filter { it.isPointer && it.`object` == resourceUri }.map { it.subject }.toSet()
+        quads.removeAll { it.isPointer && it.`object` == resourceUri }
+        val unused = changed - quads.filter { it.isPointer }.map { it.subject }.toSet()
+        quads.removeAll { it.subject in unused || it.`object` in unused }
     }
+
+    private val RdfQuad.isPointer: Boolean
+        get() = predicate == Solid.INSTANCE || predicate == Solid.INSTANCE_CONTAINER
 }

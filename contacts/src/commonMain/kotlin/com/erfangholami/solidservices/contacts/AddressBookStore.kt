@@ -13,7 +13,13 @@ import com.erfangholami.solidservices.core.result.SolidResult
  */
 public interface AddressBookStore {
 
-    /** Lists the address books registered in [ownerWebId]'s private and public type indexes. */
+    /**
+     * Lists the address books registered in [ownerWebId]'s private and public type indexes. This
+     * function writes nothing.
+     *
+     * A type index that is missing, closed or broken is left out. The result is a failure when the pod
+     * does not answer, thus an empty list means that there are no address books.
+     */
     public suspend fun list(ownerWebId: String): SolidResult<AddressBookList>
 
     /**

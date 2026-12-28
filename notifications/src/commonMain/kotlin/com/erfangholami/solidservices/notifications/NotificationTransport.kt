@@ -46,8 +46,8 @@ public interface NotificationTransport {
     /**
      * Resolves the LDN inbox advertised by [webId] — via `ldp:inbox` in the
      * WebID profile, a `Link: rel="…ldp#inbox"` HEAD header, or an extended
-     * profile document — returning its URI string, or `null` if none is
-     * discoverable.
+     * profile document — returning its URI string, or `null` if the person
+     * has none. The result is a failure when the profile does not answer.
      */
     public suspend fun discoverInbox(webId: String): SolidResult<String?>
 
@@ -66,8 +66,9 @@ public interface NotificationTransport {
 
     /**
      * Reads every item currently in [inbox] and decodes each into a generic
-     * [RawNotification]. Items that cannot be read or parsed are skipped, so a
-     * single malformed notification never fails the whole listing.
+     * [RawNotification]. An item that the server refuses, or that is not RDF, is
+     * skipped, so a single malformed notification never fails the whole listing.
+     * The result is a failure when the connection breaks before the last item.
      */
     public suspend fun list(
         webId: String,
@@ -100,8 +101,9 @@ public interface NotificationTransport {
      * `repeatOnLifecycle(STARTED)`): a persistent socket doesn't survive Doze and drains battery,
      * so this complements — it does not replace — background inbox polling.
      *
-     * Requires a transport built from a [SolidSession]; returns [SolidResult.Failure] when the
-     * pod advertises no WebSocket subscription service or when built without an authenticated session.
+     * Requires a transport built from a [SolidSession]. The result is a failure with the HTTP status
+     * `501` when the pod advertises no WebSocket subscription service, or when the transport has no
+     * session. Another error, for example no network, can pass: try again later.
      */
     public suspend fun subscribe(
         webId: String,

@@ -5,6 +5,8 @@ import com.erfangholami.solidservices.core.concurrent.SingleInstance
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
+import com.erfangholami.solidservices.core.result.isNoAnswer
 import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.vocab.Notify
 import com.erfangholami.solidservices.http.SolidSession
@@ -69,7 +71,11 @@ public class NotificationTransportImplementation private constructor(
         inbox: String,
     ): SolidResult<List<RawNotification>> = onIo {
         rm.listContainer(webId, inbox).map { members ->
-            members.mapNotNull { readRaw(webId, it.identifier).getOrNull() }
+            members.mapNotNull { item ->
+                val read = readRaw(webId, item.identifier)
+                read.errorOrNull()?.let { if (it.isNoAnswer) throw it.asException() }
+                read.getOrNull()
+            }
         }
     }
 
@@ -106,8 +112,8 @@ public class NotificationTransportImplementation private constructor(
         rm.read<SolidRDFResource>(webId, uri).map { RawNotificationParser.parse(uri, it.getAllQuads()) }
 
     private suspend fun discoverWebSocketSubscription(webId: String, topic: String): String? {
-        val storageDescription = rm.head(webId, topic).getOrNull()?.storageDescriptionUri ?: return null
-        val quads = rm.read<SolidRDFResource>(webId, storageDescription).getOrNull()?.getAllQuads() ?: return null
+        val storageDescription = rm.head(webId, topic).getOrThrow().storageDescriptionUri ?: return null
+        val quads = rm.read<SolidRDFResource>(webId, storageDescription).getOrNullIfMissing()?.getAllQuads() ?: return null
         val services = quads.filter { it.predicate == Notify.SUBSCRIPTION }.map { it.`object` }
         val service = services.firstOrNull { service ->
             quads.any {

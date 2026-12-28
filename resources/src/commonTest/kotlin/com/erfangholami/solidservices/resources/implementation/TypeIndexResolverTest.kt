@@ -9,6 +9,7 @@ import com.erfangholami.solidservices.core.resource.SolidMetadata
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
 import com.erfangholami.solidservices.core.vocab.FOAF
 import com.erfangholami.solidservices.core.vocab.PIM
@@ -239,14 +240,21 @@ class TypeIndexResolverTest {
         )
     }
 
-    private fun podWithLink(link: String?): Pair<FakeSolidResourceManager, MutableList<String>> {
+    private fun podWithLink(
+        link: String?,
+        preferences: Pair<String, SolidResult<WebId>>? = null,
+    ): Pair<FakeSolidResourceManager, MutableList<String>> {
         val quads = listOf(RdfQuad(webId, PIM.STORAGE, storage), RdfQuad(webId, FOAF.IS_PRIMARY_TOPIC_OF, profileDoc)) +
-            listOfNotNull(link?.let { RdfQuad(webId, Solid.PRIVATE_TYPE_INDEX, it) })
+            listOfNotNull(
+                link?.let { RdfQuad(webId, Solid.PRIVATE_TYPE_INDEX, it) },
+                preferences?.let { RdfQuad(webId, PIM.PREFERENCES_FILE, it.first) },
+            )
         val steps = mutableListOf<String>()
         val rm = FakeSolidResourceManager().apply {
             onRead = { uri ->
                 when (uri) {
                     webId, profileDoc -> SolidResult.Success(WebId(uri, quads))
+                    preferences?.first -> preferences.second
                     else -> SolidResult.Success(PrivateTypeIndex(uri, "application/ld+json", null, null))
                 }
             }
@@ -268,6 +276,46 @@ class TypeIndexResolverTest {
         assertTrue("<https://alice.pod/settings/privateTypeIndex>" in steps.last(), steps.last())
     }
 
+    private val preferencesFile = "https://alice.pod/settings/prefs.ttl"
+
+    @Test
+    fun `the private type index can have its link in the preferences file`() {
+        val linked = WebId(preferencesFile, listOf(RdfQuad(webId, Solid.PRIVATE_TYPE_INDEX, indexUri)))
+        val (rm, steps) = podWithLink(link = null, preferences = preferencesFile to SolidResult.Success(linked))
+
+        val index = runBlocking { TypeIndexResolver.getPrivateTypeIndex(rm, webId) }
+
+        assertEquals(indexUri, index.getIdentifier())
+        assertEquals(emptyList<String>(), steps)
+    }
+
+    @Test
+    fun `a preferences file that does not answer leads to no second type index`() {
+        for (error in listOf(SolidError.Network(), SolidError.fromHttp(503), SolidError.fromHttp(401))) {
+            val (rm, steps) = podWithLink(link = null, preferences = preferencesFile to SolidResult.Failure(error))
+
+            val result = runBlocking { solidCatching { TypeIndexResolver.getPrivateTypeIndex(rm, webId) } }
+
+            assertEquals(error.code, result.errorOrNull()?.code)
+            assertEquals(emptyList<String>(), steps)
+        }
+    }
+
+    @Test
+    fun `a dead link to a preferences file does not stop a new type index`() {
+        val dead = listOf(
+            preferencesFile to SolidResult.Failure(SolidError.fromHttp(404)),
+            "https://old.example/settings/prefs.ttl" to SolidResult.Failure(SolidError.Network()),
+        )
+        for (preferences in dead) {
+            val (rm, _) = podWithLink(link = null, preferences = preferences)
+
+            val index = runBlocking { TypeIndexResolver.getPrivateTypeIndex(rm, webId) }
+
+            assertEquals("https://alice.pod/settings/privateTypeIndex", index.getIdentifier())
+        }
+    }
+
     @Test
     fun `the broken link that version 0-8 wrote is replaced`() {
         val broken = "https://alice.pod//settings/privateTypeIndex"
@@ -277,6 +325,19 @@ class TypeIndexResolverTest {
 
         assertEquals("https://alice.pod/settings/privateTypeIndex", index.getIdentifier())
         assertTrue(steps.last().substringAfter("DELETE DATA").substringBefore("INSERT DATA").contains("<$broken>"), steps.last())
+    }
+
+    @Test
+    fun `a server that does not answer does not replace a link with an empty segment`() {
+        val (rm, steps) = podWithLink("https://alice.pod//settings/privateTypeIndex")
+
+        for (error in listOf(SolidError.Network(), SolidError.fromHttp(503), SolidError.NotAuthenticated())) {
+            rm.onHead = { if ("//" in it.substringAfter("://")) SolidResult.Failure(error) else SolidResult.Success(SolidMetadata.EMPTY) }
+            val result = runBlocking { solidCatching { TypeIndexResolver.getPrivateTypeIndex(rm, webId) } }
+            assertEquals(error.code, result.errorOrNull()?.code)
+        }
+
+        assertEquals(emptyList<String>(), steps)
     }
 
     @Test

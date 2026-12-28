@@ -147,14 +147,12 @@ internal class GivenSharesEngine(
             }
             val receiver = row.receiver
             if (notifyReceivers && receiver is ShareReceiver.WebIdReceiver) {
-                runCatching {
-                    notifications.sendUndo(webId, receiver.webId, row.resourceUri)
-                }.onFailure { t ->
+                notifications.sendUndo(webId, receiver.webId, row.resourceUri).onFailure { error ->
                     PlatformLog.warning(
                         TAG,
-                        "purgeGivenShares: could not tell ${receiver.webId} that " +
-                                "${row.resourceUri} is gone; their list self-heals on refresh.",
-                        t,
+                        "purgeGivenShares: could not tell ${receiver.webId} that ${row.resourceUri} is gone " +
+                                "(${error.message}); their list self-heals on refresh.",
+                        error.cause,
                     )
                 }
             }
@@ -271,17 +269,15 @@ internal class GivenSharesEngine(
             throw t
         }
         if (notifyReceiver && canonicalReceiver is ShareReceiver.WebIdReceiver) {
-            runCatching {
-                notifications.sendOffer(
-                    webId, canonicalReceiver.webId, canonicalUri, mode,
-                    resourceType = resourceType, resourceName = resourceName,
-                )
-            }.onFailure { t ->
+            notifications.sendOffer(
+                webId, canonicalReceiver.webId, canonicalUri, mode,
+                resourceType = resourceType, resourceName = resourceName,
+            ).onFailure { error ->
                 PlatformLog.warning(
                     TAG,
-                    "createShare: failed to notify ${canonicalReceiver.webId} about $canonicalUri; " +
-                            "share is created but receiver was not pinged.",
-                    t,
+                    "createShare: failed to notify ${canonicalReceiver.webId} about $canonicalUri " +
+                            "(${error.message}); share is created but receiver was not pinged.",
+                    error.cause,
                 )
             }
         }
@@ -307,18 +303,16 @@ internal class GivenSharesEngine(
             val updated = result.value
             val updatedReceiver = updated.receiver
             if (updatedReceiver is ShareReceiver.WebIdReceiver) {
-                runCatching {
-                    notifications.sendUpdate(
-                        webId, updatedReceiver.webId, updated.resourceUri, mode,
-                        resourceType = updated.resourceType, resourceName = updated.resourceName,
-                    ).getOrThrow()
-                }.onFailure { t ->
+                notifications.sendUpdate(
+                    webId, updatedReceiver.webId, updated.resourceUri, mode,
+                    resourceType = updated.resourceType, resourceName = updated.resourceName,
+                ).onFailure { error ->
                     PlatformLog.warning(
                         TAG,
                         "updateShare: access changed for ${updated.resourceUri} but failed to " +
-                                "notify ${updatedReceiver.webId} of the new level; the receiver's " +
-                                "view will sync on their next refresh.",
-                        t,
+                                "notify ${updatedReceiver.webId} of the new level (${error.message}); " +
+                                "the receiver's view will sync on their next refresh.",
+                        error.cause,
                     )
                 }
             }
@@ -354,14 +348,12 @@ internal class GivenSharesEngine(
             )
         }
         if (receiver is ShareReceiver.WebIdReceiver) {
-            runCatching {
-                notifications.sendUndo(webId, receiver.webId, canonicalUri)
-            }.onFailure { t ->
+            notifications.sendUndo(webId, receiver.webId, canonicalUri).onFailure { error ->
                 PlatformLog.warning(
                     TAG,
-                    "revokeShare: failed to notify ${receiver.webId} of undo for $resourceUri; " +
-                            "ACL is revoked but receiver was not pinged.",
-                    t,
+                    "revokeShare: failed to notify ${receiver.webId} of undo for $resourceUri " +
+                            "(${error.message}); ACL is revoked but receiver was not pinged.",
+                    error.cause,
                 )
             }
         }

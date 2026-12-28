@@ -4,7 +4,9 @@ import com.erfangholami.solidservices.core.access.ShareMode
 import com.erfangholami.solidservices.core.profile.WebId
 import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.result.SolidError
+import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.vocab.ACL
 import com.erfangholami.solidservices.core.vocab.AS
 import com.erfangholami.solidservices.core.vocab.LDP
@@ -52,10 +54,11 @@ class InboxReaderRequestsTest {
         },
     )
 
-    private fun reader(resourceUri: String, typed: Boolean = true): InboxReader {
+    private fun reader(resourceUri: String, typed: Boolean = true, failing: Pair<String, SolidError>? = null): InboxReader {
         val fake = FakeSolidResourceManager(
             onRead = { uri ->
-                when (uri.toString()) {
+                when (uri) {
+                    failing?.first -> SolidResult.Failure(failing.second)
                     readerWebId -> SolidResult.Success(readerProfile())
                     inboxUri -> SolidResult.Success(inboxContainer(listOf(itemUri)))
                     itemUri -> SolidResult.Success(request(resourceUri, typed))
@@ -87,6 +90,23 @@ class InboxReaderRequestsTest {
         val foreign = "https://carol.pod/private/thing"
         val requests = reader(foreign).listRequests(readerWebId)
         assertEquals(emptyList<Any>(), requests.map { it.resourceUri })
+    }
+
+    @Test
+    fun `an inbox that does not answer is not an empty inbox`() = runBlocking<Unit> {
+        val resource = "https://alice.pod/photos/summer/"
+        suspend fun codeWhenFailing(address: String, error: SolidError): SolidErrorCode? =
+            solidCatching { reader(resource, failing = address to error).listRequests(readerWebId).map { it.resourceUri } }
+                .onSuccess { assertEquals(emptyList(), it) }
+                .errorOrNull()?.code
+
+        assertEquals(SolidErrorCode.NETWORK, codeWhenFailing(readerWebId, SolidError.Network()))
+        assertEquals(SolidErrorCode.NETWORK, codeWhenFailing(inboxUri, SolidError.Network()))
+        assertEquals(SolidErrorCode.SERVER_ERROR, codeWhenFailing(inboxUri, SolidError.fromHttp(503)))
+        assertEquals(SolidErrorCode.INBOX_FORBIDDEN, codeWhenFailing(inboxUri, SolidError.fromHttp(403)))
+        assertEquals(SolidErrorCode.TIMEOUT, codeWhenFailing(itemUri, SolidError.Timeout()))
+        assertEquals(null, codeWhenFailing(inboxUri, SolidError.fromHttp(404)), "an inbox that is not there has no items")
+        assertEquals(null, codeWhenFailing(itemUri, SolidError.fromHttp(500)), "one bad item of a stranger does not block the inbox")
     }
 
     @Test

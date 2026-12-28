@@ -1,5 +1,6 @@
 package com.erfangholami.solidservices.core.result
 
+import com.erfangholami.solidservices.core.InternalSolidApi
 import com.erfangholami.solidservices.rdf.RdfException
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -151,7 +152,7 @@ public sealed class SolidError {
     ) : SolidError() {
         override val code: SolidErrorCode get() = SolidErrorCode.UNEXPECTED_RESPONSE
         override val httpStatus: Int get() = status
-        override val retryable: Boolean get() = status in 500..599
+        override val retryable: Boolean get() = status == 408 || status == 425 || status in 500..599
     }
 
     /** A network I/O failure before a response was obtained; retryable. */
@@ -337,6 +338,24 @@ public sealed class SolidError {
         }
     }
 }
+
+/**
+ * Whether the server gave an answer about the resource that stays the same when the app asks again: the resource is
+ * missing, closed or broken.
+ *
+ * Each other error can pass, or it is about the session or the device. It does not say that there is nothing.
+ */
+@InternalSolidApi
+public val SolidError.isFinalAnswer: Boolean
+    get() = !retryable && (httpStatus != null || code == SolidErrorCode.MALFORMED)
+
+/** Whether the request got no answer at all, for example without a network or without a session of the user. */
+@InternalSolidApi
+public val SolidError.isNoAnswer: Boolean
+    get() = when (code) {
+        SolidErrorCode.NETWORK, SolidErrorCode.TIMEOUT, SolidErrorCode.TLS, SolidErrorCode.NOT_AUTHENTICATED -> true
+        else -> false
+    }
 
 /** Returns the timeout, TLS or network error that [throwable] is on this platform, or `null` for another failure. */
 internal expect fun transportErrorOf(throwable: Throwable): SolidError?

@@ -85,6 +85,7 @@ final class com.erfangholami.solidservices.sharing.model.rdf/CatalogRDF : com.er
 
     final fun addEntry(com.erfangholami.solidservices.sharing.model/CatalogEntry, com.erfangholami.solidservices.sharing.model/ShareVocabulary = ...) // com.erfangholami.solidservices.sharing.model.rdf/CatalogRDF.addEntry|addEntry(com.erfangholami.solidservices.sharing.model.CatalogEntry;com.erfangholami.solidservices.sharing.model.ShareVocabulary){}[0]
     final fun getEntries(com.erfangholami.solidservices.sharing.model/ShareVocabulary = ...): kotlin.collections/List<com.erfangholami.solidservices.sharing.model/CatalogEntry> // com.erfangholami.solidservices.sharing.model.rdf/CatalogRDF.getEntries|getEntries(com.erfangholami.solidservices.sharing.model.ShareVocabulary){}[0]
+    final fun removeEntry(kotlin/String): kotlin/Boolean // com.erfangholami.solidservices.sharing.model.rdf/CatalogRDF.removeEntry|removeEntry(kotlin.String){}[0]
 }
 
 final class com.erfangholami.solidservices.sharing.model.rdf/GivenSharesIndexRDF : com.erfangholami.solidservices.core.resource/SolidRDFResource { // com.erfangholami.solidservices.sharing.model.rdf/GivenSharesIndexRDF|null[0]

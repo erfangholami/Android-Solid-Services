@@ -4,6 +4,7 @@ import com.erfangholami.solidservices.core.InternalSolidApi
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.implementation.TypeIndexResolver
 import com.erfangholami.solidservices.resources.implementation.casUpdate
@@ -29,7 +30,7 @@ public class EntityCollection<I : SolidRDFResource>(
     private val spec: CollectionSpec<I>,
 ) {
 
-    /** Every index document registered for this module. */
+    /** Every index document registered for this module. A type index that the user cannot read is an error. */
     public suspend fun indexes(ownerWebId: String): List<String> =
         registeredInstances(resourceManager, ownerWebId, spec.registeredTypeIri).distinct()
 
@@ -91,6 +92,17 @@ public class EntityCollection<I : SolidRDFResource>(
      */
     public suspend fun indexBeside(ownerWebId: String, documentUri: String): String? =
         indexes(ownerWebId).firstOrNull { containerOf(it) == containerOf(documentUri) }
+
+    /**
+     * Each index of this module that the user can read, for a list of the entities.
+     *
+     * A type index or an index that is missing or closed is left out. Each other error is thrown, see [getOrNullIfMissing].
+     */
+    public suspend fun readIndexes(ownerWebId: String): List<I> =
+        BOTH_INDEXES
+            .flatMap { isPrivate -> readableInstances(resourceManager, ownerWebId, spec.registeredTypeIri, isPrivate) }
+            .distinct()
+            .mapNotNull { indexUri -> resourceManager.read(ownerWebId, indexUri, spec.indexCodec).getOrNullIfMissing() }
 
     public suspend fun readIndex(ownerWebId: String, indexUri: String): I =
         resourceManager.read(ownerWebId, indexUri, spec.indexCodec).getOrThrow()

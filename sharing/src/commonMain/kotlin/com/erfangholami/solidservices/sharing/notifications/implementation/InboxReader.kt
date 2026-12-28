@@ -6,7 +6,8 @@ import com.erfangholami.solidservices.core.resource.SolidResourceTypes
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
-import com.erfangholami.solidservices.core.result.SolidResultException
+import com.erfangholami.solidservices.core.result.isNoAnswer
+import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.util.IriUtils
 import com.erfangholami.solidservices.core.util.PlatformLog
 import com.erfangholami.solidservices.core.vocab.AS
@@ -23,7 +24,6 @@ import com.erfangholami.solidservices.sharing.model.rdf.ShareNotificationRDF
 import com.erfangholami.solidservices.sharing.model.rdf.ShareRequestRDF
 import com.erfangholami.solidservices.sharing.model.rdf.registerSharing
 import com.erfangholami.solidservices.sharing.notifications.ShareNotificationProfile
-import kotlinx.coroutines.CancellationException
 
 internal class InboxReader(
     private val rm: SolidResourceManager,
@@ -39,82 +39,43 @@ internal class InboxReader(
         SolidResourceTypes.registerSharing()
     }
 
-    suspend fun listNotifications(webId: String): List<ShareNotification> {
-        val items = listInboxItems(webId)
-        val profileCache = HashMap<String, WebId?>()
-        return items.mapNotNull { itemUri ->
-            runCatching { parseAsNotification(webId, itemUri, profileCache) }
-                .onFailure { t -> reportSkippedItem("listNotifications", itemUri, t) }
-                .getOrNull()
-        }
-    }
+    suspend fun listNotifications(webId: String): List<ShareNotification> = readItems(webId, "listNotifications", ::parseAsNotification)
 
-    suspend fun listRequests(webId: String): List<ShareRequest> {
-        val items = listInboxItems(webId)
-        val profileCache = HashMap<String, WebId?>()
-        return items.mapNotNull { itemUri ->
-            runCatching { parseAsRequest(webId, itemUri, profileCache) }
-                .onFailure { t -> reportSkippedItem("listRequests", itemUri, t) }
-                .getOrNull()
-        }
-    }
+    suspend fun listRequests(webId: String): List<ShareRequest> = readItems(webId, "listRequests", ::parseAsRequest)
 
-    suspend fun parseInboxItem(webId: String, itemUri: String): InboxItem? {
+    private suspend fun <T : Any> readItems(
+        webId: String,
+        operation: String,
+        parse: suspend (webId: String, itemUri: String, profileCache: MutableMap<String, WebId?>) -> T?,
+    ): List<T> {
         val profileCache = HashMap<String, WebId?>()
-        val asNotification = runCatching { parseAsNotification(webId, itemUri, profileCache) }
-            .onFailure { t ->
-                PlatformLog.warning(
-                    INBOX_LOG_TAG,
-                    "parseInboxItem: notification parse failed for $itemUri; trying request shape.",
-                    t,
-                )
+        return listInboxItems(webId).mapNotNull { itemUri ->
+            solidCatching { parse(webId, itemUri, profileCache) }.getOrElse { error ->
+                if (error.isNoAnswer) throw error.asException()
+                reportSkippedItem(operation, itemUri, error)
+                null
             }
-            .getOrNull()
-        if (asNotification != null) return InboxItem.Notification(asNotification)
-        val asRequest = runCatching { parseAsRequest(webId, itemUri, profileCache) }
-            .onFailure { t ->
-                PlatformLog.warning(
-                    INBOX_LOG_TAG,
-                    "parseInboxItem: request parse failed for $itemUri; returning null.",
-                    t,
-                )
-            }
-            .getOrNull()
-        if (asRequest != null) return InboxItem.Request(asRequest)
-        return null
+        }
     }
 
     private suspend fun listInboxItems(webId: String): List<String> {
         val inboxUri = discovery.resolveOwnInbox(webId) ?: return emptyList()
-        val members = when (val r = rm.listContainer(webId, inboxUri)) {
-            is SolidResult.Success -> r.value
-            is SolidResult.Failure -> when (r.error.code) {
-                SolidErrorCode.UNAUTHORIZED ->
-                    throw SolidError.InboxUnauthorized(inboxUri).asException()
-
-                SolidErrorCode.FORBIDDEN ->
-                    throw SolidError.InboxForbidden(inboxUri).asException()
-
-                else -> return emptyList()
+        return rm.listContainer(webId, inboxUri).map { members -> members.map { it.identifier } }.getOrElse { error ->
+            when (error.code) {
+                SolidErrorCode.NOT_FOUND -> emptyList()
+                SolidErrorCode.UNAUTHORIZED -> throw SolidError.InboxUnauthorized(inboxUri).asException()
+                SolidErrorCode.FORBIDDEN -> throw SolidError.InboxForbidden(inboxUri).asException()
+                else -> throw error.asException()
             }
         }
-        return members.map { it.identifier }
     }
 
-    private fun reportSkippedItem(
-        operation: String,
-        itemUri: String,
-        failure: Throwable,
-    ) {
-        if (failure is CancellationException) throw failure
-        if (failure is SolidResultException) {
-            PlatformLog.info(
-                INBOX_LOG_TAG,
-                "$operation: $itemUri is not a readable notification (${failure.message}); skipping.",
-            )
-            return
+    private fun reportSkippedItem(operation: String, itemUri: String, error: SolidError) {
+        if (error is SolidError.Unknown) {
+            PlatformLog.warning(INBOX_LOG_TAG, "$operation: parse failed for $itemUri; skipping.", error.cause)
+        } else {
+            PlatformLog.info(INBOX_LOG_TAG, "$operation: $itemUri is not a readable notification (${error.message}); skipping.")
         }
-        PlatformLog.warning(INBOX_LOG_TAG, "$operation: parse failed for $itemUri; skipping.", failure)
     }
 
     private suspend fun parseAsNotification(
@@ -314,10 +275,5 @@ internal class InboxReader(
         val labels = host.split('.').filter { it.isNotEmpty() }
         return if (labels.size <= 2) labels.joinToString(".") else labels.takeLast(2)
             .joinToString(".")
-    }
-
-    sealed class InboxItem {
-        data class Notification(val value: ShareNotification) : InboxItem()
-        data class Request(val value: ShareRequest) : InboxItem()
     }
 }

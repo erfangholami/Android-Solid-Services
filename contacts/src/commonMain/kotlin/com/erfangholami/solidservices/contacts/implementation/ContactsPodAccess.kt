@@ -10,7 +10,8 @@ import com.erfangholami.solidservices.core.resource.SolidResourceTypes
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
-import com.erfangholami.solidservices.core.typeindex.PublicTypeIndex
+import com.erfangholami.solidservices.core.vocab.VCARD
+import com.erfangholami.solidservices.datamodule.implementation.readableInstances
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.implementation.TypeIndexResolver
 import com.erfangholami.solidservices.resources.implementation.casUpdate
@@ -55,8 +56,8 @@ internal class ContactsPodAccess(
     suspend fun privateTypeIndex(webId: String): PrivateTypeIndex =
         TypeIndexResolver.getPrivateTypeIndex(solidResourceManager, webId)
 
-    suspend fun publicTypeIndex(webId: String): PublicTypeIndex =
-        TypeIndexResolver.getPublicTypeIndex(solidResourceManager, webId)
+    suspend fun readableAddressBooks(webId: String, isPrivate: Boolean): List<String> =
+        readableInstances(solidResourceManager, webId, VCARD.ADDRESS_BOOK, isPrivate)
 
     suspend fun refreshCachedName(
         ownerWebId: String,

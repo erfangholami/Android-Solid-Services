@@ -7,6 +7,8 @@ import com.erfangholami.solidservices.core.rdf.N3Patch
 import com.erfangholami.solidservices.core.resource.Resource
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
+import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
 import com.erfangholami.solidservices.core.typeindex.PublicTypeIndex
 import com.erfangholami.solidservices.core.typeindex.SettingTypeIndex
@@ -28,6 +30,24 @@ public object TypeIndexResolver {
         webIdString: String,
     ): PublicTypeIndex =
         resourceManager.read<PublicTypeIndex>(webIdString, resolveTypeIndexUri(resourceManager, webIdString, isPrivate = false)).getOrThrow()
+
+    /**
+     * The addresses that the private or the public type index of the user has for [forClass].
+     *
+     * This function only reads. It is empty when the profile has no link to such an index.
+     */
+    public suspend fun instancesOf(
+        resourceManager: SolidResourceManager,
+        webIdString: String,
+        forClass: String,
+        isPrivate: Boolean,
+    ): List<String> {
+        val uri = findTypeIndexUri(resourceManager, webIdString, isPrivate) ?: return emptyList()
+        val index: SolidResult<SettingTypeIndex> =
+            if (isPrivate) resourceManager.read<PrivateTypeIndex>(webIdString, uri)
+            else resourceManager.read<PublicTypeIndex>(webIdString, uri)
+        return index.getOrThrow().getInstances(forClass)
+    }
 
     public suspend fun addInstance(
         resourceManager: SolidResourceManager,
@@ -107,11 +127,10 @@ public object TypeIndexResolver {
         webIdString: String,
         isPrivate: Boolean,
     ): String {
-        val profile = resourceManager.read<WebId>(webIdString, webIdString).getOrThrow()
-        profile.usableTypeIndex(resourceManager, webIdString, isPrivate)?.let { return it }
-        val document = extendedProfile(resourceManager, webIdString, profile)
-        document.usableTypeIndex(resourceManager, webIdString, isPrivate)?.let { return it }
+        findTypeIndexUri(resourceManager, webIdString, isPrivate)?.let { return it }
 
+        val profile = resourceManager.read<WebId>(webIdString, webIdString).getOrThrow()
+        val document = extendedProfile(resourceManager, webIdString, profile)
         val brokenLink = document.typeIndex(isPrivate)
         val storage = resolveStorage(resourceManager, webIdString, profile)
         if (isPrivate) document.setPrivateTypeIndex(webIdString, storage)
@@ -141,8 +160,11 @@ public object TypeIndexResolver {
         resourceManager: SolidResourceManager,
         webIdString: String,
         isPrivate: Boolean,
-    ): String? = typeIndex(isPrivate)?.takeIf {
-        "//" !in it.substringAfter("://") || resourceManager.head(webIdString, it) is SolidResult.Success
+    ): String? {
+        val uri = typeIndex(isPrivate) ?: return null
+        if ("//" !in uri.substringAfter("://")) return uri
+        val error = resourceManager.head(webIdString, uri).errorOrNull() ?: return uri
+        return if (error.isFinalAnswer) null else throw error.asException()
     }
 
     private suspend fun findTypeIndexUri(
@@ -151,9 +173,23 @@ public object TypeIndexResolver {
         isPrivate: Boolean,
     ): String? {
         val profile = resourceManager.read<WebId>(webIdString, webIdString).getOrThrow()
-        return profile.usableTypeIndex(resourceManager, webIdString, isPrivate)
-            ?: extendedProfile(resourceManager, webIdString, profile)
-                .usableTypeIndex(resourceManager, webIdString, isPrivate)
+        profile.usableTypeIndex(resourceManager, webIdString, isPrivate)?.let { return it }
+        val extended = extendedProfile(resourceManager, webIdString, profile)
+        extended.usableTypeIndex(resourceManager, webIdString, isPrivate)?.let { return it }
+        if (!isPrivate) return null
+        return preferences(resourceManager, webIdString, listOf(profile, extended))
+            ?.usableTypeIndex(resourceManager, webIdString, isPrivate = true)
+    }
+
+    private suspend fun preferences(
+        resourceManager: SolidResourceManager,
+        webIdString: String,
+        profiles: List<WebId>,
+    ): WebId? {
+        val uri = profiles.firstNotNullOfOrNull { it.getPreferencesFile() } ?: return null
+        val document = resourceManager.read<WebId>(webIdString, uri)
+        val isOwn = profiles.flatMap { it.getStorages() }.any { pathInside(it, uri) != null }
+        return if (isOwn) document.getOrNullIfMissing() else document.getOrNull()
     }
 
     private suspend fun extendedProfile(

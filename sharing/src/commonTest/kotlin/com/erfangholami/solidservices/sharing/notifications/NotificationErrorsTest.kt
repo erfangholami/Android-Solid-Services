@@ -5,6 +5,7 @@ import com.erfangholami.solidservices.core.profile.WebId
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.vocab.LDP
+import com.erfangholami.solidservices.core.vocab.PIM
 import com.erfangholami.solidservices.rdf.RdfQuad
 import com.erfangholami.solidservices.sharing.notifications.implementation.NotificationsManagerImplementation
 import com.erfangholami.solidservices.testing.FakeSolidResourceManager
@@ -42,6 +43,24 @@ class NotificationErrorsTest {
         assertEquals(SolidError.InboxForbidden(inbox), errorOfRequest(inbox, SolidError.fromHttp(403)))
         assertEquals(SolidError.NotificationDelivery(inbox, 500), errorOfRequest(inbox, SolidError.fromHttp(500)))
         assertEquals(SolidError.NotificationDelivery(inbox), errorOfRequest(inbox, SolidError.Network()))
+    }
+
+    @Test
+    fun `a receiver whose inbox did not answer is not a receiver without an inbox`() {
+        val profile = WebId(bob, listOf(RdfQuad(bob, PIM.STORAGE, "https://bob.pod/")))
+        fun codeOf(ofProfile: SolidError?, ofInbox: SolidError): SolidError? {
+            val rm = FakeSolidResourceManager(
+                onReadPublic = { if (ofProfile == null) SolidResult.Success(profile) else SolidResult.Failure(ofProfile) },
+                onPost = { SolidResult.Failure(ofInbox) },
+            )
+            val manager = NotificationsManagerImplementation(rm, SolidShareNotificationProfile)
+            return runBlocking { manager.sendRequest(alice, bob, resource, ShareMode.READ, null) }.errorOrNull()
+        }
+
+        assertEquals(SolidError.NoInbox(bob), codeOf(ofProfile = null, SolidError.fromHttp(404)))
+        assertEquals(SolidError.NotificationDelivery(inbox), codeOf(ofProfile = null, SolidError.Network()))
+        assertEquals(SolidError.NotificationDelivery(inbox, 503), codeOf(ofProfile = null, SolidError.fromHttp(503)))
+        assertEquals(SolidError.Network(), codeOf(ofProfile = SolidError.Network(), SolidError.fromHttp(404)))
     }
 
     @Test

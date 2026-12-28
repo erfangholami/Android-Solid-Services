@@ -1,5 +1,6 @@
 package com.erfangholami.solidservices.core.result
 
+import com.erfangholami.solidservices.core.InternalSolidApi
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -100,3 +101,16 @@ public inline fun <T> solidCatching(block: () -> T): SolidResult<T> =
         if (t is CancellationException) throw t
         SolidResult.Failure(SolidError.fromThrowable(t))
     }
+
+/**
+ * The value, or `null` when the resource is missing, closed or broken.
+ *
+ * Each other error is thrown, for example no network, or a session that the server does not accept. A list must not hide
+ * such an error: an app that keeps a copy of the list takes "empty" for "deleted", and then it deletes its copy.
+ */
+@InternalSolidApi
+public fun <T> SolidResult<T>.getOrNullIfMissing(): T? = when (this) {
+    is SolidResult.Success -> value
+    is SolidResult.Failure ->
+        if (error.isFinalAnswer && error.code != SolidErrorCode.UNAUTHORIZED) null else throw error.asException()
+}

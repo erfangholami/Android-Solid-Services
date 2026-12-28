@@ -11,10 +11,14 @@ import com.erfangholami.solidservices.contacts.model.rdf.ContactRDF
 import com.erfangholami.solidservices.contacts.model.rdf.GroupRDF
 import com.erfangholami.solidservices.contacts.model.rdf.GroupsIndexRDF
 import com.erfangholami.solidservices.contacts.model.rdf.NameEmailIndexRDF
+import com.erfangholami.solidservices.core.profile.WebId
 import com.erfangholami.solidservices.core.resource.SolidContainer
+import com.erfangholami.solidservices.core.result.SolidError
+import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
 import com.erfangholami.solidservices.core.vocab.LDP
+import com.erfangholami.solidservices.core.vocab.PIM
 import com.erfangholami.solidservices.core.vocab.VCARD
 import com.erfangholami.solidservices.rdf.RdfQuad
 import com.erfangholami.solidservices.testing.InMemoryPodResourceManager
@@ -193,6 +197,17 @@ class ContactEngineTest {
     }
 
     @Test
+    fun `a contact that does not answer is not deleted without its photo`() = runBlocking<Unit> {
+        val jane = createJane()
+        fake.failures[jane.uri] = SolidError.Network()
+
+        assertEquals(SolidErrorCode.NETWORK, contactEngine.delete(webId, bookUri, jane.uri).errorOrNull()?.code)
+
+        assertEquals(emptyList<String>(), fake.deletedUris)
+        assertEquals(listOf(jane.uri), (fake.store[peopleUri] as NameEmailIndexRDF).getContacts(bookUri).map { it.uri })
+    }
+
+    @Test
     fun `delete surfaces failure and keeps the index row when the container delete fails`() =
         runBlocking {
             val created = createJane()
@@ -233,6 +248,47 @@ class ContactEngineTest {
         val miss = contactEngine.findByWebId(webId, "https://ghost.pod/profile/card#me")
             .getOrThrow()
         assertFalse(miss.exists())
+    }
+
+    @Test
+    fun `findByWebId fails when a contact does not answer`() = runBlocking<Unit> {
+        val jane = createJane()
+        fake.failures[jane.uri] = SolidError.Network()
+
+        assertEquals(SolidErrorCode.NETWORK, contactEngine.findByWebId(webId, janeWebId).errorOrNull()?.code)
+    }
+
+    @Test
+    fun `an address book that is closed does not hide the contacts of the others`() = runBlocking<Unit> {
+        createJane()
+        val closed = "https://alice.pod/friends/index.ttl#this"
+        (fake.store[privateIndexUri] as PrivateTypeIndex).apply {
+            removeResource(bookUri)
+            addInstance(VCARD.ADDRESS_BOOK, closed)
+            addInstance(VCARD.ADDRESS_BOOK, bookUri)
+        }
+        fake.failures[closed] = SolidError.fromHttp(403)
+
+        assertTrue(contactEngine.findByWebId(webId, janeWebId).getOrThrow().exists())
+    }
+
+    @Test
+    fun `an entry without a contact does not hide the other contacts`() = runBlocking<Unit> {
+        val jane = createJane()
+        val gone = contactEngine.create(webId, bookUri, contactData { fullName = "Gone" }).getOrThrow()
+        fake.store.remove(gone.uri)
+
+        assertEquals(listOf(jane.uri), contactEngine.list(webId, bookUri).getOrThrow().contacts.map { it.uri })
+        assertTrue(contactEngine.findByWebId(webId, janeWebId).getOrThrow().exists())
+    }
+
+    @Test
+    fun `list fails when one contact does not answer`() = runBlocking<Unit> {
+        createJane()
+        val slow = contactEngine.create(webId, bookUri, contactData { fullName = "Slow" }).getOrThrow()
+        fake.failures[slow.uri] = SolidError.fromHttp(503)
+
+        assertEquals(SolidErrorCode.SERVER_ERROR, contactEngine.list(webId, bookUri).errorOrNull()?.code)
     }
 
     @Test
@@ -284,6 +340,27 @@ class ContactEngineTest {
         val list = bookEngine.list(webId).getOrThrow()
         assertTrue(list.privateAddressBookUris.isEmpty())
         assertTrue(list.publicAddressBookUris.isEmpty())
+    }
+
+    @Test
+    fun `list fails when a type index does not answer`() = runBlocking<Unit> {
+        for (typeIndex in listOf(privateIndexUri, publicIndexUri)) {
+            fake.failures[typeIndex] = SolidError.fromHttp(503)
+            assertEquals(SolidErrorCode.SERVER_ERROR, bookEngine.list(webId).errorOrNull()?.code)
+            fake.failures.clear()
+        }
+    }
+
+    @Test
+    fun `list writes nothing to a pod without a type index`() = runBlocking<Unit> {
+        fake.put(WebId(webId, listOf(RdfQuad(webId, PIM.STORAGE, storage))))
+        val before = fake.store.keys.toSet()
+
+        val list = bookEngine.list(webId).getOrThrow()
+
+        assertTrue(list.privateAddressBookUris.isEmpty() && list.publicAddressBookUris.isEmpty())
+        assertEquals(before, fake.store.keys.toSet())
+        assertTrue(fake.patches.isEmpty())
     }
 
     @Test

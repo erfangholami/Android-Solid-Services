@@ -2,6 +2,8 @@ package com.erfangholami.solidservices.tickets.implementation
 
 import com.erfangholami.solidservices.core.resource.SolidResourceTypes
 import com.erfangholami.solidservices.core.resource.resourceClass
+import com.erfangholami.solidservices.core.result.getOrNullIfMissing
+import com.erfangholami.solidservices.core.result.solidCatching
 import com.erfangholami.solidservices.core.util.nowIsoDateTime
 import com.erfangholami.solidservices.core.vocab.Schema
 import com.erfangholami.solidservices.datamodule.implementation.CollectionSpec
@@ -52,14 +54,8 @@ internal class SolidTicketsDataModuleHelper(
 
     private val collection = EntityCollection(solidResourceManager, SPEC)
 
-    suspend fun resolveTicketIndexes(ownerWebId: String): List<String> =
-        collection.indexes(ownerWebId)
-
     suspend fun getTicketSummaries(ownerWebId: String): List<TicketSummary> =
-        collection.indexes(ownerWebId).flatMap { indexUri ->
-            runCatching { collection.readIndex(ownerWebId, indexUri).getTickets() }
-                .getOrDefault(emptyList())
-        }
+        collection.readIndexes(ownerWebId).flatMap { it.getTickets() }
 
     suspend fun getTicket(ownerWebId: String, ticketUri: String): TicketRDF =
         solidResourceManager.read<TicketRDF>(ownerWebId, ticketUri).getOrThrow()
@@ -183,7 +179,7 @@ internal class SolidTicketsDataModuleHelper(
         ticketUri: String,
     ): TicketRDF {
         val documentUri = ticketUri.substringBefore('#')
-        val old = runCatching { getTicket(ownerWebId, ticketUri) }.getOrNull()
+        val old = solidCatching { getTicket(ownerWebId, ticketUri) }.getOrNullIfMissing()
         val container = collection.entityContainerOf(documentUri)
 
         if (collection.indexBeside(ownerWebId, documentUri) == null) {

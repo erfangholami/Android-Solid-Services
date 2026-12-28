@@ -59,6 +59,8 @@ the pod, and an app with `resources` does not get contacts, tickets or sharing.
   owner had access.
 - **The list of shares names a second owner.** A rule of another app can give Read, Write and Control to the
   user and to a second person. The library did not show this person, and `makePrivate` kept the rule.
+- **`removeCatalogEntry` tells when an entry stays public.** Before, it reported success when the library could
+  not read the catalog, for example without a network. Each person could still read the entry.
 
 Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 
@@ -83,6 +85,9 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 - **`StreamingResource` is an `AutoCloseable`** and not a `java.io.Closeable`.
 - **A malformed address gives `SolidError.Malformed`.** Before, some functions threw an
   `IllegalArgumentException`.
+- **A list fails when the pod does not answer.** Before, the lists of tickets, address books and messages were
+  empty then, and `findByWebId` found nobody. An app with a copy of the data could thus delete this copy. An empty
+  list now means that there is nothing that the user can read.
 - **`RDFResource.parseJsonLd` lost its parameter `i18nDirection`.** The reader always keeps the text
   direction. The function does not use the network: a document with an unknown remote context throws
   `RdfDocumentRequiredException`. `SolidResourceManager` loads such a context itself.
@@ -124,6 +129,10 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
   use. Its types need an opt-in, because they can change in each version.
 - **Sharing works on a Community Solid Server that uses ACP.** The library now knows an access control
   resource by its suffix `.acr`, also when it is next to the document.
+- **The private type index can have its link in the preferences file.** The specification of the type index wants
+  it there, and SolidOS does this. Before, the library did not find this index and made a second one. The two
+  apps then did not see the data of each other.
+- **`CatalogRDF.removeEntry` is new.** It removes one entry from a catalog.
 - **`encodeIri` is new.** It makes a text a legal address and does not need `java.net.URI`.
 
 ### Improvements
@@ -133,6 +142,8 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 - **The sign-in through Solid Share fails with a typed error.** Without a usable Solid Share,
   `AuthorizeWithSolid` gives `SolidSignInResult.Failed`. Before, the start of the screen threw an exception.
 - **`deleteNotification` tells why it failed.** It gives the answer of the server.
+- **`SolidError.retryable` is `true` for the status codes 408 and 425.** The same request can succeed later.
+- **The log tells when the message about a share did not arrive.** Before, only a failed `as:Update` was there.
 - **The sign-in checks more.** It compares the provider in the redirect with the provider that it asked
   (RFC 9207), and it accepts an ID token only after its `nbf` time.
 - **The provider can be on the device itself.** An address with `http` works for `localhost`, for a test
@@ -226,6 +237,22 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
   `enrichWithHead = true`.
 - **`compactInbox` keeps an offer that came after an `Undo`.** Before, a new share of the same resource lost its
   message.
+- **`getOwnerCatalog` finds the catalog of each person.** It uses the public profile of this person. Before, they had
+  to be signed in on the same device, and in all other cases the list was empty.
+- **Two devices can publish a catalog entry at the same time.** Before, one of the two entries could get lost.
+- **A read of tickets or address books writes nothing to the pod.** For a user without a type index, the library
+  made one and changed the profile. Now only the first ticket or address book does this.
+- **A registration with more than one address is read completely.** Another app can put two address books into one
+  registration of the type index. The library saw only the first one, and `delete` of one removed the other from
+  the index too.
+- **One broken contact does not hide the others.** `contacts.list` failed when an address book had an entry without a
+  contact. It now leaves out this entry.
+- **`delete` of a ticket or a contact fails when the pod does not answer.** Before, it continued, and the original
+  file of a ticket could stay on the pod.
+- **`NoInbox` is only for a person without an inbox.** Before, a pod that did not answer gave this error too.
+  `ensureInbox` could then make a second inbox, and change the address in the profile.
+- **A group with a missing name opens.** Before, a group or a member without a name gave a
+  `NullPointerException`.
 - **`move` and `rename` to the same address change nothing.** Before, they deleted the resource.
 - **The copy of a container into itself is refused.** Before, it did not end.
 - **An upload into a shared container works with each name.** A name outside ASCII, for example `é.txt`,

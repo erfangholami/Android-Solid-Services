@@ -1,10 +1,13 @@
 package com.erfangholami.solidservices.tickets
 
+import com.erfangholami.solidservices.core.profile.WebId
 import com.erfangholami.solidservices.core.resource.SolidContainer
 import com.erfangholami.solidservices.core.resource.SolidRDFResource
+import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
 import com.erfangholami.solidservices.core.vocab.LDP
+import com.erfangholami.solidservices.core.vocab.PIM
 import com.erfangholami.solidservices.core.vocab.RDF
 import com.erfangholami.solidservices.core.vocab.Schema
 import com.erfangholami.solidservices.rdf.RdfQuad
@@ -90,6 +93,39 @@ class TicketEngineTest {
         create()
         val listed = engine.list(webId).getOrThrow()
         assertEquals(listOf("Concert"), listed.tickets.map { it.title })
+    }
+
+    @Test
+    fun `a wallet that does not answer gives a failure and not an empty list`() = runBlocking<Unit> {
+        create()
+
+        for (error in listOf(SolidError.Network(), SolidError.fromHttp(503), SolidError.fromHttp(429), SolidError.fromHttp(401))) {
+            fake.failures[indexUri] = error
+            assertEquals(error.code, engine.list(webId).errorOrNull()?.code)
+        }
+    }
+
+    @Test
+    fun `an index that is missing or closed is left out of the list`() = runBlocking<Unit> {
+        create()
+        val other = "https://alice.pod/other/index"
+        privateIndex().addInstance(Schema.TICKET, other)
+
+        for (error in listOf(SolidError.fromHttp(404), SolidError.fromHttp(403), SolidError.Malformed())) {
+            fake.failures[other] = error
+            assertEquals(listOf("Concert"), engine.list(webId).getOrThrow().tickets.map { it.title })
+        }
+    }
+
+    @Test
+    fun `list writes nothing to a pod without a type index`() = runBlocking<Unit> {
+        fake.put(WebId(webId, listOf(RdfQuad(webId, PIM.STORAGE, storage))))
+        val before = fake.store.keys.toSet()
+
+        assertTrue(engine.list(webId).getOrThrow().tickets.isEmpty())
+
+        assertEquals(before, fake.store.keys.toSet())
+        assertTrue(fake.patches.isEmpty())
     }
 
     @Test
@@ -188,6 +224,9 @@ class TicketEngineTest {
         val result = engine.findInContainer(webId, dir)
 
         assertEquals(SolidErrorCode.NOT_FOUND, result.errorOrNull()?.code)
+
+        fake.failures["${dir}note.txt"] = SolidError.Network()
+        assertEquals(SolidErrorCode.NETWORK, engine.findInContainer(webId, dir).errorOrNull()?.code, "the member that did not answer can be the ticket")
     }
 
     @Test
@@ -253,6 +292,33 @@ class TicketEngineTest {
         assertEquals(listOf("${collection}flat", artifact), fake.deletedUris)
         assertEquals(listOf(kept.uri), engine.list(webId).getOrThrow().tickets.map { it.uri })
         assertTrue(kept.uri in fake.store)
+    }
+
+    @Test
+    fun `a ticket that does not answer is not deleted without its file`() = runBlocking<Unit> {
+        create()
+        val artifact = "${ticketsContainer}flat.pdf"
+        fake.rawPuts[artifact] = byteArrayOf(1)
+        val flat = putBesideIndex(ticketsContainer, "flat", artifact)
+        fake.failures[flat] = SolidError.fromHttp(503)
+
+        assertEquals(SolidErrorCode.SERVER_ERROR, engine.delete(webId, flat).errorOrNull()?.code)
+        assertEquals(emptyList<String>(), fake.deletedUris)
+
+        fake.failures.clear()
+        engine.delete(webId, flat).getOrThrow()
+        assertEquals(listOf("${ticketsContainer}flat", artifact), fake.deletedUris)
+    }
+
+    @Test
+    fun `a ticket that nobody can read can be deleted`() = runBlocking<Unit> {
+        val broken = create()
+        fake.failures[broken.uri] = SolidError.Malformed()
+
+        assertEquals("", engine.delete(webId, broken.uri).getOrThrow().title)
+
+        assertEquals(listOf(broken.uri.removeSuffix("ticket#this")), fake.deletedUris)
+        assertTrue(engine.list(webId).getOrThrow().tickets.isEmpty())
     }
 
     @Test

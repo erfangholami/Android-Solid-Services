@@ -96,6 +96,8 @@ messages.forEach { m ->
 Each message has the resource, the access mode and the sender. When the sender gave them, it also has a
 `resourceType` and a `resourceName`. Thus you can show "Alice shared a **contact**", and not only an address.
 
+An empty list means that there are no messages. When the pod does not answer, the call fails.
+
 ### Read incoming access requests
 
 ```kotlin
@@ -184,7 +186,7 @@ lifecycleScope.launch {
 
 1. The connection stays open only while your code collects the `Flow`. Collect it only while the screen is
    visible: Android stops connections of an app in the background.
-2. Not all pod servers have WebSockets. The call then gives a failure.
+2. Not all pod servers have WebSockets. The call then gives a failure with the HTTP status `501`.
 
 ### Send a message of your own
 
@@ -234,7 +236,7 @@ sequenceDiagram
 | `InboxUnauthorized`, `InboxForbidden` | the inbox refused the message | the same |
 | `NotificationDelivery` | the message did not arrive | send only the message again. The share is there. |
 | `ImpersonationDetected` | the sender of a message is not the owner of the resource | ignore the message |
-| `subscribe` gives a failure | the pod server has no WebSocket service, or the user is not signed in | show the data without live changes |
+| `subscribe` gives a failure with the status `501` | the pod server has no WebSocket service, or the transport has no session | show the data without live changes |
 | No new message arrives | the app does not read the inbox | add a periodic worker |
 | The same offer is there again and again | nobody deleted it | `compactInbox`, or `deleteNotification` after the user saw it |
 
@@ -370,9 +372,9 @@ It is in the module `notifications`. Use it for messages of your own, for exampl
 
 | Function | What it does |
 |---|---|
-| `discoverInbox(webId)` | Returns the address of the inbox, or `null`. |
+| `discoverInbox(webId)` | Returns the address of the inbox, or `null` when the person has none. |
 | `post(webId, inbox, contentType, body, slug?)` | Sends a message, and returns its new address. |
-| `list(webId, inbox)` | Reads each message as a `RawNotification`. It skips the messages that it cannot read. |
+| `list(webId, inbox)` | Reads each message as a `RawNotification`. It skips a message that the server refuses, or that is not RDF. |
 | `read(webId, notificationUri)` | Reads one message. |
 | `delete(webId, notificationUri)` | Deletes one message. |
 | `subscribe(webId, resourceUri)` | Returns a `Flow` with the live changes of a resource. |
@@ -396,8 +398,9 @@ Android closes the connections of an app that sleeps, thus your app must also re
     1. `ldp:inbox` in the public profile
     2. the header `Link: rel="…ldp#inbox"` of the profile
     3. `ldp:inbox` in the documents that the profile names with `rdfs:seeAlso` or `foaf:isPrimaryTopicOf`
-3. When it finds no inbox, the library tries `inbox/` in the storage of the receiver. This is the usual place. If this address
-   refuses the message, the result is `NoInbox`.
+3. When the profile names no inbox, the library tries `inbox/` in the storage of the receiver. This is the usual place. If this
+   address refuses the message, the result is `NoInbox`. When the profile does not answer, the library sends nothing, and the
+   result is that error.
 4. The library sends the message as Turtle, with the header `Slug: solidshare-offer-{uuid}`.
 5. When the server refuses the message, the result is one of the types of `SolidError`, for example `InboxForbidden`.
 
@@ -407,7 +410,7 @@ Android closes the connections of an app that sleeps, thus your app must also re
 
 - It knows `as:Offer`, `as:Update`, `as:Accept`, `as:Undo` and `as:Reject`. It skips all other messages, for example those of
   different apps.
-- One message that it cannot read does not stop the others.
+- One message that it cannot read does not stop the others. Only a broken connection stops the function.
 - When a message has more than one mode, the strongest one counts.
 - When the sender of an `as:Accept` or an `as:Reject` is the owner of the inbox, the type is `DECISION_GRANTED` or
   `DECISION_REJECTED`.
@@ -450,8 +453,9 @@ profile, or on the host of their WebID.
 
 - **The receiver has no inbox.** The error is `NoInbox`. `SharingManager` ignores it, because the access is there. The library
   never makes an inbox for a different person.
-- **The own inbox refuses the read.** After a `401` or a `403`, the errors are `InboxUnauthorized` and `InboxForbidden`,
-  because something is wrong with the pod. After all other errors, the list is empty.
+- **The own inbox does not answer.** The functions that list messages then give a failure, and not an empty list. After a
+  `401` or a `403`, the errors are `InboxUnauthorized` and `InboxForbidden`, because something is wrong with the pod. The list
+  is empty when the user has no inbox, or when there is no message in it.
 - **Other people can write, but not read.** `ensureInbox` gives everybody the right to add a message (`acl:Append`), and not
   the right to read. It does this each time, and thus also corrects an inbox that a different app made.
 - **Nobody can read the profile of the sender.** Then there is no proof, and the library skips the message. It writes this to

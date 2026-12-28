@@ -45,7 +45,7 @@ contacts.books.create(webId, title = "Conference contacts", isPrivate = true)
 
 ## How it flows
 
-Each read of a data module starts like this:
+Each function of a data module starts like this:
 
 ```mermaid
 sequenceDiagram
@@ -55,56 +55,54 @@ sequenceDiagram
 
     Lib->>Pod: GET the WebID profile
     Pod-->>Lib: solid:privateTypeIndex / solid:publicTypeIndex
-    alt an index is advertised
+    alt the profile names an index
         Lib->>Pod: GET that index
         Pod-->>Lib: registrations for vcard:AddressBook
-        Note over Lib: follow the registration —<br/>wherever it points
-    else nothing advertised
-        Note over Lib: bootstrap one, register it,<br/>and link it from the profile
+        Note over Lib: go to the registered address,<br/>wherever it is
+    else no index, and the app reads
+        Note over Lib: the list is empty
+    else no index, and the app writes
+        Lib->>Pod: PUT a new index
+        Lib->>Pod: PATCH the profile: add the link
     end
 ```
 
-A pod without an index is normal: the first write makes one. When the library cannot read the index, a list is
-**empty**, and the call does not fail.
+A pod without an index is normal: the first write makes one. A read never writes anything to the pod.
 
 ## Errors you'll hit
 
 | What you see | Why | What to do |
 |---|---|---|
-| Empty lists on a pod that has data | the data was never registered, or the index is unreadable | nothing to fix in your app; the module follows registrations only |
-| Data written by your app is invisible to another Solid app | that app looks at a hard-coded path instead of the index | not fixable from here — the other app is not following the spec |
-| A book at an old path still resolving | discovery follows registrations, not paths | working as intended |
-| Something private turned up in someone else's view | it was created with `isPrivate = false` | recreate it privately; registration is not access, but it is disclosure |
+| The list is empty, but the pod has data | no app registered the data, or the user cannot read the index | the app that wrote the data must register it |
+| Another Solid app does not see the data of your app | the other app looks at a fixed path, and not into the index | nothing: the other app does not follow the specification |
+| An address book opens from an old path | the index has this path, and the library goes there | nothing: this is correct |
+| Other people can see that the user has a collection | your app made it with `isPrivate = false` | make a new one with `isPrivate = true` |
 
 ## Under the hood
 
-A Solid pod has no schema and no reserved paths. Nothing says where address books or tickets
-live, and two apps that guessed differently would each end up maintaining a private copy of the
-same data. The type index is the pod's answer: a document that maps RDF classes —
-`vcard:AddressBook`, `schema:Ticket` — to the resources holding their instances. Discovery
-therefore follows a *registration*, never a path: the library asks the index where data of a
-class is registered and goes wherever the answer points, so a pod that keeps its tickets
-somewhere unusual, or registered them through another app entirely, still resolves. A URI is an
-identity, not a directory convention.
+A Solid pod has no schema and no reserved paths. If two apps guess where the tickets are, each app makes its own
+copy of the same data. The type index prevents this. It connects a class of RDF, for example `vcard:AddressBook` or
+`schema:Ticket`, with the address of the data.
 
-Everything the library does to an index goes through one object, `TypeIndexResolver` in the module
-`resources`. The document model is in `core`, in the package `core.typeindex`. The
-[data modules](../project/adding-a-data-module.md) are its main customer: every collection bootstrap ends in a
-registration, and every collection lookup starts from one.
+The library thus follows a **registration**, and never a path. It also finds tickets that are at an unusual place, or
+that another app registered.
+
+All the code is in the object `TypeIndexResolver`, in the module `resources`. The classes for the document are in
+`core`, in the package `core.typeindex`. The [data modules](../project/adding-a-data-module.md) use it most: when a
+module makes a collection, the last step is a registration.
 
 <details class="info" markdown id="pod-shape">
 <summary>Pod shape</summary>
 
+A pod has two indexes, for different readers:
 
-A pod carries two indexes with different audiences:
-
-| Index | Document types | Profile link | Audience |
+| Index | Types of the document | Link in the profile | Who can read it |
 |---|---|---|---|
-| Private | `solid:TypeIndex`, `solid:UnlistedDocument` | `solid:privateTypeIndex` | The owner; access-controlled |
-| Public | `solid:TypeIndex`, `solid:ListedDocument` | `solid:publicTypeIndex` | Anyone; advertises what the pod holds |
+| Private | `solid:TypeIndex`, `solid:UnlistedDocument` | `solid:privateTypeIndex` | the owner |
+| Public | `solid:TypeIndex`, `solid:ListedDocument` | `solid:publicTypeIndex` | everybody |
 
-The links hang off the WebID subject. After a bootstrap, the profile document that
-`foaf:isPrimaryTopicOf` points at carries:
+The subject of the links is the WebID. The library writes them into the document that `foaf:isPrimaryTopicOf` names,
+or into the WebID document:
 
 ```turtle
 @prefix solid: <http://www.w3.org/ns/solid/terms#> .
@@ -115,9 +113,8 @@ The links hang off the WebID subject. After a bootstrap, the profile document th
     solid:publicTypeIndex  <https://alice.pod/settings/publicTypeIndex> .
 ```
 
-An index is a flat set of `solid:TypeRegistration` nodes, one per registration, each minted at
-`{indexUri}#{uuid}`. Both registration forms, as the library writes
-them today:
+An index is a list of `solid:TypeRegistration` nodes. The library gives each new one the address `{indexUri}#{uuid}`.
+There are two kinds:
 
 ```turtle
 @prefix solid: <http://www.w3.org/ns/solid/terms#> .
@@ -135,199 +132,151 @@ them today:
     solid:instanceContainer <https://alice.pod/solidshare/shares/> .
 ```
 
-`solid:instance` names one resource that *is* data of the class; `solid:instanceContainer` names
-a container whose members are. Both forms are live: data-module collections and contact books
-register as instances pointing at their index document, the sharing bookkeeping container registers as an instance container, and collections found under the older container form are still
-read and migrated in place without moving a resource — see
-[data modules](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision).
+- `solid:instance` names one resource. The address books and the ticket collections use it, with the address of their
+  list.
+- `solid:instanceContainer` names a container. Each resource in it is an instance. The list of the shares uses it.
 
-Index documents are created with content type `application/ld+json`; the Turtle above is the same graph as a reader sees it.
+The library writes a new index as `application/ld+json`. The Turtle above is the same graph.
 
-#### `settings/` is a default, not a rule
+#### The place of a new index
 
-Missing indexes are bootstrapped at `{storage}settings/privateTypeIndex` and
-`{storage}settings/publicTypeIndex` — the defaults baked into the profile setters of
-`WebId`. The storage address ends with one slash, whether the profile writes it or not. But
-resolution always reads the profile first, so a pod whose provider provisioned
-`…/settings/privateTypeIndex.ttl` — or any other location — is used exactly where its profile
-says. The default applies only to a pod that advertises no index at all.
+The library makes a new index at `{storage}settings/privateTypeIndex` or `{storage}settings/publicTypeIndex`. This is
+only a default for a pod without an index. The profile has priority: if it names `…/settings/privateTypeIndex.ttl` or a
+different place, the library goes there.
 
 </details>
 
 <details class="info" markdown id="public-surface">
 <summary>Public surface</summary>
 
+`TypeIndexResolver` has the annotation `@InternalSolidApi`, and this is a decision. Apps use the stores for contacts,
+tickets and shares, and the index is a tool below them. One object has all rules for a registration, thus no module can
+forget one of them.
 
-`TypeIndexResolver` has the annotation `@InternalSolidApi`, and that is a decision: apps talk to stores
-(contacts, tickets, sharing), and the index is the discovery plumbing beneath them. One object keeps the
-registration invariants — idempotence, compare-and-set — in one place instead of re-proven in every
-caller. The surface below is what the library's own modules use.
+#### `TypeIndexResolver`: the functions
 
-#### `TypeIndexResolver` — the verbs
-
-| Verb | What it does |
+| Function | What it does |
 |---|---|
-| `getPrivateTypeIndex(rm, webId)` | The private index document, resolved through the profile and bootstrapped if absent. |
+| `getPrivateTypeIndex(rm, webId)` | Reads the private index. It makes one when there is none. |
 | `getPublicTypeIndex(rm, webId)` | The same for the public index. |
-| `addInstance(rm, webId, forClass, instanceUri, isPrivate)` | Registers an instance in the chosen index; a no-op when already registered. |
-| `addInstanceContainer(rm, webId, forClass, containerUri, isPrivate)` | The container form of the same registration. |
-| `removeResource(rm, webId, resourceUri)` | Drops the registration pointing at the resource — private index first, public only if the private one had none. |
+| `instancesOf(rm, webId, forClass, isPrivate)` | Gives the registered addresses for a class. It only reads. |
+| `addInstance(rm, webId, forClass, instanceUri, isPrivate)` | Registers a resource. It does nothing when the index has this address. |
+| `addInstanceContainer(rm, webId, forClass, containerUri, isPrivate)` | The same for a container. |
+| `removeResource(rm, webId, resourceUri)` | Removes an address from the private index, or else from the public one. |
 
-Callers today: `PodCollections.registeredInstances` / `registeredContainers`,
-`EntityCollection.ensureIndex`, the contacts engine on book
-create and delete, `ContactsPodAccess`, and
-`SharingManagerHelper`.
+These parts of the library call them:
 
-#### `SettingTypeIndex` — the document model
+- `EntityCollection` and `readableInstances` in the module `datamodule`, for all data modules
+- the address books in `contacts`
+- the list of the shares in `sharing`
 
-`SettingTypeIndex` is the public, abstract in-memory index; `PrivateTypeIndex` and `PublicTypeIndex` differ only in
-the typing their `setTypes()` stamps — and they stamp it only when the document subject has no
-type triples yet, so reading an existing index never rewrites how it was typed.
+#### `SettingTypeIndex`: the document
 
-| Member | Behaviour |
+`SettingTypeIndex` is the public base class of `PrivateTypeIndex` and `PublicTypeIndex`. The two differ only in the types of
+a new document. A document that has types keeps them.
+
+| Member | What it does |
 |---|---|
-| `getInstances(forClass)` / `getInstanceContainers(forClass)` | All registered URIs of that form for the class. |
-| `addInstance` / `addInstanceContainer` | Mints `{index}#{uuid}` and adds the three registration triples. |
-| `containsResource(uri)` | True when the URI appears as *any* object — the resource is found regardless of the class it was registered under. |
-| `removeResource(uri)` | Removes the whole registration node: the `rdf:type`, `solid:forClass` and pointer triples go together. |
+| `getInstances(forClass)`, `getInstanceContainers(forClass)` | Give all registered addresses for a class. One registration can have more than one address. |
+| `addInstance`, `addInstanceContainer` | Add a registration. |
+| `containsResource(uri)` | Tells if a registration has this address, for any class. |
+| `removeResource(uri)` | Removes the address. A registration without an address goes away completely. |
 
 </details>
 
 <details class="info" markdown id="how-it-flows">
 <summary>How it flows</summary>
 
+#### Finding the index
 
-#### Resolving an advertised index
+The library looks for the link in these documents, and the first link counts:
 
-1. The WebID document is read and its `solid:privateTypeIndex` / `solid:publicTypeIndex` link
-   taken if present (`resolveTypeIndexUri`).
-2. Otherwise the extended profile is read — the first `foaf:isPrimaryTopicOf` document, or the
-   WebID document again when there is none — and the link taken from there.
-3. A found link ends resolution. The URI is used as-is, wherever it points.
+1. The WebID document.
+2. The first document that the profile names with `foaf:isPrimaryTopicOf`.
+3. For the private index: the preferences file, which the profile names with `pim:preferencesFile`. The specification wants
+   the link there, and SolidOS writes it there.
 
-One link is an exception. Releases up to 0.8.1 wrote `…//settings/privateTypeIndex` when the storage
-address ended with a slash. Some servers refuse each request to such an address. The resolver thus
-sends a `HEAD` to a link with two slashes in its path, and it replaces the link when the `HEAD` fails
-(`usableTypeIndex`).
+One link is an exception. Versions up to 0.8.1 wrote `…//settings/privateTypeIndex` when the address of the storage ended
+with a slash. Some servers refuse each request to such an address. The library thus sends a `HEAD` to a link with two slashes
+in its path. When the server answers that this document is not there or is closed, the library replaces the link.
 
-Only `foaf:isPrimaryTopicOf` is followed at this step. `rdfs:seeAlso` documents are consulted
-for storage discovery but not for index links.
+#### Making an index
 
-#### Bootstrapping when no index is advertised
+A function that writes makes a missing index:
 
-1. A storage root is resolved: the profile's first `pim:storage`, else
-   `StorageDiscovery.discover` — which also reads the primary-topic and `seeAlso` documents,
-   then walks up the URI hierarchy probing `HEAD` for a `pim:Storage` ancestor
-   (`resolveStorage`).
-2. The default URI is derived and set on the in-memory extended profile
-   (`WebId.setPrivateTypeIndex`).
-3. `ensureContainer` creates `settings/` bottom-up.
-4. The empty, typed index document is created. `CONFLICT` is swallowed: another client creating
-   it first is a success, and its document is what subsequent reads return (`createIfAbsent`).
-5. The link is written into the extended profile document with an N3 Patch of one triple — never a
-   full-document PUT, because the profile is shared real estate other apps write too. The
-   link comes last. An interrupted bootstrap thus leaves no link to a missing document.
+1. It finds the storage of the user: the first `pim:storage` in the profile or in a linked document. When there is none, it
+   takes the storage that holds the profile.
+2. It makes the container `settings/`.
+3. It makes the empty index. When another app was faster, the server answers `409`, and the library uses that index.
+4. It adds the link to the profile with a patch of one triple. A `PUT` of the complete profile could remove the change of
+   another app.
 
-Every verb resolves this way, including the plain getters — `getPrivateTypeIndex` on a virgin
-pod returns having left it with a linked, existing index.
+The link comes last. If the connection stops before, the profile has no link to a missing document.
 
-#### Registering and removing
+#### Changing an index
 
-Every mutation runs under `casUpdate`:
-read a fresh copy, apply the change in memory, write back under `If-Match` (falling back to
-`If-Unmodified-Since` when the server sends no ETag), and on 412 re-read and retry with backoff,
-up to four attempts. Two apps registering concurrently both land — the loser of the race retries
-on top of the winner's document instead of clobbering it.
+Each change uses `casUpdate`:
 
-Registration is idempotent by inspection, not by convention: when the URI is already registered
-the mutation returns `false` and `casUpdate` skips the write entirely,
-so re-running a bootstrap costs a read, never a write.
+1. It reads the index.
+2. It changes the document in the memory.
+3. It writes the document with `If-Match`. If the server gives no ETag, it uses `If-Unmodified-Since`.
+4. After a `412`, it starts again, with four attempts at most.
 
-`removeResource` tries the private index first and stops as soon as a registration was dropped
-there; only then does it touch the public one. An index the profile does not advertise
-is skipped rather than bootstrapped — `findTypeIndexUri` returns `null` — because
-creating an index in order to remove nothing from it would be pointless work on someone else's
-pod.
+Thus two apps can register at the same time, and no registration gets lost.
+
+A registration that is already there causes no write. `removeResource` looks into the private index first, and then into the
+public one. It never makes a missing index.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-
-- **No storage, no bootstrap.** When neither the profile nor discovery yields a `pim:storage`,
-  the resolver throws an `IllegalStateException` naming the WebID (`resolveStorage`)
-  rather than allocating an index at a guessed location — the same stance as `requireStorage` in
-  the data modules.
-- **Registration races are retried.** A 412 inside `casUpdate` re-reads and retries; after four
-  attempts the failure surfaces instead of looping forever.
-- **Bootstrap create races are tolerated narrowly.** Only `CONFLICT` is treated as "someone got
-  there first" (`createIfAbsent`). A server that reports the same race as `PRECONDITION_FAILED` surfaces
-  it — narrower than the collection-index create, which swallows both.
-- **A dangling link is not repaired**, except the double-slash link that is described above.
-  Bootstrap triggers on a missing *link*, not a missing document. When the profile advertises an index
-  that then 404s, every verb fails with `NOT_FOUND` rather than silently minting a replacement — a
-  replacement would not carry the registrations other apps believe exist.
-- **Failures are exceptions here.** Every hop calls `getOrThrow()`; the resolver has no
-  `SolidResult` surface of its own. The module engines that call it re-wrap at their own result
-  boundary (`solidCatching`).
+- **Without a storage, nothing is written.** When the library finds no storage, the function fails, and the message names the
+  WebID. The library does not guess a place.
+- **A pod that does not answer never leads to a new index.** The library makes one only when it knows that there is no link.
+  A `401` or a `5xx` for the profile or for the own preferences file stops the function.
+- **A link to a missing document stays.** The functions that write then fail with `NotFound`. A new index would not have the
+  registrations of the other apps. The only exception is the link with two slashes.
+- **For a list, an index that is missing or closed is empty.** `readableInstances` in `datamodule` does this. It gives each
+  other error to the caller.
+- **The functions throw.** `TypeIndexResolver` has no `SolidResult`. The data modules make one from the exception, with
+  `solidCatching`.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
-
-- **A new data module never touches the resolver.** It states its class in
-  `CollectionSpec.registeredTypeIri` and inherits registration and lookup from
-  the toolkit — see [data modules](../project/adding-a-data-module.md#adding-a-module).
-- **Public registration is one boolean.** Both add verbs take `isPrivate`; the contacts engine
-  passes it through from `createBook`, so an advertised, publicly
-  discoverable address book costs a flag, not a code path.
-- **A custom index location needs no hook.** Resolution reads the profile first and any existing
-  link wins, so pointing `solid:privateTypeIndex` somewhere else is honored automatically.
-- **Direct reads are open.** `SettingTypeIndex` and its subclasses are public in `core`, so an app with a
-  `SolidResourceManager` can read an index as a `PrivateTypeIndex` and query it.
+- **A new data module does not call the resolver.** It names its class in `CollectionSpec.registeredTypeIri`, and the engine
+  does the rest. See [Data modules](../project/adding-a-data-module.md#adding-a-module).
+- **A public collection is one parameter.** Give `isPrivate = false`.
+- **A different place for the index needs no code.** Write the link into the profile, and the library follows it.
+- **Your app can read an index.** `PrivateTypeIndex` and `PublicTypeIndex` are public classes in `core`. Read the document
+  with a `SolidResourceManager`.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-
-`TypeIndexResolverTest` pins the decisions. Its fixture, `VersionedIndexPod`, versions the index with ETags and exposes a
-`beforeUpdate` hook that injects a competing registration mid-flight, so the race is real rather
-than simulated. The pins: a registration racing another app's keeps both — the update carries
-`If-Match`, the 412 is retried, and the other app's registration survives; re-registering an
-already-registered instance writes nothing; removing an unregistered resource writes nothing;
-bootstrapping tolerates another app creating the index first (409 on create still yields the
-index); bootstrapping registers the profile link via exactly one PATCH targeting the profile
-document, with no full-document PUT; the index exists before that PATCH; and a double-slash link is
-replaced only when it leads nowhere.
-
-The toolkit-level behaviour on top — allocate under `datamodule/`, register, reuse, migrate the
-registration path — is pinned in `EntityCollectionTest` against
-`InMemoryPodResourceManager`, whose `inMemoryPod(…)` seeds both type indexes; see
-[data modules](../project/adding-a-data-module.md#tests).
+- `SettingTypeIndexTest`: the document, and registrations with more than one address.
+- `TypeIndexResolverTest`: two apps that register at the same time, the new index and its link, the preferences file, and the
+  link with two slashes.
+- `EntityCollectionTest`: the way of a data module from the profile to its list, with `InMemoryPodResourceManager`.
+- `SolidServerTest`: the same with a real server. See [Contributing](../project/contributing.md#against-a-real-server).
 
 </details>
 
 <details class="info" markdown id="specifications">
 <summary>Specifications</summary>
 
-
-- [Solid WebID Profile](https://solid.github.io/webid-profile/) — the
-  `solid:privateTypeIndex` / `solid:publicTypeIndex` links and the extended-profile documents
-  they may live in. The draft also allows the private link to live in the `pim:preferencesFile`;
-  the resolver reads the WebID document and its `foaf:isPrimaryTopicOf` extension only, so a
-  link kept solely in the preferences file is not found and a fresh index is bootstrapped beside
-  it. Named here so a reader can tell the omission from a decision: it is a decision, revisited
-  if a pod in the wild turns up that keeps the link nowhere else.
-- [Solid type index](https://github.com/solid/type-indexes) — `solid:TypeRegistration`,
-  `solid:forClass`, the `solid:instance` / `solid:instanceContainer` forms, and the
-  `solid:ListedDocument` / `solid:UnlistedDocument` split this page describes.
-- [Solid Protocol](https://solidproject.org/TR/protocol) — N3 Patch, which carries the
-  profile-link insert, and the conditional-request semantics `casUpdate` builds on.
-
+- [Solid type index](https://github.com/solid/type-indexes): `solid:TypeRegistration`, `solid:forClass`, `solid:instance`,
+  `solid:instanceContainer`, and the two kinds of documents. The specification wants the link of the private index in the
+  preferences file. The library reads it there, but it writes a new link into the profile. SolidOS also reads the profile
+  first, and other apps read only the profile.
+- [Solid WebID Profile](https://solid.github.io/webid-profile/): the profile, its extended documents, and the preferences
+  file.
+- [Solid Protocol](https://solidproject.org/TR/protocol): the N3 patch for the link, and the conditional requests.
 
 </details>

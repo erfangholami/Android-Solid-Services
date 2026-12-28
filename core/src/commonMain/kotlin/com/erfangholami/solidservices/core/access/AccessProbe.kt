@@ -14,9 +14,8 @@ import kotlin.jvm.JvmField
  * 401 blip, 5xx, or transport error), so a caller must not mistake it for [Denied]. Only
  * [Accessible] and [Denied] are authoritative answers.
  *
- * Lives in `shared` (and is a [CodecParcelable]) because the probe is offered by both the
- * in-process API and the IPC surface, and both must speak the same type. The one [CREATOR] on this
- * parent makes both variants.
+ * It is a [CodecParcelable] because the client library offers the same probe, and the answer goes from one
+ * app to another. The one [CREATOR] on this parent makes both variants.
  */
 public sealed interface AccessProbe : CodecParcelable {
 

@@ -21,12 +21,15 @@ import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.util.encodeIri
 import com.erfangholami.solidservices.core.vocab.DC
 import com.erfangholami.solidservices.core.vocab.PIM
+import com.erfangholami.solidservices.core.vocab.Solid
 import com.erfangholami.solidservices.core.vocab.XSD
 import com.erfangholami.solidservices.http.implementation.FreshReads
 import com.erfangholami.solidservices.notifications.NotificationTransport
 import com.erfangholami.solidservices.rdf.RdfQuad
 import com.erfangholami.solidservices.resources.SolidResourceManager
+import com.erfangholami.solidservices.resources.readProfile
 import com.erfangholami.solidservices.sharing.SharingManager
+import com.erfangholami.solidservices.sharing.model.CatalogEntry
 import com.erfangholami.solidservices.sharing.model.ShareNotificationType
 import com.erfangholami.solidservices.sharing.notifications.NotificationsManager
 import com.erfangholami.solidservices.tickets.SolidTicketsDataModule
@@ -324,6 +327,31 @@ class SolidServerTest {
     }
 
     @Test
+    fun `a person on a different device reads the catalog of the owner`() = onEachServer {
+        val server = SolidTestServer(url)
+        val carol = server.person("carol")
+        val carolsSharing = SharingManager.getInstance(SolidResourceManager.getInstance(server.accounts))
+        val sharing = SharingManager.getInstance(resources)
+        val trip = CatalogEntry("${alice.storage}trip.ttl", "Trip", null, null)
+        val notes = CatalogEntry("${alice.storage}notes.ttl", "Notes", null, null)
+        suspend fun carolSees() = withContext(FreshReads) { carolsSharing.getOwnerCatalog(carol.webId, alice.webId).getOrThrow() }
+        assertEquals(emptyList(), carolSees())
+
+        sharing.publishCatalogEntry(alice.webId, trip).getOrThrow()
+        sharing.publishCatalogEntry(alice.webId, notes).getOrThrow()
+        assertEquals(setOf(trip, notes), carolSees().toSet())
+
+        sharing.removeCatalogEntry(alice.webId, trip.resourceUri).getOrThrow()
+        assertEquals(listOf(notes), carolSees())
+
+        val ownPage = CatalogEntry("${carol.storage}page.ttl", "Page", null, null)
+        carolsSharing.publishCatalogEntry(carol.webId, ownPage).getOrThrow()
+        val profile = resources.readProfile(carol.webId).getOrThrow()
+        assertEquals(emptyList(), profile.getStorages(), "carol's profile does not name her storage")
+        assertEquals(listOf(ownPage), sharing.getOwnerCatalog(alice.webId, carol.webId).getOrThrow())
+    }
+
+    @Test
     fun `a contact comes back with every field`() = onEachServer {
         val module = SolidContactsDataModule.getInstance(resources)
         val contacts = module.contacts
@@ -346,6 +374,29 @@ class SolidServerTest {
         assertEquals(listOf(created.uri), contacts.list(alice.webId, book.uri).getOrThrow().contacts.map { it.uri })
         contacts.delete(alice.webId, book.uri, created.uri).getOrThrow()
         assertEquals(emptyList(), contacts.list(alice.webId, book.uri).getOrThrow().contacts.map { it.uri })
+    }
+
+    @Test
+    fun `an address book is found when only the preferences file names the type index`() = onEachServer {
+        val books = SolidContactsDataModule.getInstance(resources).books
+        val book = "${alice.storage}contacts/index.ttl#this"
+        val index = alice.put(
+            "settings/privateTypeIndex.ttl", "text/turtle",
+            """
+            @prefix solid: <http://www.w3.org/ns/solid/terms#> .
+            @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+            <> a solid:TypeIndex, solid:UnlistedDocument .
+            <#book> a solid:TypeRegistration ; solid:forClass vcard:AddressBook ; solid:instance <$book> .
+            """.trimIndent(),
+        )
+        val preferences = alice.put("settings/prefs.ttl", "text/turtle", "<${alice.webId}> <${Solid.PRIVATE_TYPE_INDEX}> <$index> .")
+        val link = N3Patch.build { insert(alice.webId, PIM.PREFERENCES_FILE, preferences) }
+        resources.patch(alice.webId, alice.webId, link).getOrThrow()
+
+        assertEquals(listOf(book), books.list(alice.webId).getOrThrow().privateAddressBookUris)
+        val second = books.create(alice.webId, "Friends").getOrThrow()
+        assertEquals(setOf(book, second.uri), books.list(alice.webId).getOrThrow().privateAddressBookUris.toSet())
+        assertEquals(null, resources.readProfile(alice.webId).getOrThrow().getPrivateTypeIndex(), "the profile stays as it is")
     }
 
     @Test

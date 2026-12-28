@@ -103,6 +103,7 @@ Build your app. Most apps are ready now. If not, look here:
     | `Solid.isHostInstalled` gives `false` for an old Solid Share | nothing: offer the install Intent, as before |
     | `AuthorizeWithSolid` gives a failure when there is no usable Solid Share | handle `SolidSignInResult.Failed`. Before, the start of the activity threw an exception. |
     | `client` does not bring Compose and AppAuth any more | add them to your own dependencies, if your code uses them |
+    | A list fails when the pod does not answer | handle the `SolidException`. Before, the lists of tickets, address books and messages were empty then. |
     | `Solid` is an `object` | in Java, write `Solid.INSTANCE` in place of `Solid.Companion` |
 
 === "Your app uses `api`"
@@ -120,6 +121,8 @@ Build your app. Most apps are ready now. If not, look here:
     | `StreamingResource` is an `AutoCloseable` | nothing, if you use it with `use { }` |
     | `SolidNonRDFResource.getCreatedTime` is gone | it was always empty |
     | A malformed address gives `SolidError.Malformed` | remove the `catch` for `IllegalArgumentException` |
+    | A list fails when the pod does not answer | handle the failure. Before, the lists of tickets, address books and messages were empty then. |
+    | `listContainer` sends one request | add `enrichWithHead = true`, if your code reads `headMetadata` of a member |
     | The errors of a sign-in have the class `OidcException` | change the filters of your crash reports, if they name `AuthorizationException` of AppAuth |
 
 === "Your app uses `host`"

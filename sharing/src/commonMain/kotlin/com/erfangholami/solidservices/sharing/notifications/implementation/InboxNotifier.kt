@@ -4,6 +4,7 @@ import com.erfangholami.solidservices.core.access.ShareMode
 import com.erfangholami.solidservices.core.http.HTTPAcceptType
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
+import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.util.IriUtils
 import com.erfangholami.solidservices.core.util.PlatformLog
 import com.erfangholami.solidservices.core.vocab.ACL
@@ -157,7 +158,7 @@ internal class InboxNotifier(
             is SolidResult.Failure -> {
                 val error = r.error
                 val status = error.httpStatus
-                if (advertised == null) {
+                if (advertised == null && error.isFinalAnswer) {
                     PlatformLog.info(
                         INBOX_NOTIFIER_LOG_TAG,
                         "$receiverWebId advertises no inbox and the conventional $inbox did not " +
