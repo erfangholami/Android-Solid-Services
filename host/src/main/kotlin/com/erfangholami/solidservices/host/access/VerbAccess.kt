@@ -30,15 +30,21 @@ public object VerbAccess {
      */
     public val WRITE: AccessLevel = AccessLevel.EDIT
 
-    /** Every sharing verb, on the resource it names or on the whole pod. */
+    /**
+     * Every sharing verb, on the resource it names or on the whole pod, and every verb on a document with
+     * access rules, for example `.acl`.
+     */
     public val SHARE: AccessLevel = AccessLevel.FULL
 
-    /** `listNotifications`, `listRequests`, `ensureInbox`, on the whole pod. */
+    /** `listNotifications`, `listRequests`, on the whole pod. */
     public val INBOX_READ: AccessLevel = AccessLevel.VIEW
 
     /** `deleteNotification`, `compactInbox`, on the whole pod. */
     public val INBOX_WRITE: AccessLevel = AccessLevel.EDIT
 
-    /** Every `send*` and `recordDecision*` verb, on the whole pod. */
+    /**
+     * Every `send*` and `recordDecision*` verb, on the whole pod, and `ensureInbox`, which changes the access
+     * rules of the inbox and of the document that names it.
+     */
     public val INBOX_SEND: AccessLevel = AccessLevel.FULL
 }

@@ -11,12 +11,12 @@ import com.erfangholami.solidservices.datamodule.implementation.EntityCollection
 import com.erfangholami.solidservices.datamodule.implementation.deleteOwnAttachment
 import com.erfangholami.solidservices.datamodule.implementation.deleteTolerant
 import com.erfangholami.solidservices.datamodule.implementation.extensionForContentType
+import com.erfangholami.solidservices.datamodule.implementation.isOwnAttachment
 import com.erfangholami.solidservices.datamodule.implementation.putAttachment
 import com.erfangholami.solidservices.datamodule.implementation.putBinary
 import com.erfangholami.solidservices.datamodule.implementation.readAttachment
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.implementation.casUpdate
-import com.erfangholami.solidservices.resources.implementation.pathInside
 import com.erfangholami.solidservices.resources.read
 import com.erfangholami.solidservices.tickets.TICKETS_DIRECTORY_SUFFIX
 import com.erfangholami.solidservices.tickets.TICKETS_INDEX_NAME
@@ -154,7 +154,7 @@ internal class SolidTicketsDataModuleHelper(
         val hasOwnContainer = collection.indexBeside(ownerWebId, documentUri) == null
         val existing = getTicket(ownerWebId, ticketUri)
         val artifactName = if (hasOwnContainer) "$holder$ARTIFACT_ROLE" else documentUri.withoutExtension()
-        val artifactUri = existing.getArtifactUri()?.takeIf { pathInside(holder, it) != null }
+        val artifactUri = existing.getArtifactUri()?.takeIf { isOwnAttachment(holder, it) }
             ?: "$artifactName${extensionForContentType(artifactContentType)}"
         putBinary(solidResourceManager, ownerWebId, artifactUri, artifactContentType, artifact)
         val storedImages = images

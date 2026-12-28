@@ -344,8 +344,11 @@ private class Place(storage: String?, container: String?, val rootSuffix: String
 
 private fun read(uri: String) = Requirement(VerbTarget.Resource(uri), VerbAccess.READ)
 
-private fun append(uri: String) = Requirement(VerbTarget.Resource(containerOf(uri)), VerbAccess.APPEND)
+private fun append(uri: String) = change(uri, VerbAccess.APPEND)
 
-private fun write(uri: String) = Requirement(VerbTarget.Resource(containerOf(uri)), VerbAccess.WRITE)
+private fun write(uri: String) = change(uri, VerbAccess.WRITE)
+
+private fun change(uri: String, level: AccessLevel) =
+    Requirement(VerbTarget.Resource(if (IriUtils.isAccessRules(uri)) uri else containerOf(uri)), level)
 
 private fun containerOf(uri: String): String = uri.substring(0, uri.lastIndexOf('/') + 1)

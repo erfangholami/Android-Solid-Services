@@ -9,20 +9,26 @@ import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.vocab.LDP
 import com.erfangholami.solidservices.host.access.AccessGuard
+import com.erfangholami.solidservices.host.access.ScopedAccessPolicy
 import com.erfangholami.solidservices.host.access.VerbTarget
 import com.erfangholami.solidservices.host.testing.ALICE
 import com.erfangholami.solidservices.host.testing.CALLER
 import com.erfangholami.solidservices.host.testing.CapturingCallback
 import com.erfangholami.solidservices.host.testing.CapturingListCallback
 import com.erfangholami.solidservices.host.testing.FakeHostSession
+import com.erfangholami.solidservices.host.testing.FakeModuleRoots
+import com.erfangholami.solidservices.host.testing.InMemoryGrantStore
 import com.erfangholami.solidservices.host.testing.Outcome
 import com.erfangholami.solidservices.host.testing.Recorder
 import com.erfangholami.solidservices.host.testing.RecordingPolicy
 import com.erfangholami.solidservices.host.testing.VerbTable
+import com.erfangholami.solidservices.host.testing.entry
+import com.erfangholami.solidservices.host.testing.grant
 import com.erfangholami.solidservices.host.testing.recording
 import com.erfangholami.solidservices.host.testing.verb
 import com.erfangholami.solidservices.ipc.ExceptionsErrorCode
 import com.erfangholami.solidservices.ipc.grant.AccessLevel
+import com.erfangholami.solidservices.ipc.grant.GrantTarget
 import com.erfangholami.solidservices.ipc.parcelable
 import com.erfangholami.solidservices.rdf.RdfQuad
 import com.erfangholami.solidservices.resources.SolidResourceManager
@@ -158,6 +164,33 @@ class ResourceBinderTest {
         val outcome = single { binder.getWebId(ALICE, it) }
 
         assertEquals(ExceptionsErrorCode.NULL_WEBID, (outcome as Outcome.Error).code)
+    }
+
+    @Test
+    fun `an app needs Full on a container to reach its access rules`() {
+        val rules = "$container.acl"
+
+        fun callsAt(level: AccessLevel): Map<String, Outcome> {
+            val grants = InMemoryGrantStore(listOf(grant(entry(GrantTarget.Resource(container), level))))
+            val scoped = AccessGuard(session, ScopedAccessPolicy(grants, FakeModuleRoots())) { CALLER }
+            val binder = ResourceBinder(resourceManager, session, scoped, scope, folder.root, Dispatchers.Default)
+            return mapOf(
+                "read" to single { binder.read(ALICE, rules, it) },
+                "write" to single { binder.putRaw(ALICE, rules, "text/turtle", byteArrayOf(), null, null, it) },
+                "write with an escape" to single { binder.patch(ALICE, "$container%2Eacl", "", it) },
+                "write as a query" to single { binder.patch(ALICE, "$container?ext=acr", "", it) },
+                "delete" to single { binder.deleteContainer(ALICE, rules, it) },
+                "copy to" to single { binder.copy(ALICE, file, rules, it) },
+                "move away" to single { binder.move(ALICE, rules, file, it) },
+                "rename to" to single { binder.rename(ALICE, file, ".acl", it) },
+            )
+        }
+
+        callsAt(AccessLevel.EDIT).forEach { (what, outcome) ->
+            assertEquals(what, ExceptionsErrorCode.NOT_PERMISSION, (outcome as? Outcome.Error)?.code)
+        }
+        assertEquals(emptyList<String>(), recorder.calls)
+        callsAt(AccessLevel.FULL).forEach { (what, outcome) -> assertTrue(what, outcome is Outcome.Result) }
     }
 
     @Test

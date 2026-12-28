@@ -104,6 +104,7 @@ Build your app. Most apps are ready now. If not, look here:
     | `AuthorizeWithSolid` gives a failure when there is no usable Solid Share | handle `SolidSignInResult.Failed`. Before, the start of the activity threw an exception. |
     | `client` does not bring Compose and AppAuth any more | add them to your own dependencies, if your code uses them |
     | A list fails when the pod does not answer | handle the `SolidException`. Before, the lists of tickets, address books and messages were empty then. |
+    | `ensureInbox`, and each call on a document with access rules (`.acl`, `.acr`), needs Full access | ask for this level, or remove the call. See [App access](../build/app-access.md). |
     | `Solid` is an `object` | in Java, write `Solid.INSTANCE` in place of `Solid.Companion` |
 
 === "Your app uses `api`"

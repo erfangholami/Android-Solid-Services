@@ -98,6 +98,23 @@ public object IriUtils {
         DOT_SEGMENT.containsMatchIn(Iri.parse(iri).path.filterNot { it.isISOControl() })
 
     /**
+     * Returns `true` when [iri] has the address of a document with access rules, an ACL or an ACR.
+     *
+     * Use this only to refuse such a document. To find the rules of a resource, a client must read the `Link`
+     * header of the resource. This function knows the addresses that the usual servers give: `.acl`, `.acr`
+     * or `._aux/acl` at the end of the path, and `ext=acl` or `ext=acr` in the query.
+     */
+    @InternalSolidApi
+    public fun isAccessRules(iri: String): Boolean {
+        val parts = Iri.parse(iri.filterNot { it.isISOControl() })
+        return ACCESS_RULES_PATH.containsMatchIn(withoutAsciiEscapes(parts.path)) ||
+            ACCESS_RULES_QUERY.containsMatchIn(withoutAsciiEscapes(parts.query.orEmpty()))
+    }
+
+    private fun withoutAsciiEscapes(text: String): String =
+        ESCAPED_ASCII.replace(text) { it.groupValues[1].toInt(radix = 16).toChar().toString() }
+
+    /**
      * Resolves [reference] against [base], returning the resolved IRI string.
      * Handles relative references such as `/path/to/resource`, as RFC 3986, section 5.2, describes.
      */
@@ -176,6 +193,12 @@ public object IriUtils {
     private val ESCAPED_SLASH = Regex("%2[Ff]")
 
     private val DOT_SEGMENT = Regex("""(?:^|[/\\]|%2F|%5C)(?:\.|%2E){1,2}(?:[/\\]|%2F|%5C|$)""", RegexOption.IGNORE_CASE)
+
+    private val ESCAPED_ASCII = Regex("%([0-7][0-9A-Fa-f])")
+
+    private val ACCESS_RULES_PATH = Regex("""\.(?:_aux/)?ac[lr]$""", RegexOption.IGNORE_CASE)
+
+    private val ACCESS_RULES_QUERY = Regex("""(?:^|[&;])ext=ac[lr](?:[&;]|$)""", RegexOption.IGNORE_CASE)
 
     private val SEGMENTS_THAT_END_A_CONTAINER = setOf("", ".", "..")
 

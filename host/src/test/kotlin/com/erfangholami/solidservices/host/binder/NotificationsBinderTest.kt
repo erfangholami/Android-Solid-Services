@@ -46,6 +46,7 @@ class NotificationsBinderTest {
 
     private val resource = "https://alice.pod/notes/"
     private val bob = "https://bob.pod/profile/card#me"
+    private val item = "https://alice.pod/inbox/n1"
     private val read = VerbTarget.Pod to AccessLevel.VIEW
     private val write = VerbTarget.Pod to AccessLevel.EDIT
     private val send = VerbTarget.Pod to AccessLevel.FULL
@@ -57,8 +58,10 @@ class NotificationsBinderTest {
     private val verbs = listOf(
         verb("listNotifications", read) { list { binder.listNotifications(ALICE, it) } },
         verb("listRequests", read) { list { binder.listRequests(ALICE, it) } },
-        verb("ensureInbox", read) { single { binder.ensureInbox(ALICE, it) } },
-        verb("deleteNotification", write) { single { binder.deleteNotification(ALICE, "https://alice.pod/inbox/n1", it) } },
+        verb("ensureInbox", send) { single { binder.ensureInbox(ALICE, it) } },
+        verb("deleteNotification", write, VerbTarget.Resource(item) to AccessLevel.EDIT) {
+            single { binder.deleteNotification(ALICE, item, it) }
+        },
         verb("compactInbox", write) { single { binder.compactInbox(ALICE, null, it) } },
         verb("sendOffer", send) { single { binder.sendOffer(ALICE, bob, resource, mode, null, null, it) } },
         verb("sendUndo", send) { single { binder.sendUndo(ALICE, bob, resource, it) } },

@@ -6,11 +6,15 @@ description: What your app asks the user for - a level on the complete pod, on f
 # App access
 
 This page is for an app that goes **through Solid Share**, with the module `client`. The user decides what
-such an app can do with the pod. Your app sends a request, the user approves it on the consent screen of
-Solid Share, and the user can reduce or remove the access later. Solid Share checks each call against it.
+such an app can do with the pod:
 
-An app that goes direct to the pod has no such limit: it holds the session itself, thus it can do all that
-the account can do.
+1. Your app sends a request.
+2. The user approves it on the consent screen of Solid Share, and can change it there.
+3. Solid Share checks each call of your app against this grant.
+4. The user can reduce or remove the access later.
+
+An app that goes direct to the pod has no such limit. It has the session itself, thus it can do all that the account
+can do.
 
 ```kotlin title="build.gradle.kts"
 dependencies {
@@ -21,9 +25,9 @@ dependencies {
 
 The types of a request and of a grant are in the package `com.erfangholami.solidservices.ipc.grant`.
 
-!!! tip "Ask for the least you need"
-    A request for the whole pod at Full access is easy to write and easy to refuse. A request for
-    one folder at Edit tells the user what your app is for.
+!!! tip "Ask for the least that you need"
+    Many users refuse a request for the complete pod with Full access. A request for one folder with Edit tells the user what
+    your app is for.
 
 ## The four levels
 
@@ -32,20 +36,19 @@ Each level includes the one before it.
 | Level | What it allows |
 |---|---|
 | **View** | Read a resource, list a container, read a data module |
-| **Add** | Create new members inside a container, without touching what is there |
+| **Add** | Make new resources in a container, and change nothing that is already there |
 | **Edit** | Write, replace, patch and delete |
-| **Full access** | Everything Edit allows, plus sharing the resource with other people and sending from the inbox |
+| **Full access** | All that Edit allows, and also: share with other people, change the access rules, and send messages as the user |
 
-`Add` exists because it is the level an upload feature needs. A photo picker that only ever adds
-files to one folder never needs to be able to change or delete what is already in it.
+`Add` is the level for an upload. An app that only puts photos into one folder does not need the right to change or delete
+the photos that are already there.
 
 ## The three targets
 
-A grant is a set of entries, and each entry is a target at a level. Your request names targets the
-same way, except that paths are relative to the account's storage — your app does not know the pod
-root until after the user picks the account.
+A grant is a list of entries. Each entry is a target with a level. Your request names its targets in the same way, but its
+paths start at the storage of the account. Your app cannot know the address of the pod before the user selects the account.
 
-=== "Whole pod"
+=== "The complete pod"
 
     ```kotlin
     AccessRequest(
@@ -54,8 +57,8 @@ root until after the user picks the account.
     )
     ```
 
-    Everything in the account's storage. This is the default when you pass no request, and it is
-    what a file manager or a backup tool genuinely needs.
+    All that the account can reach. This is the default when your app sends no request. A file manager or a backup app
+    needs it.
 
 === "A folder or a file"
 
@@ -66,8 +69,8 @@ root until after the user picks the account.
     )
     ```
 
-    Storage-relative, resolved against whichever account the user picks. A path that ends in `/`
-    is a container and covers everything under it; one that does not is a single resource.
+    Solid Share adds the path to the storage of the account that the user selects. A path with a `/` at the end is a folder
+    with all that is in it. A path without it is one resource.
 
 === "A data module"
 
@@ -78,13 +81,12 @@ root until after the user picks the account.
     )
     ```
 
-    Contacts or tickets, wherever the pod keeps them. The host resolves the module's containers
-    from the type index, so a grant follows the data if it moves.
+    The contacts or the tickets, at each place where the pod has them. Solid Share finds these places in the type index, thus
+    the grant is still correct when the data moves.
 
 ## Asking for it
 
-The request travels with the sign-in contract, so the user sees it while they are choosing the
-account:
+The request is a part of the sign-in. The user sees it when they select the account:
 
 ```kotlin
 private val authorize = registerForActivityResult(
@@ -104,96 +106,100 @@ private val authorize = registerForActivityResult(
 }
 ```
 
-1. One sentence, shown under the request. Say what the app does with the data, not that it needs
+1. One sentence that the user sees below the request. Tell what your app does with the data, and not that it needs a
    permission.
-2. What the user approved, which may be narrower or wider than what you asked for. Read it rather
-   than assuming.
+2. What the user approved. It can be less or more than your request, thus read it.
 
 Without a request, your app asks for the complete pod at the level Edit. This is correct only for an app
 that really works in the complete pod.
 
 ## Reading the grant back
 
-The grant is live: the user can narrow it in Solid Share at any time, so read it rather than
-remembering what you asked for.
+The user can change the grant in Solid Share at each time. Thus read the grant again, and do not remember your request.
 
 ```kotlin
 val account = Solid.getSignInClient(context).getAccount(webId) ?: return startSignIn()
 val grant = account.grant
 
-grant.podLevel()                            // the level on the whole pod, or null
+grant.podLevel()                            // the level on the complete pod, or null
 grant.levelOnModule(DataModuleId.CONTACTS)  // the level on a data module, or null
 
 grant.levelOn("https://alice.pod.example/notes/") { emptyList() }   // (1)!
 ```
 
-1. The level on one resource, or `null`. The second argument answers where a data module lives
-   on the pod, which only the host knows — pass `{ emptyList() }` from an app and the answer
-   covers pod and resource entries, which is what an app's own check is about.
+1. The level on one resource, or `null`. The second argument gives the containers of a data module, and only the host knows
+   them. With `{ emptyList() }`, the answer comes from the entries for the pod and for resources.
 
-Use it to hide what the app cannot do, rather than letting the call fail. A feature that needs
-Full access is better greyed out with an explanation than shown and refused.
+Use the grant to hide what your app cannot do. For a feature that needs Full access, show the reason, and do not let the call
+fail.
 
 ## What each verb needs
 
-The check runs in the host, on every verb of every service.
+Solid Share checks each call. The names in these tables are the names of the functions in `client`.
 
 === "Resources"
 
-    | Verb | Needs |
+    | Function | Level |
     |---|---|
     | `read`, `readStream`, `head`, `exists`, `listContainer`, `readContainer`, `probeAccess` | **View** on the resource |
     | `createInContainer`, `post` | **Add** on the container |
-    | `create`, `update`, `patch`, `putRaw`, `writeStream`, `delete`, `deleteContainer`, `ensureContainer`, `rename` | **Edit** on the resource |
-    | `copy` | **View** on the source and **Edit** on the destination |
-    | `move` | **Edit** on both |
-    | `readPublic`, `headPublic` | nothing — these are unauthenticated reads |
-    | `getWebId` | **View** on anything the app holds |
+    | `create`, `update`, `patch`, `patchRaw`, `putRaw`, `writeStream`, `delete`, `deleteContainer`, `ensureContainer` | **Edit** on the resource |
+    | `rename` | **Edit** on the old and on the new address |
+    | `copy` | **View** on the source, and **Edit** on the destination |
+    | `move` | **Edit** on the source and on the destination |
+    | each function, on a document with access rules | **Full access** on this document |
+    | `getWebId` | **View** on one or more targets |
+    | `readPublic`, `headPublic` | nothing, because these calls have no credentials |
+
+    A document with access rules decides who can reach the data. Its address has `.acl` or `.acr` at the end, or `?ext=acl` or
+    `?ext=acr`.
 
 === "Contacts & tickets"
 
-    | Verb | Needs |
+    | Function | Level |
     |---|---|
-    | `list`, `get`, `findByWebId`, `getPhoto`, `getTicket`, `getTicketArtifact` | **View** on the module |
-    | `create`, `createTicket` | **Add** on the module |
+    | `list`, `get`, `getPhoto`, `findByWebId`, `listTickets`, `getTicket`, `getTicketArtifact` | **View** on the module |
+    | `create`, `ensureDefault`, `ensureContainer`, `createTicket` | **Add** on the module |
     | `update`, `rename`, `delete`, `setPhoto`, `removePhoto`, `addMember`, `removeMember`, `updateTicket`, `deleteTicket`, `putTicketArtifact` | **Edit** on the module |
 
-    A grant on a module covers the containers of the module, and nothing else. Thus the host also checks
-    each address in the call: a read needs the level on the address, and a change needs it on the
-    container of the address. For a photo in another place, ask for that resource too.
+    A grant on a module covers the containers of the module, and nothing else. Thus Solid Share also checks each address in the
+    call:
 
-    A verb that names a container explicitly is checked against that container instead of the module.
+    - A read needs the level on the address.
+    - A change needs the level on the container of the address.
+    - For a photo in another place, your app also needs a grant on that resource.
+
+    When your app gives a `container` for a new address book or a new ticket, the check is only on this container.
 
 === "Sharing"
 
-    | Verb | Needs |
+    | Function | Level |
     |---|---|
-    | `createShare`, `updateShare`, `revokeShare`, `makePrivate`, `repairOwnerControl`, `purgeGivenShares` | **Full access** on the resource |
-    | the given / received indexes, the catalogue, `getAccessGrants`, `acceptShareRequest`, `rejectShareRequest` | **Full access** on the whole pod |
+    | `createShare`, `updateShare`, `revokeShare`, `makePrivate`, `repairOwnerControl`, `getGivenSharesForResource`, `purgeGivenShares`, `acceptShareRequest`, `rejectShareRequest`, `publishCatalogEntry`, `removeCatalogEntry` | **Full access** on the resource |
+    | the lists of given and received shares, `getAccessGrants`, `getOwnerCatalog` | **Full access** on the complete pod |
 
-    Sharing hands access to somebody else, which is why nothing below Full access reaches it.
+    A share gives access to another person. Thus no lower level is sufficient.
 
 === "Notifications"
 
-    | Verb | Needs |
+    | Function | Level |
     |---|---|
-    | `listNotifications`, `listRequests`, `ensureInbox` | **View** on the whole pod |
-    | `deleteNotification`, `compactInbox` | **Edit** on the whole pod |
-    | `sendOffer`, `sendUpdate`, `sendUndo`, `sendRequest`, `sendAccept`, `sendReject`, `recordDecisionGranted`, `recordDecisionRejected` | **Full access** on the whole pod |
+    | `listNotifications`, `listRequests` | **View** on the complete pod |
+    | `deleteNotification`, `compactInbox` | **Edit** on the complete pod |
+    | `sendOffer`, `sendUpdate`, `sendUndo`, `sendRequest`, `sendAccept`, `sendReject`, `recordDecisionGranted`, `recordDecisionRejected`, `ensureInbox` | **Full access** on the complete pod |
 
-    The inbox belongs to the account rather than to any one resource, so these are pod-level
-    checks. Sending speaks as the user, which is why it needs Full access.
+    The inbox belongs to the account and not to one resource, thus these checks are on the complete pod. A message goes out in
+    the name of the user, and `ensureInbox` changes the access rules of the inbox. This is why they need Full access.
 
 ## When a call is outside the grant
 
-It fails with `NotPermissionException`, and the message names what the app holds and what the call
-needed:
+It fails with a `NotPermissionException`. The message tells what your app has, and what the call needs:
 
 ```
 Granted VIEW on https://alice.pod.example/notes/; this call needs EDIT.
 ```
 
-Treat it as "ask again", not as an error to report:
+This is not a problem to report. Ask the user again:
 
 ```kotlin
 try {
@@ -203,39 +209,35 @@ try {
 }
 ```
 
-Launching `AuthorizeWithSolid` again with a wider request is the supported way to widen a grant.
-The user sees what they already approved and what is now being asked for.
+To get more access, launch `AuthorizeWithSolid` again with a larger request. The user sees the new request, and decides again.
 
 ## Revoking
 
-Either side can end it.
+Both sides can end the access:
 
-- **The user**, from the Apps tab in Solid Share. They can narrow a grant there too, one entry at
-  a time.
-- **Your app**, with `signIn.disconnectFromSolid(webId)`. It revokes your app's own grant and
-  nothing else; the user stays signed in, and their other apps are untouched.
+- **The user**, in the tab Apps of Solid Share. The user can also change the level there, or remove one target.
+- **Your app**, with `signIn.disconnectFromSolid(webId)`. This removes only the grant of your app. The user stays signed in,
+  and the other apps keep their access.
 
-Revocation takes effect on the next call. Nothing is cached in your process, so there is no window
-in which a revoked app still works.
+The end is effective with the next call. A call that already runs comes to its end.
 
 ## Where a grant lives
 
-On the device, in the host app, and nowhere else. A grant is not written to the pod.
+A grant is on the device, in Solid Share, and it is not on the pod. Thus it does not go to a second device. A user with a phone
+and a tablet approves your app on both.
 
-That has one consequence you must design for: a grant does not follow the user to a second device.
-The same person, with the same WebID, on a tablet as well as a phone, approves your app on each of
-them. Treat "no grant yet" as a normal first-run state on every device, not as an error — check
-with `signIn.getAccount(webId)?.grant` and launch `AuthorizeWithSolid` when it is `null`.
+It is normal that there is no grant yet, and it is not an error. Check it with `signIn.getAccount(webId)?.grant`. When it is
+`null`, launch `AuthorizeWithSolid`.
 
-Keeping grants off the pod is deliberate. A grant describes one app on one device, it is worth
-nothing to another device, and writing it to the pod would publish the list of apps a person uses
-to anyone who can read that container.
+There are two reasons not to write a grant to the pod:
+
+- It is for one app on one device, and another device cannot use it.
+- Each person who can read the container could see which apps the user has.
 
 ## How the host names your app
 
-The Apps tab shows your app's label and icon, and it reads both from `PackageManager` each time it
-draws the row. Nothing is copied at approval time, so an app that changes its name or icon in an
-update shows the new one straight away.
+Solid Share shows the name and the icon of your app in its list. It reads them from Android each time. After an update of your
+app, the list thus shows the new name and the new icon.
 
 Since Android 11, an app does not see the other apps on the phone. `client` solves this for both sides, and
 you add nothing to your manifest:

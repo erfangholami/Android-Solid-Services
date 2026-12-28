@@ -10,6 +10,7 @@ import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.result.getOrNullIfMissing
 import com.erfangholami.solidservices.core.result.isFinalAnswer
 import com.erfangholami.solidservices.core.result.solidCatching
+import com.erfangholami.solidservices.core.util.IriUtils
 import com.erfangholami.solidservices.core.vocab.LDP
 import com.erfangholami.solidservices.core.vocab.RDF
 import com.erfangholami.solidservices.resources.SolidResourceManager
@@ -187,10 +188,19 @@ public suspend fun readAttachment(
 }
 
 /**
- * Deletes [attachment] when it lies in [container], the container of its entity.
+ * Says whether [attachment] is a file of the entity in [container]. Only such a file can be replaced or
+ * deleted together with the entity.
  *
  * A document can name each address as its photo or its artifact. An address outside the container is not
- * a part of the entity, thus the library only removes the link and leaves the resource.
+ * a part of the entity, and a document with access rules is never an attachment.
+ */
+@InternalSolidApi
+public fun isOwnAttachment(container: String, attachment: String): Boolean =
+    pathInside(container, attachment) != null && !IriUtils.isAccessRules(attachment)
+
+/**
+ * Deletes [attachment] when it [is a file of the entity][isOwnAttachment] in [container]. The library leaves
+ * each other resource as it is.
  */
 @InternalSolidApi
 public suspend fun deleteOwnAttachment(
@@ -199,7 +209,7 @@ public suspend fun deleteOwnAttachment(
     container: String,
     attachment: String,
 ) {
-    if (pathInside(container, attachment) != null) deleteTolerant(resourceManager, ownerWebId, attachment)
+    if (isOwnAttachment(container, attachment)) deleteTolerant(resourceManager, ownerWebId, attachment)
 }
 
 /** Deletes [uri], treating "already gone" as success — deletion is idempotent by intent. */

@@ -1,6 +1,7 @@
 package com.erfangholami.solidservices.host.binder
 
 import com.erfangholami.solidservices.host.access.AccessGuard
+import com.erfangholami.solidservices.host.access.Requirement
 import com.erfangholami.solidservices.host.access.VerbAccess
 import com.erfangholami.solidservices.host.access.VerbTarget
 import com.erfangholami.solidservices.host.dispatch.dispatchAcknowledged
@@ -19,8 +20,9 @@ import kotlinx.coroutines.Dispatchers
 /**
  * The `ISolidNotificationsService` binder. The inbox belongs to the account, so every verb is
  * checked on the whole pod: reads at [VerbAccess.INBOX_READ], deletions at
- * [VerbAccess.INBOX_WRITE], and anything that speaks to another inbox as the user, or records
- * a decision, at [VerbAccess.INBOX_SEND]. The acting account is the first WebID each verb takes.
+ * [VerbAccess.INBOX_WRITE], and anything that speaks to another inbox as the user, records a
+ * decision, or changes who can reach the inbox, at [VerbAccess.INBOX_SEND]. The acting account is
+ * the first WebID each verb takes.
  */
 public class NotificationsBinder(
     private val notificationsManager: NotificationsManager,
@@ -110,13 +112,18 @@ public class NotificationsBinder(
     }
 
     override fun ensureInbox(webId: String, callback: ISolidParcelableCallback) {
-        scope.dispatchString(dispatcher, callback, inboxRead(webId)) {
+        scope.dispatchString(dispatcher, callback, inboxSend(webId)) {
             notificationsManager.ensureInbox(webId)
         }
     }
 
     override fun deleteNotification(webId: String, notificationUri: String, callback: ISolidParcelableCallback) {
-        scope.dispatchBoolean(dispatcher, callback, inboxWrite(webId)) {
+        val gate = guard.gate(
+            webId,
+            Requirement(VerbTarget.Pod, VerbAccess.INBOX_WRITE),
+            Requirement(VerbTarget.Resource(notificationUri), VerbAccess.INBOX_WRITE),
+        )
+        scope.dispatchBoolean(dispatcher, callback, gate) {
             notificationsManager.deleteNotification(webId, notificationUri)
         }
     }

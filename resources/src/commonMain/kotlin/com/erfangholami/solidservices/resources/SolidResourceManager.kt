@@ -219,6 +219,9 @@ public interface SolidResourceManager {
      * container cannot go into itself, and a member that is not inside the container is not copied: both
      * give a [SolidError.Malformed] failure. A copy to the same address changes nothing.
      *
+     * The access rules stay with the source. The copy has the rules that its new container gives, also when
+     * the server lists the documents with the rules as members.
+     *
      * @return [SolidResult.Success] with the address of the copy on a fully-copied tree, or the first
      *   [SolidResult.Failure] encountered (a partially-copied tree may remain — the copy is not
      *   transactional).
@@ -599,6 +602,7 @@ public interface SolidResourceManager {
         }
         ensureContainer(webId, destination).onFailure { return SolidResult.Failure(it) }
         val children = listContainer(webId, source).getOrElse { return SolidResult.Failure(it) }
+            .filterNot { IriUtils.isAccessRules(it.identifier) }
         val results = coroutineScope {
             children.chunked(CONTAINER_FANOUT_LIMIT).flatMap { batch ->
                 batch.map { child ->

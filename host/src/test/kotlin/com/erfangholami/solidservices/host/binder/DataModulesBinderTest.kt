@@ -270,6 +270,35 @@ class DataModulesBinderTest {
     }
 
     @Test
+    fun `an app with Edit on a module cannot name the access rules of the module`() {
+        val moduleRoots = FakeModuleRoots(mapOf(DataModuleId.CONTACTS to listOf(bookContainer), DataModuleId.TICKETS to listOf(ticketContainer)))
+        val grants = InMemoryGrantStore(
+            listOf(
+                grant(
+                    entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.EDIT),
+                    entry(GrantTarget.Module(DataModuleId.TICKETS), AccessLevel.EDIT),
+                ),
+            ),
+        )
+        val guarded = AccessGuard(session, ScopedAccessPolicy(grants, moduleRoots)) { CALLER }
+        val scoped = DataModulesBinder(contactsModule, ticketsModule, guarded, moduleRoots, scope, Dispatchers.Default)
+        val books = scoped.contactsDataModuleInterface
+        val wallet = scoped.ticketsDataModuleInterface
+        val calls = mapOf<String, (CapturingCallback) -> Unit>(
+            "read" to { books.getContactPhoto(ALICE, "$contactContainer.acl", it) },
+            "delete as a contact" to { books.deleteContact(ALICE, book, "$contactContainer.acl", it) },
+            "delete as a ticket" to { wallet.deleteTicket(ALICE, "$ticketContainer.acl", it) },
+            "write as a ticket" to { wallet.updateTicket(ALICE, "$ticketContainer?ext=acr", NewTicket(title = "Concert"), it) },
+            "add to them" to { books.createContact(ALICE, book, data, mutableListOf("$groupContainer.acl"), it) },
+        )
+
+        calls.forEach { (what, call) ->
+            assertEquals(what, ExceptionsErrorCode.NOT_PERMISSION, (single(call) as? Outcome.Error)?.code)
+        }
+        assertEquals(emptyList<String>(), recorder.calls)
+    }
+
+    @Test
     fun `a pod that does not answer gives its own error and not a refusal`() {
         val unreachable = object : ModuleRootResolver {
             override suspend fun rootContainers(moduleId: String, webId: String): List<String> =

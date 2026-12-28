@@ -303,6 +303,20 @@ class ContainerVerbsTest {
     }
 
     @Test
+    fun `the access rules in the list of a container are not copied`() {
+        val pod = FsPod().apply {
+            putContainer("https://alice.pod/c/")
+            putFile("https://alice.pod/c/a.txt", "a")
+            putFile("https://alice.pod/c/a.txt.acl", "rules of a.txt")
+            putFile("https://alice.pod/c/.acl", "rules of c")
+        }
+
+        runBlocking { pod.copy(webId, "https://alice.pod/c/", "https://alice.pod/d/") }.getOrThrow()
+
+        assertEquals(listOf("https://alice.pod/d/a.txt"), pod.files.keys.filter { it.startsWith("https://alice.pod/d/") })
+    }
+
+    @Test
     fun `listContainer sends no HEAD to a member outside the container`() {
         val container = "https://alice.pod/c/"
         val pod = FsPod().apply {

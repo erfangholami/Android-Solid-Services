@@ -66,6 +66,16 @@ class AccessGuardTest {
     }
 
     @Test
+    fun `each verb on a document with access rules needs Full`() = runBlocking {
+        val guard = AccessGuard(session, policy) { CALLER }
+        val rules = VerbTarget.Resource("https://alice.pod/notes/.acl")
+
+        guard.check(CALLER, ALICE, Requirement(rules, AccessLevel.VIEW), Requirement(rules, AccessLevel.EDIT))
+
+        assertEquals(List(2) { rules to AccessLevel.FULL }, policy.checks.map { it.target to it.level })
+    }
+
+    @Test
     fun `the session is awaited before anything else is answered`() = runBlocking {
         val guard = AccessGuard(session, policy) { CALLER }
 

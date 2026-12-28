@@ -356,6 +356,18 @@ class TicketEngineTest {
         assertEquals(setOf(artifact), fake.rawPuts.keys)
     }
 
+    @Test
+    fun `putArtifact does not write to the access rules of the ticket`() = runBlocking<Unit> {
+        val created = engine.create(webId, NewTicket(title = "Concert"), storage).getOrThrow()
+        val container = created.uri.removeSuffix("ticket#this")
+        (fake.store[created.uri] as TicketRDF).setArtifactUri("$container.acl")
+
+        val refreshed = engine.putArtifact(webId, created.uri, byteArrayOf(9), "application/pdf").getOrThrow()
+
+        assertEquals("${container}artifact.pdf", refreshed.artifactUri)
+        assertEquals(setOf("${container}artifact.pdf"), fake.rawPuts.keys)
+    }
+
     private fun putBesideIndex(collection: String, document: String, artifact: String? = null): String {
         val uri = "$collection$document#this"
         fake.put(

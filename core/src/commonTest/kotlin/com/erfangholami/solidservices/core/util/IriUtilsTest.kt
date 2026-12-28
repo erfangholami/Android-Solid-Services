@@ -132,6 +132,42 @@ class IriUtilsTest {
     }
 
     @Test
+    fun `the address of a document with access rules is known`() {
+        listOf(
+            "https://alice.pod/notes/.acl",
+            "https://alice.pod/notes/a.txt.acl",
+            "https://alice.pod/notes/.acr",
+            "https://alice.pod/notes/.meta.acl",
+            "https://alice.pod/notes/.ACL",
+            "https://alice.pod/notes/%2Eacl",
+            "https://alice.pod/notes/.%61%63%6c",
+            "https://alice.pod/%zz/%2Eacl",
+            "https://alice.pod/notes/.a\tcl",
+            "https://alice.pod/notes/.acl#owner",
+            "https://alice.pod/notes/.acl?x=1",
+            "https://alice.pod/notes/._aux/acl",
+            "https://alice.pod/notes/?ext=acr",
+            "https://alice.pod/notes/a.txt?ext=acl",
+            "https://alice.pod/notes/a.txt?v=2&ext=%61cr&w=3",
+        ).forEach { assertTrue(IriUtils.isAccessRules(it), it) }
+    }
+
+    @Test
+    fun `another address is not the address of access rules`() {
+        listOf(
+            "https://alice.pod/notes/",
+            "https://alice.pod/notes/acl",
+            "https://alice.pod/notes/oracle",
+            "https://alice.pod/notes/a.acls",
+            "https://alice.pod/notes/a.acl.txt",
+            "https://alice.pod/notes/x.acl/a.txt",
+            "https://alice.pod/notes/a.txt#x.acl",
+            "https://alice.pod/notes/a.txt?ext=txt",
+            "https://alice.pod/notes/a.txt?next=acl",
+        ).forEach { assertFalse(IriUtils.isAccessRules(it), it) }
+    }
+
+    @Test
     fun `an IRI in angle brackets cannot leave them`() {
         assertEquals("https://alice.pod/a\\u003Eb\\u0020c", IriUtils.escapeIri("https://alice.pod/a>b c"))
         assertEquals("https://alice.pod/é", IriUtils.escapeIri("https://alice.pod/é"))

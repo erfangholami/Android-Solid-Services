@@ -141,13 +141,14 @@ These names are on the phones of users, or go from one app to another app:
 
 ## Key technical details
 
-- **App grants.** `host` checks each call against the `AppGrant` of the caller: pairs of a target (the pod, a resource with
-  all below it, or a data module) and a level (`VIEW < ADD < EDIT < FULL`). A target never covers an address with `.` or
-  `..` segments, because the HTTP client removes them after the check. A call with two addresses (`rename`, `copy`,
-  `move`) needs a grant for both. A refusal is `NOT_PERMISSION`. `VerbAccess` and the tests of the binders are the source
-  of truth, and `docs/build/app-access.md` describes it.
-- **`client` and the host.** `client` binds by the intent actions in `SolidHostContract`, only in the package of Solid
-  Share, and it checks the signing key of this package. A missing host gives `SolidAppNotFoundException`, and an old one
+- **App grants.** `host` checks each call against the `AppGrant` of the caller. A grant has pairs of a target and a level.
+  The targets are the pod, a resource with all below it, and a data module. The levels are `VIEW < ADD < EDIT < FULL`. A
+  target never covers an address with `.` or `..` segments, because the HTTP client removes them after the check. A call
+  with two addresses (`rename`, `copy`, `move`) needs a grant for both. Each call on a document with access rules
+  (`IriUtils.isAccessRules`, for example `.acl`) needs `FULL`. A refusal is `NOT_PERMISSION`. `VerbAccess` and the tests of
+  the binders are the source of truth, and `docs/build/app-access.md` describes it.
+- **`client` and the host.** `client` binds by the intent actions in `SolidHostContract`, and only in the package of Solid
+  Share. It checks the signing key of this package. A missing host gives `SolidAppNotFoundException`, and an old one
   `SolidAppOutdatedException`.
 - **Sign-in.** All steps are common code in `auth`: `SignIn`, `OidcClient`, `IdTokenVerifier`, `TokenRefreshCoordinator`.
   AppAuth only opens the browser on Android. The DPoP algorithm is ES256 first, and RS before PS. Nonces are per origin,

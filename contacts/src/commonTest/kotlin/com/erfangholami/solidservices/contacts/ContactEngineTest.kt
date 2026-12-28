@@ -122,6 +122,18 @@ class ContactEngineTest {
     }
 
     @Test
+    fun `a contact that names access rules as its picture loses only the link`() = runBlocking<Unit> {
+        val created = createJane()
+        val rules = "${created.uri.substringBeforeLast('/')}/.acl"
+        (fake.store[created.uri] as ContactRDF).setPhoto(rules)
+
+        val withoutPhoto = contactEngine.removePhoto(webId, created.uri).getOrThrow()
+
+        assertNull(withoutPhoto.photoUri)
+        assertEquals(emptyList(), fake.deletedUris)
+    }
+
+    @Test
     fun `the photo of a contact with another document name goes beside the document`() = runBlocking<Unit> {
         val contactUri = "${bookContainer}Person/p1/card.ttl#me"
         fake.put(ContactRDF(contactUri).apply { setContactData(contactData { fullName = "Jane" }) })

@@ -61,6 +61,10 @@ the pod, and an app with `resources` does not get contacts, tickets or sharing.
   user and to a second person. The library did not show this person, and `makePrivate` kept the rule.
 - **`removeCatalogEntry` tells when an entry stays public.** Before, it reported success when the library could
   not read the catalog, for example without a network. Each person could still read the entry.
+- **An app with the level Edit can no longer change access rules.** Through Solid Share, an app with Edit on a
+  folder could write the document with the rules of this folder, for example `.acl`. It could thus open the folder
+  for other people. `host` now needs Full access for each call on such a document. An attachment of a ticket or a
+  contact is also never such a document.
 
 Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 
@@ -88,6 +92,8 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 - **A list fails when the pod does not answer.** Before, the lists of tickets, address books and messages were
   empty then, and `findByWebId` found nobody. An app with a copy of the data could thus delete this copy. An empty
   list now means that there is nothing that the user can read.
+- **`ensureInbox` of `client` needs Full access on the pod.** Before, View was sufficient, but the function changes
+  the access rules of the inbox. A read of a document with access rules also needs Full access now.
 - **`RDFResource.parseJsonLd` lost its parameter `i18nDirection`.** The reader always keeps the text
   direction. The function does not use the network: a document with an unknown remote context throws
   `RdfDocumentRequiredException`. `SolidResourceManager` loads such a context itself.
@@ -237,6 +243,8 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
   `enrichWithHead = true`.
 - **`compactInbox` keeps an offer that came after an `Undo`.** Before, a new share of the same resource lost its
   message.
+- **The copy of a container has no access rules of its source.** When a server lists the documents with the rules as
+  members, the library copied them too. The rules in the copy then named the old addresses.
 - **`getOwnerCatalog` finds the catalog of each person.** It uses the public profile of this person. Before, they had
   to be signed in on the same device, and in all other cases the list was empty.
 - **Two devices can publish a catalog entry at the same time.** Before, one of the two entries could get lost.
@@ -478,7 +486,7 @@ signing in.
 
 ### Documentation
 
-- **An [upgrade guide](https://androidsolidservices.erfangholami.com/project/upgrading/)** — the
+- **An [upgrade guide](https://androidsolidservices.erfangholami.com/latest/project/upgrading/)** — the
   route to 0.8.0 from any older version, including the build requirements (`compileSdk` 37,
   `minSdk` 26) that the AAR metadata enforces, and the order to do the work in. The release notes
   stay the detail behind it.
