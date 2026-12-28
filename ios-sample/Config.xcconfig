@@ -6,4 +6,7 @@
 // Git ignores Local.xcconfig.
 #include? "Local.xcconfig"
 
-SAMPLE_BUNDLE_IDENTIFIER = com.erfangholami.androidsolidservices.sample
+SAMPLE_BUNDLE_IDENTIFIER = com.erfangholami.solidservices.sample
+
+// The scheme KotlinTests runs the tests of this module on an iPhone.
+KOTLIN_TESTS_MODULE = auth

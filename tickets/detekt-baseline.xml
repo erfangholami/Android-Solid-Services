@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:SolidTicketsDataModuleHelper.kt$SolidTicketsDataModuleHelper$( ownerWebId: String, storage: String?, newTicket: NewTicket, artifact: ByteArray?, artifactContentType: String?, images: NewTicketImages?, isPrivate: Boolean, container: String?, )</ID>
+  </CurrentIssues>
+</SmellBaseline>

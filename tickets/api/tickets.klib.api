@@ -1,0 +1,46 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:tickets>
+abstract interface com.erfangholami.solidservices.tickets/SolidTicketsDataModule { // com.erfangholami.solidservices.tickets/SolidTicketsDataModule|null[0]
+    abstract val tickets // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.tickets|{}tickets[0]
+        abstract fun <get-tickets>(): com.erfangholami.solidservices.tickets/TicketStore // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.tickets.<get-tickets>|<get-tickets>(){}[0]
+
+    abstract suspend fun rootContainers(kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin.collections/List<kotlin/String>> // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.rootContainers|rootContainers(kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.Companion|null[0]
+        final fun getInstance(com.erfangholami.solidservices.http/SolidSession): com.erfangholami.solidservices.tickets/SolidTicketsDataModule // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.Companion.getInstance|getInstance(com.erfangholami.solidservices.http.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.solidservices.resources/SolidResourceManager): com.erfangholami.solidservices.tickets/SolidTicketsDataModule // com.erfangholami.solidservices.tickets/SolidTicketsDataModule.Companion.getInstance|getInstance(com.erfangholami.solidservices.resources.SolidResourceManager){}[0]
+    }
+}
+
+abstract interface com.erfangholami.solidservices.tickets/TicketStore : com.erfangholami.solidservices.datamodule/ShareableEntityStore<com.erfangholami.solidservices.tickets.model/Ticket> { // com.erfangholami.solidservices.tickets/TicketStore|null[0]
+    open val entityTypeIri // com.erfangholami.solidservices.tickets/TicketStore.entityTypeIri|{}entityTypeIri[0]
+        open fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.solidservices.tickets/TicketStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract suspend fun create(kotlin/String, com.erfangholami.solidservices.tickets.model/NewTicket, kotlin/String? = ..., kotlin/ByteArray? = ..., kotlin/String? = ..., com.erfangholami.solidservices.tickets.model/NewTicketImages? = ..., kotlin/Boolean = ..., kotlin/String? = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/Ticket> // com.erfangholami.solidservices.tickets/TicketStore.create|create(kotlin.String;com.erfangholami.solidservices.tickets.model.NewTicket;kotlin.String?;kotlin.ByteArray?;kotlin.String?;com.erfangholami.solidservices.tickets.model.NewTicketImages?;kotlin.Boolean;kotlin.String?){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/Ticket> // com.erfangholami.solidservices.tickets/TicketStore.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/Ticket> // com.erfangholami.solidservices.tickets/TicketStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getArtifact(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/TicketArtifact> // com.erfangholami.solidservices.tickets/TicketStore.getArtifact|getArtifact(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/TicketList> // com.erfangholami.solidservices.tickets/TicketStore.list|list(kotlin.String){}[0]
+    abstract suspend fun putArtifact(kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String, com.erfangholami.solidservices.tickets.model/NewTicketImages? = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/Ticket> // com.erfangholami.solidservices.tickets/TicketStore.putArtifact|putArtifact(kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String;com.erfangholami.solidservices.tickets.model.NewTicketImages?){}[0]
+    abstract suspend fun update(kotlin/String, kotlin/String, com.erfangholami.solidservices.tickets.model/NewTicket): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.tickets.model/Ticket> // com.erfangholami.solidservices.tickets/TicketStore.update|update(kotlin.String;kotlin.String;com.erfangholami.solidservices.tickets.model.NewTicket){}[0]
+    open fun displayName(com.erfangholami.solidservices.tickets.model/Ticket): kotlin/String? // com.erfangholami.solidservices.tickets/TicketStore.displayName|displayName(com.erfangholami.solidservices.tickets.model.Ticket){}[0]
+    open fun publicShareTarget(com.erfangholami.solidservices.tickets.model/Ticket): kotlin/String? // com.erfangholami.solidservices.tickets/TicketStore.publicShareTarget|publicShareTarget(com.erfangholami.solidservices.tickets.model.Ticket){}[0]
+    open fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.solidservices.tickets/TicketStore.shareTarget|shareTarget(kotlin.String){}[0]
+}
+
+final const val com.erfangholami.solidservices.tickets/TICKETS_DIRECTORY_SUFFIX // com.erfangholami.solidservices.tickets/TICKETS_DIRECTORY_SUFFIX|{}TICKETS_DIRECTORY_SUFFIX[0]
+    final fun <get-TICKETS_DIRECTORY_SUFFIX>(): kotlin/String // com.erfangholami.solidservices.tickets/TICKETS_DIRECTORY_SUFFIX.<get-TICKETS_DIRECTORY_SUFFIX>|<get-TICKETS_DIRECTORY_SUFFIX>(){}[0]
+final const val com.erfangholami.solidservices.tickets/TICKETS_INDEX_NAME // com.erfangholami.solidservices.tickets/TICKETS_INDEX_NAME|{}TICKETS_INDEX_NAME[0]
+    final fun <get-TICKETS_INDEX_NAME>(): kotlin/String // com.erfangholami.solidservices.tickets/TICKETS_INDEX_NAME.<get-TICKETS_INDEX_NAME>|<get-TICKETS_INDEX_NAME>(){}[0]
+final const val com.erfangholami.solidservices.tickets/TICKETS_SEGMENT // com.erfangholami.solidservices.tickets/TICKETS_SEGMENT|{}TICKETS_SEGMENT[0]
+    final fun <get-TICKETS_SEGMENT>(): kotlin/String // com.erfangholami.solidservices.tickets/TICKETS_SEGMENT.<get-TICKETS_SEGMENT>|<get-TICKETS_SEGMENT>(){}[0]
+final const val com.erfangholami.solidservices.tickets/TICKET_DOCUMENT_NAME // com.erfangholami.solidservices.tickets/TICKET_DOCUMENT_NAME|{}TICKET_DOCUMENT_NAME[0]
+    final fun <get-TICKET_DOCUMENT_NAME>(): kotlin/String // com.erfangholami.solidservices.tickets/TICKET_DOCUMENT_NAME.<get-TICKET_DOCUMENT_NAME>|<get-TICKET_DOCUMENT_NAME>(){}[0]
+final const val com.erfangholami.solidservices.tickets/TICKET_FRAGMENT // com.erfangholami.solidservices.tickets/TICKET_FRAGMENT|{}TICKET_FRAGMENT[0]
+    final fun <get-TICKET_FRAGMENT>(): kotlin/String // com.erfangholami.solidservices.tickets/TICKET_FRAGMENT.<get-TICKET_FRAGMENT>|<get-TICKET_FRAGMENT>(){}[0]

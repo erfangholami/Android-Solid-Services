@@ -28,11 +28,11 @@
           a null binder, so being exported exposes nothing.
         -->
         <service
-            android:name="com.erfangholami.androidsolidservices.client.SolidClientMarkerService"
+            android:name="com.erfangholami.solidservices.client.SolidClientMarkerService"
             android:exported="true"
             android:enabled="true">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.SOLID_CLIENT" />
+                <action android:name="com.erfangholami.solidservices.action.SOLID_CLIENT" />
             </intent-filter>
         </service>
 

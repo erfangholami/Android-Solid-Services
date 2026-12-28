@@ -1,0 +1,2114 @@
+public abstract interface annotation class com/erfangholami/solidservices/core/InternalSolidApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface class com/erfangholami/solidservices/core/access/AccessProbe : com/erfangholami/solidservices/core/parcel/CodecParcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/access/AccessProbe$Companion;
+}
+
+public final class com/erfangholami/solidservices/core/access/AccessProbe$Accessible : com/erfangholami/solidservices/core/access/AccessProbe {
+	public fun <init> (Ljava/util/Set;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/Set;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/AccessProbe$Accessible;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/access/AccessProbe$Accessible;Ljava/util/Set;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/AccessProbe$Accessible;
+	public fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getModes ()Ljava/util/Set;
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/AccessProbe$Companion {
+}
+
+public final class com/erfangholami/solidservices/core/access/AccessProbe$DefaultImpls {
+	public static fun describeContents (Lcom/erfangholami/solidservices/core/access/AccessProbe;)I
+	public static fun writeToParcel (Lcom/erfangholami/solidservices/core/access/AccessProbe;Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/AccessProbe$Denied : com/erfangholami/solidservices/core/access/AccessProbe {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/access/AccessProbe$Denied;
+	public fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/AclAuthorization {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun allowsAppend ()Z
+	public final fun allowsControl ()Z
+	public final fun allowsRead ()Z
+	public final fun allowsWrite ()Z
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/Set;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lcom/erfangholami/solidservices/core/access/AclAuthorization;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/access/AclAuthorization;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/AclAuthorization;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccessTo ()Ljava/util/List;
+	public final fun getAgentClasses ()Ljava/util/List;
+	public final fun getAgentGroups ()Ljava/util/List;
+	public final fun getAgents ()Ljava/util/List;
+	public final fun getDefault ()Ljava/util/List;
+	public final fun getModes ()Ljava/util/Set;
+	public final fun getOrigins ()Ljava/util/List;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isPublic ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareMode : java/lang/Enum {
+	public static final field APPEND Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public static final field Companion Lcom/erfangholami/solidservices/core/access/ShareMode$Companion;
+	public static final field READ Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public static final field WRITE Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun impliedAclModes ()Ljava/util/Set;
+	public final fun toAclPredicate ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public static fun values ()[Lcom/erfangholami/solidservices/core/access/ShareMode;
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareMode$Companion {
+	public final fun fromAclPredicate (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun fromOrdinal (I)Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun strongest (Ljava/util/Collection;)Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun strongest (Ljava/util/Set;)Lcom/erfangholami/solidservices/core/access/ShareMode;
+}
+
+public abstract class com/erfangholami/solidservices/core/access/ShareReceiver : android/os/Parcelable {
+	public static final field Companion Lcom/erfangholami/solidservices/core/access/ShareReceiver$Companion;
+	public static final field KIND_GROUP I
+	public static final field KIND_PUBLIC I
+	public static final field KIND_WEBID I
+	public final fun kind ()I
+	public abstract fun toRdfSubject ()Ljava/lang/String;
+	public final fun value ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareReceiver$Companion {
+	public final fun from (Ljava/lang/String;Z)Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public static synthetic fun from$default (Lcom/erfangholami/solidservices/core/access/ShareReceiver$Companion;Ljava/lang/String;ZILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun fromKind (ILjava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun fromKindOrNull (ILjava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareReceiver$GroupReceiver : com/erfangholami/solidservices/core/access/ShareReceiver {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareReceiver$GroupReceiver;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/access/ShareReceiver$GroupReceiver;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/ShareReceiver$GroupReceiver;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroupUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toRdfSubject ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareReceiver$Public : com/erfangholami/solidservices/core/access/ShareReceiver {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/access/ShareReceiver$Public;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toRdfSubject ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/ShareReceiver$WebIdReceiver : com/erfangholami/solidservices/core/access/ShareReceiver {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/ShareReceiver$WebIdReceiver;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/access/ShareReceiver$WebIdReceiver;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/ShareReceiver$WebIdReceiver;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getWebId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toRdfSubject ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/SolidACLResource : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun addAuthorization (Lcom/erfangholami/solidservices/core/access/AclAuthorization;)V
+	public final fun getAuthorizations ()Ljava/util/List;
+}
+
+public final class com/erfangholami/solidservices/core/access/SolidACR : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun getAccessControls ()Ljava/util/List;
+	public final fun getAllowedModes (Ljava/lang/String;)Ljava/util/Set;
+	public final fun getDeniedModes (Ljava/lang/String;)Ljava/util/Set;
+	public final fun getMemberAccessControls ()Ljava/util/List;
+	public final fun getPolicies ()Ljava/util/List;
+	public final fun isACR ()Z
+}
+
+public final class com/erfangholami/solidservices/core/access/WacAllow : com/erfangholami/solidservices/core/parcel/CodecParcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/access/WacAllow$Companion;
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public final fun canAppend ()Z
+	public final fun canControl ()Z
+	public final fun canRead ()Z
+	public final fun canWrite ()Z
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Ljava/util/Set;Ljava/util/Set;)Lcom/erfangholami/solidservices/core/access/WacAllow;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/access/WacAllow;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/access/WacAllow;
+	public fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPublicModes ()Ljava/util/Set;
+	public final fun getUserModes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/access/WacAllow$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/access/WacAllow;
+}
+
+public final class com/erfangholami/solidservices/core/http/EntityTag {
+	public static final field Companion Lcom/erfangholami/solidservices/core/http/EntityTag$Companion;
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/erfangholami/solidservices/core/http/EntityTag;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/http/EntityTag;Ljava/lang/String;ZILjava/lang/Object;)Lcom/erfangholami/solidservices/core/http/EntityTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public final fun getWeak ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/http/EntityTag$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/http/EntityTag;
+}
+
+public final class com/erfangholami/solidservices/core/http/HTTPAcceptType {
+	public static final field ANY Ljava/lang/String;
+	public static final field FORM_URL_ENCODED Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/http/HTTPAcceptType;
+	public static final field JSON Ljava/lang/String;
+	public static final field JSON_LD Ljava/lang/String;
+	public static final field JSON_RDF Ljava/lang/String;
+	public static final field MULTIPART_FORM_DATA Ljava/lang/String;
+	public static final field N3 Ljava/lang/String;
+	public static final field N_QUADS Ljava/lang/String;
+	public static final field N_TRIPLES Ljava/lang/String;
+	public static final field OCTET_STREAM Ljava/lang/String;
+	public static final field RDF_XML Ljava/lang/String;
+	public static final field SPARQL_UPDATE Ljava/lang/String;
+	public static final field TEXT_HTML Ljava/lang/String;
+	public static final field TEXT_PLAIN Ljava/lang/String;
+	public static final field TRIG Ljava/lang/String;
+	public static final field TURTLE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/http/HTTPHeaderName {
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field ACCEPT_PATCH Ljava/lang/String;
+	public static final field ACCEPT_POST Ljava/lang/String;
+	public static final field ACCEPT_PUT Ljava/lang/String;
+	public static final field ACCESS_CONTROL_ALLOW_HEADERS Ljava/lang/String;
+	public static final field ACCESS_CONTROL_ALLOW_METHODS Ljava/lang/String;
+	public static final field ACCESS_CONTROL_ALLOW_ORIGIN Ljava/lang/String;
+	public static final field ACCESS_CONTROL_EXPOSE_HEADERS Ljava/lang/String;
+	public static final field ACCESS_CONTROL_MAX_AGE Ljava/lang/String;
+	public static final field ALLOW Ljava/lang/String;
+	public static final field AUTHORIZATION Ljava/lang/String;
+	public static final field CONTENT_LENGTH Ljava/lang/String;
+	public static final field CONTENT_TYPE Ljava/lang/String;
+	public static final field DPOP Ljava/lang/String;
+	public static final field DPOP_NONCE Ljava/lang/String;
+	public static final field ETAG Ljava/lang/String;
+	public static final field HOST Ljava/lang/String;
+	public static final field IF_MATCH Ljava/lang/String;
+	public static final field IF_MODIFIED_SINCE Ljava/lang/String;
+	public static final field IF_NONE_MATCH Ljava/lang/String;
+	public static final field IF_UNMODIFIED_SINCE Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/http/HTTPHeaderName;
+	public static final field LAST_MODIFIED Ljava/lang/String;
+	public static final field LINK Ljava/lang/String;
+	public static final field LOCATION Ljava/lang/String;
+	public static final field ORIGIN Ljava/lang/String;
+	public static final field VARY Ljava/lang/String;
+	public static final field WAC_ALLOW Ljava/lang/String;
+	public static final field WWW_AUTHENTICATE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/http/HTTPLinkRelation {
+	public static final field ACL Ljava/lang/String;
+	public static final field ALTERNATE Ljava/lang/String;
+	public static final field CANONICAL Ljava/lang/String;
+	public static final field DESCRIBED_BY Ljava/lang/String;
+	public static final field DESCRIBES Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/http/HTTPLinkRelation;
+	public static final field OIDC_ISSUER Ljava/lang/String;
+	public static final field OWNER Ljava/lang/String;
+	public static final field PREDECESSOR_VERSION Ljava/lang/String;
+	public static final field STORAGE_DESCRIPTION Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/http/HTTPStatusCode {
+	public static final field BAD_REQUEST I
+	public static final field CONFLICT I
+	public static final field CREATED I
+	public static final field FORBIDDEN I
+	public static final field GONE I
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/http/HTTPStatusCode;
+	public static final field INTERNAL_SERVER_ERROR I
+	public static final field METHOD_NOT_ALLOWED I
+	public static final field MOVED_PERMANENTLY I
+	public static final field NOT_FOUND I
+	public static final field NO_CONTENT I
+	public static final field OK I
+	public static final field PERMANENT_REDIRECT I
+	public static final field PRECONDITION_FAILED I
+	public static final field TEMPORARY_REDIRECT I
+	public static final field UNAUTHORIZED I
+	public static final field UNPROCESSABLE_ENTITY I
+}
+
+public final class com/erfangholami/solidservices/core/http/SolidHeaders {
+	public static final field Companion Lcom/erfangholami/solidservices/core/http/SolidHeaders$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun get (Ljava/lang/String;)Ljava/lang/String;
+	public final fun toMultimap ()Ljava/util/Map;
+	public final fun values (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final synthetic class com/erfangholami/solidservices/core/http/SolidHeaders$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/http/SolidHeaders$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/erfangholami/solidservices/core/http/SolidHeaders;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/erfangholami/solidservices/core/http/SolidHeaders$Companion {
+	public final fun getEMPTY ()Lcom/erfangholami/solidservices/core/http/SolidHeaders;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/erfangholami/solidservices/core/io/Streams_androidKt {
+	public static final fun asInputStream ([B)Ljava/io/InputStream;
+	public static final fun readBytes (Ljava/io/InputStream;)[B
+}
+
+public abstract interface class com/erfangholami/solidservices/core/parcel/CodecParcelable : android/os/Parcelable {
+	public fun describeContents ()I
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/parcel/CodecParcelable$DefaultImpls {
+	public static fun describeContents (Lcom/erfangholami/solidservices/core/parcel/CodecParcelable;)I
+	public static fun writeToParcel (Lcom/erfangholami/solidservices/core/parcel/CodecParcelable;Landroid/os/Parcel;I)V
+}
+
+public abstract interface annotation class com/erfangholami/solidservices/core/parcel/CommonParcelize : java/lang/annotation/Annotation {
+}
+
+public class com/erfangholami/solidservices/core/profile/WebId : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public static final field Companion Lcom/erfangholami/solidservices/core/profile/WebId$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getCertKeys ()Ljava/util/List;
+	public final fun getFamilyName ()Ljava/lang/String;
+	public final fun getGivenName ()Ljava/lang/String;
+	public final fun getInbox ()Ljava/lang/String;
+	public final fun getKnows ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOidcIssuers ()Ljava/util/List;
+	public final fun getPhoto ()Ljava/lang/String;
+	public final fun getPreferencesFile ()Ljava/lang/String;
+	public final fun getPrimaryTopicDocuments ()Ljava/util/List;
+	public final fun getPrivateTypeIndex ()Ljava/lang/String;
+	public final fun getPublicTypeIndex ()Ljava/lang/String;
+	public final fun getRelatedResources ()Ljava/util/List;
+	public final fun getStorages ()Ljava/util/List;
+	public final fun getTrustedApps ()Ljava/util/List;
+	public final fun getTypes ()Ljava/util/List;
+	public final fun setInbox (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun setInbox$default (Lcom/erfangholami/solidservices/core/profile/WebId;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setOidcIssuer (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun setPreferencesFile (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun setPreferencesFile$default (Lcom/erfangholami/solidservices/core/profile/WebId;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setPrivateTypeIndex (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun setPrivateTypeIndex$default (Lcom/erfangholami/solidservices/core/profile/WebId;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setPublicTypeIndex (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun setPublicTypeIndex$default (Lcom/erfangholami/solidservices/core/profile/WebId;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setStorage (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/core/profile/WebId$Companion {
+	public final fun readFromString (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/profile/WebId;
+	public final fun writeToString (Lcom/erfangholami/solidservices/core/profile/WebId;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/rdf/N3Patch {
+	public static final field Companion Lcom/erfangholami/solidservices/core/rdf/N3Patch$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/rdf/N3Patch;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getDeletes ()Ljava/lang/String;
+	public final fun getInserts ()Ljava/lang/String;
+	public final fun getWhere ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toInputStream ()Ljava/io/InputStream;
+	public final fun toN3String ()Ljava/lang/String;
+	public final fun toSparqlUpdate ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/rdf/N3Patch$Companion {
+	public final fun build (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public final fun delete (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public final fun fromDiff (Lcom/erfangholami/solidservices/core/resource/RDFResource;Lcom/erfangholami/solidservices/core/resource/RDFResource;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public final fun insert (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public final fun replace (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+}
+
+public final class com/erfangholami/solidservices/core/rdf/N3PatchBuilder {
+	public fun <init> ()V
+	public final fun build ()Lcom/erfangholami/solidservices/core/rdf/N3Patch;
+	public final fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun deleteLiteral (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public static synthetic fun deleteLiteral$default (Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun deleteVar (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun insert (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun insertLiteral (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public static synthetic fun insertLiteral$default (Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun insertVar (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+	public final fun where (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/rdf/N3PatchBuilder;
+}
+
+public final class com/erfangholami/solidservices/core/rdf/SolidRdf {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/rdf/SolidRdf;
+	public final fun getDefaults ()Lcom/erfangholami/solidservices/rdf/RdfFormats;
+	public final fun getFormats ()Lcom/erfangholami/solidservices/rdf/RdfFormats;
+	public final fun install (Lcom/erfangholami/solidservices/rdf/RdfFormats;)V
+}
+
+public class com/erfangholami/solidservices/core/resource/NonRDFResource : com/erfangholami/solidservices/core/resource/Resource {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/NonRDFResource$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/http/SolidHeaders;Ljava/io/InputStream;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;)V
+	public fun close ()V
+	public fun describeContents ()I
+	public fun getContentType ()Ljava/lang/String;
+	public fun getEntity ()Ljava/io/InputStream;
+	public fun getHeaders ()Lcom/erfangholami/solidservices/core/http/SolidHeaders;
+	public fun getIdentifier ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/NonRDFResource$Companion {
+}
+
+public class com/erfangholami/solidservices/core/resource/RDFResource : com/erfangholami/solidservices/core/resource/Resource {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/RDFResource$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun addQuad (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+	public static synthetic fun addQuad$default (Lcom/erfangholami/solidservices/core/resource/RDFResource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)V
+	public final fun addQuadLiteral (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+	public static synthetic fun addQuadLiteral$default (Lcom/erfangholami/solidservices/core/resource/RDFResource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)V
+	public final fun clearProperties (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun clearProperties$default (Lcom/erfangholami/solidservices/core/resource/RDFResource;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public fun close ()V
+	public fun describeContents ()I
+	public final fun ensureType (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun findAllProperties (Ljava/lang/String;)Ljava/util/List;
+	public final fun findAllPropertiesForSubject (Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public final fun findProperty (Ljava/lang/String;)Ljava/lang/String;
+	public final fun findPropertyForSubject (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun getAllQuads ()Ljava/util/List;
+	public fun getContentType ()Ljava/lang/String;
+	public fun getEntity ()Ljava/io/InputStream;
+	public fun getHeaders ()Lcom/erfangholami/solidservices/core/http/SolidHeaders;
+	public fun getIdentifier ()Ljava/lang/String;
+	protected final fun getItselfSubject ()Ljava/lang/String;
+	protected final fun getQuads ()Ljava/util/List;
+	protected final fun setQuads (Ljava/util/List;)V
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/RDFResource$Companion {
+	public final fun parseJsonLd (Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public static synthetic fun parseJsonLd$default (Lcom/erfangholami/solidservices/core/resource/RDFResource$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public abstract interface class com/erfangholami/solidservices/core/resource/Resource : com/erfangholami/solidservices/core/parcel/CodecParcelable, java/lang/AutoCloseable {
+	public abstract fun getContentType ()Ljava/lang/String;
+	public abstract fun getEntity ()Ljava/io/InputStream;
+	public abstract fun getHeaders ()Lcom/erfangholami/solidservices/core/http/SolidHeaders;
+	public abstract fun getIdentifier ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/resource/Resource$DefaultImpls {
+	public static fun describeContents (Lcom/erfangholami/solidservices/core/resource/Resource;)I
+	public static fun writeToParcel (Lcom/erfangholami/solidservices/core/resource/Resource;Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/ResourceClass_androidKt {
+	public static final fun getType (Ljava/lang/Class;)Lkotlin/reflect/KClass;
+}
+
+public class com/erfangholami/solidservices/core/resource/SolidContainer : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/SolidContainer$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun enrichContained (Ljava/util/List;)V
+	public final fun getContained ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun hasLabel ()Z
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidContainer$Companion {
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidMetadata : com/erfangholami/solidservices/core/parcel/CodecParcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/SolidMetadata$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/WacAllow;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/WacAllow;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()J
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/util/List;
+	public final fun component14 ()Ljava/util/List;
+	public final fun component15 ()Ljava/util/List;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Z
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/erfangholami/solidservices/core/access/WacAllow;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Ljava/util/Set;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/WacAllow;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/resource/SolidMetadata;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/WacAllow;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcceptPatch ()Ljava/util/List;
+	public final fun getAcceptPost ()Ljava/util/List;
+	public final fun getAcceptPut ()Ljava/util/List;
+	public final fun getAclUri ()Ljava/lang/String;
+	public final fun getAllowedMethods ()Ljava/util/Set;
+	public final fun getContentLength ()J
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getDescribeByUri ()Ljava/lang/String;
+	public final fun getEtag ()Ljava/lang/String;
+	public final fun getInboxUri ()Ljava/lang/String;
+	public final fun getLastModified ()Ljava/lang/String;
+	public final fun getLinkTypes ()Ljava/util/Set;
+	public final fun getLocation ()Ljava/lang/String;
+	public final fun getOidcIssuerUri ()Ljava/lang/String;
+	public final fun getOwnerUri ()Ljava/lang/String;
+	public final fun getStorageDescriptionUri ()Ljava/lang/String;
+	public final fun getWacAllow ()Lcom/erfangholami/solidservices/core/access/WacAllow;
+	public final fun getWwwAuthenticate ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isStorage ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidMetadata$Companion {
+	public final fun from (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public final fun getEMPTY ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+}
+
+public class com/erfangholami/solidservices/core/resource/SolidNonRDFResource : com/erfangholami/solidservices/core/resource/NonRDFResource, com/erfangholami/solidservices/core/resource/SolidResource {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/SolidNonRDFResource$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun getLastModified ()Ljava/lang/Long;
+	public fun getMetadata ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public final fun getSize ()J
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidNonRDFResource$Companion {
+}
+
+public class com/erfangholami/solidservices/core/resource/SolidRDFResource : com/erfangholami/solidservices/core/resource/RDFResource, com/erfangholami/solidservices/core/resource/SolidResource {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/SolidRDFResource$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun getCreatedTime ()Ljava/lang/Long;
+	public final fun getLastModified ()Ljava/lang/Long;
+	public fun getMetadata ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public final fun getSize ()J
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidRDFResource$Companion {
+}
+
+public abstract interface class com/erfangholami/solidservices/core/resource/SolidResource : com/erfangholami/solidservices/core/resource/Resource {
+	public abstract fun getMetadata ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidResource$DefaultImpls {
+	public static fun describeContents (Lcom/erfangholami/solidservices/core/resource/SolidResource;)I
+	public static fun writeToParcel (Lcom/erfangholami/solidservices/core/resource/SolidResource;Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidResourceTypes {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/resource/SolidResourceTypes;
+	public final fun registerFile (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function4;)V
+	public final fun registerRdf (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function4;)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidSourceReference : com/erfangholami/solidservices/core/parcel/CodecParcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/core/resource/SolidSourceReference$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/core/resource/SolidMetadata;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/core/resource/SolidMetadata;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/core/resource/SolidMetadata;)Lcom/erfangholami/solidservices/core/resource/SolidSourceReference;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/resource/SolidSourceReference;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/core/resource/SolidMetadata;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/resource/SolidSourceReference;
+	public fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getHeadMetadata ()Lcom/erfangholami/solidservices/core/resource/SolidMetadata;
+	public final fun getIdentifier ()Ljava/lang/String;
+	public final fun getModified ()Ljava/lang/String;
+	public final fun getMtime ()Ljava/lang/Long;
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getTypes ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isContainer ()Z
+	public final fun isContainerByUri ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidSourceReference$Companion {
+}
+
+public final class com/erfangholami/solidservices/core/resource/SolidStorage : com/erfangholami/solidservices/core/resource/SolidContainer {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun getStorageDescriptionUri ()Ljava/lang/String;
+	public final fun isStorageType ()Z
+}
+
+public abstract class com/erfangholami/solidservices/core/result/SolidError {
+	public static final field Companion Lcom/erfangholami/solidservices/core/result/SolidError$Companion;
+	public final fun asException ()Lcom/erfangholami/solidservices/core/result/SolidResultException;
+	public fun getCause ()Ljava/lang/Throwable;
+	public abstract fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public abstract fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$AccessDenied : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$AccessDenied;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$AccessDenied;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$AccessDenied;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$AccessIndeterminate : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$AccessIndeterminate;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$AccessIndeterminate;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$AccessIndeterminate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Cancelled : com/erfangholami/solidservices/core/result/SolidError {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/result/SolidError$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Companion {
+	public final fun fromHttp (ILjava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError;
+	public static synthetic fun fromHttp$default (Lcom/erfangholami/solidservices/core/result/SolidError$Companion;ILjava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError;
+	public final fun fromThrowable (Ljava/lang/Throwable;)Lcom/erfangholami/solidservices/core/result/SolidError;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Conflict : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Conflict;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Conflict;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Conflict;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Forbidden : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Forbidden;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Forbidden;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Forbidden;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$ImpersonationDetected : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$ImpersonationDetected;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$ImpersonationDetected;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$ImpersonationDetected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActualOwner ()Ljava/lang/String;
+	public final fun getClaimedActor ()Ljava/lang/String;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getNotificationUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$InboxForbidden : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$InboxForbidden;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$InboxForbidden;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$InboxForbidden;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public final fun getInboxUri ()Ljava/lang/String;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$InboxUnauthorized : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$InboxUnauthorized;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$InboxUnauthorized;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$InboxUnauthorized;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public final fun getInboxUri ()Ljava/lang/String;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Malformed : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Throwable;)Lcom/erfangholami/solidservices/core/result/SolidError$Malformed;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Malformed;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$MethodNotAllowed : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$MethodNotAllowed;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$MethodNotAllowed;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$MethodNotAllowed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Network : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Throwable;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Throwable;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Network;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Network;Ljava/lang/Throwable;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Network;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$NoInbox : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$NoInbox;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$NoInbox;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$NoInbox;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getTargetWebId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$NotAuthenticated : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$NotAuthenticated;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$NotAuthenticated;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$NotAuthenticated;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$NotFound : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/String;I)Lcom/erfangholami/solidservices/core/result/SolidError$NotFound;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$NotFound;Ljava/lang/String;IILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$NotFound;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$NotificationDelivery : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$NotificationDelivery;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$NotificationDelivery;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$NotificationDelivery;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public final fun getInboxUri ()Ljava/lang/String;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getStatus ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$PreconditionFailed : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$PreconditionFailed;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$PreconditionFailed;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$PreconditionFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$RateLimited : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$RateLimited;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$RateLimited;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$RateLimited;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$ServerError : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (ILjava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$ServerError;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$ServerError;ILjava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$ServerError;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$StaleAcl : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$StaleAcl;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$StaleAcl;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$StaleAcl;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAclUri ()Ljava/lang/String;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Timeout : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Throwable;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Throwable;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Timeout;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Timeout;Ljava/lang/Throwable;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Timeout;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Tls : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Throwable;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Throwable;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Tls;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Tls;Ljava/lang/Throwable;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Tls;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Unauthorized : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$Unauthorized;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Unauthorized;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Unauthorized;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$UnexpectedResponse : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (ILjava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$UnexpectedResponse;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$UnexpectedResponse;ILjava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$UnexpectedResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getHttpStatus ()Ljava/lang/Integer;
+	public fun getMessage ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$Unknown : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Throwable;)Lcom/erfangholami/solidservices/core/result/SolidError$Unknown;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$Unknown;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidError$UnsupportedAuthBackend : com/erfangholami/solidservices/core/result/SolidError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidError$UnsupportedAuthBackend;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidError$UnsupportedAuthBackend;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidError$UnsupportedAuthBackend;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackend ()Ljava/lang/String;
+	public fun getCode ()Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidErrorCode : java/lang/Enum {
+	public static final field ACCESS_DENIED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field ACCESS_INDETERMINATE Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field CANCELLED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field CONFLICT Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field FORBIDDEN Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field IMPERSONATION_DETECTED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field INBOX_FORBIDDEN Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field INBOX_UNAUTHORIZED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field MALFORMED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field METHOD_NOT_ALLOWED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field NETWORK Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field NOTIFICATION_DELIVERY Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field NOT_AUTHENTICATED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field NOT_FOUND Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field NO_INBOX Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field PRECONDITION_FAILED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field RATE_LIMITED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field SERVER_ERROR Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field STALE_ACL Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field TIMEOUT Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field TLS Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field UNAUTHORIZED Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field UNEXPECTED_RESPONSE Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field UNKNOWN Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static final field UNSUPPORTED_AUTH_BACKEND Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+	public static fun values ()[Lcom/erfangholami/solidservices/core/result/SolidErrorCode;
+}
+
+public abstract class com/erfangholami/solidservices/core/result/SolidResult {
+	public static final field Companion Lcom/erfangholami/solidservices/core/result/SolidResult$Companion;
+	public final fun errorOrNull ()Lcom/erfangholami/solidservices/core/result/SolidError;
+	public final fun flatMap (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+	public final fun fold (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun getOrDefault (Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun getOrElse (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun getOrNull ()Ljava/lang/Object;
+	public final fun getOrThrow ()Ljava/lang/Object;
+	public final fun isFailure ()Z
+	public final fun isSuccess ()Z
+	public final fun map (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+	public final fun onFailure (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+	public final fun onSuccess (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+	public final fun recover (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidResult$Companion {
+	public final fun failure (Lcom/erfangholami/solidservices/core/result/SolidError;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+	public final fun success (Ljava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidResult$Failure : com/erfangholami/solidservices/core/result/SolidResult {
+	public fun <init> (Lcom/erfangholami/solidservices/core/result/SolidError;)V
+	public final fun component1 ()Lcom/erfangholami/solidservices/core/result/SolidError;
+	public final fun copy (Lcom/erfangholami/solidservices/core/result/SolidError;)Lcom/erfangholami/solidservices/core/result/SolidResult$Failure;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidResult$Failure;Lcom/erfangholami/solidservices/core/result/SolidError;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidResult$Failure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/erfangholami/solidservices/core/result/SolidError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidResult$Success : com/erfangholami/solidservices/core/result/SolidResult {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidResult$Success;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/core/result/SolidResult$Success;Ljava/lang/Object;ILjava/lang/Object;)Lcom/erfangholami/solidservices/core/result/SolidResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidResultException : java/lang/Exception {
+	public fun <init> (Lcom/erfangholami/solidservices/core/result/SolidError;)V
+	public final fun getError ()Lcom/erfangholami/solidservices/core/result/SolidError;
+}
+
+public final class com/erfangholami/solidservices/core/result/SolidResultKt {
+	public static final fun solidCatching (Lkotlin/jvm/functions/Function0;)Lcom/erfangholami/solidservices/core/result/SolidResult;
+}
+
+public final class com/erfangholami/solidservices/core/telemetry/Telemetry {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/telemetry/Telemetry;
+	public final fun install (Lcom/erfangholami/solidservices/core/telemetry/TelemetrySink;)V
+	public final fun isInstalled ()Z
+	public final fun log (Ljava/lang/String;)V
+	public final fun recordException (Ljava/lang/Throwable;Ljava/util/Map;)V
+	public final fun recordException (Ljava/lang/Throwable;[Lkotlin/Pair;)V
+	public static synthetic fun recordException$default (Lcom/erfangholami/solidservices/core/telemetry/Telemetry;Ljava/lang/Throwable;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun setKey (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun startNetworkSpan (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/telemetry/TelemetryNetworkSpan;
+	public final fun startSpan (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/telemetry/TelemetrySpan;
+	public final fun uninstall ()V
+}
+
+public final class com/erfangholami/solidservices/core/telemetry/TelemetryAttribute {
+	public static final field CALLING_APP Ljava/lang/String;
+	public static final field ERROR_TYPE Ljava/lang/String;
+	public static final field HOST Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/telemetry/TelemetryAttribute;
+	public static final field METHOD Ljava/lang/String;
+	public static final field OPERATION Ljava/lang/String;
+	public static final field OUTCOME Ljava/lang/String;
+	public static final field OUTCOME_ERROR Ljava/lang/String;
+	public static final field OUTCOME_SUCCESS Ljava/lang/String;
+	public static final field SPAN Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/telemetry/TelemetryKt {
+	public static final fun traced (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/solidservices/core/telemetry/TelemetryNetworkSpan {
+	public abstract fun putAttribute (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun setRequestPayloadSize (J)V
+	public abstract fun setResponseCode (I)V
+	public abstract fun setResponseContentType (Ljava/lang/String;)V
+	public abstract fun setResponsePayloadSize (J)V
+	public abstract fun stop ()V
+}
+
+public abstract interface class com/erfangholami/solidservices/core/telemetry/TelemetrySink {
+	public abstract fun log (Ljava/lang/String;)V
+	public abstract fun recordException (Ljava/lang/Throwable;Ljava/util/Map;)V
+	public abstract fun setKey (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun startNetworkSpan (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/core/telemetry/TelemetryNetworkSpan;
+	public abstract fun startSpan (Ljava/lang/String;)Lcom/erfangholami/solidservices/core/telemetry/TelemetrySpan;
+}
+
+public abstract interface class com/erfangholami/solidservices/core/telemetry/TelemetrySpan {
+	public abstract fun putAttribute (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun putMetric (Ljava/lang/String;J)V
+	public abstract fun stop ()V
+}
+
+public final class com/erfangholami/solidservices/core/typeindex/PrivateTypeIndex : com/erfangholami/solidservices/core/typeindex/SettingTypeIndex {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+}
+
+public final class com/erfangholami/solidservices/core/typeindex/PublicTypeIndex : com/erfangholami/solidservices/core/typeindex/SettingTypeIndex {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+}
+
+public abstract class com/erfangholami/solidservices/core/typeindex/SettingTypeIndex : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public final fun addInstance (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun addInstanceContainer (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun containsResource (Ljava/lang/String;)Z
+	protected final fun getForClassKey ()Ljava/lang/String;
+	protected final fun getInstanceContainerKey ()Ljava/lang/String;
+	public final fun getInstanceContainers (Ljava/lang/String;)Ljava/util/List;
+	protected final fun getInstanceKey ()Ljava/lang/String;
+	public final fun getInstances (Ljava/lang/String;)Ljava/util/List;
+	protected final fun getListedDocument ()Ljava/lang/String;
+	protected final fun getTypeIndex ()Ljava/lang/String;
+	protected final fun getTypeKey ()Ljava/lang/String;
+	protected final fun getTypeRegistration ()Ljava/lang/String;
+	protected final fun getUnlistedDocument ()Ljava/lang/String;
+	public final fun removeResource (Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/core/util/HeaderExtensionsKt {
+	public static final fun getAcceptPatch (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/List;
+	public static final fun getAcceptPost (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/List;
+	public static final fun getAcceptPut (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/List;
+	public static final fun getAclUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getAllowedMethods (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/Set;
+	public static final fun getContentLength (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)J
+	public static final fun getContentType (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getDescribedByUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getETag (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getEntityTag (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Lcom/erfangholami/solidservices/core/http/EntityTag;
+	public static final fun getInboxUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getLastModified (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getLinkRelTypes (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/List;
+	public static final fun getLinkTypeUris (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/util/Set;
+	public static final fun getLocation (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getOidcIssuerUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getOwnerUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getStorageDescriptionUri (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun getWacAllow (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Lcom/erfangholami/solidservices/core/access/WacAllow;
+	public static final fun getWwwAuthenticate (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Ljava/lang/String;
+	public static final fun isStorage (Lcom/erfangholami/solidservices/core/http/SolidHeaders;)Z
+}
+
+public final class com/erfangholami/solidservices/core/util/InstantsKt {
+	public static final fun nowIsoDateTime ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/util/IriEncodingKt {
+	public static final fun encodeIri (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/util/IriUtils {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/util/IriUtils;
+	public final fun canonical (Ljava/lang/String;)Ljava/lang/String;
+	public final fun escapeIri (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isContainer (Ljava/lang/String;)Z
+	public final fun isValid (Ljava/lang/String;)Z
+	public final fun parentContainer (Ljava/lang/String;)Ljava/lang/String;
+	public final fun resolve (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun resourceName (Ljava/lang/String;)Ljava/lang/String;
+	public final fun sameIri (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun sibling (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun stripTrailingSlash (Ljava/lang/String;)Ljava/lang/String;
+	public final fun toContainerIri (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/util/UtilsKt {
+	public static final fun toPlainString (Ljava/io/InputStream;)Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/ACL {
+	public static final field ACCESS_TO Ljava/lang/String;
+	public static final field AGENT Ljava/lang/String;
+	public static final field AGENT_CLASS Ljava/lang/String;
+	public static final field AGENT_GROUP Ljava/lang/String;
+	public static final field AGENT_PUBLIC Ljava/lang/String;
+	public static final field APPEND Ljava/lang/String;
+	public static final field AUTHENTICATED_AGENT Ljava/lang/String;
+	public static final field AUTHORIZATION Ljava/lang/String;
+	public static final field CONTROL Ljava/lang/String;
+	public static final field DEFAULT Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/ACL;
+	public static final field MODE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field ORIGIN Ljava/lang/String;
+	public static final field OWNER Ljava/lang/String;
+	public static final field READ Ljava/lang/String;
+	public static final field TRUSTED_APP Ljava/lang/String;
+	public static final field TRUSTED_MODE Ljava/lang/String;
+	public static final field WRITE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/ACP {
+	public static final field ACCESS_CONTROL Ljava/lang/String;
+	public static final field ACCESS_CONTROL_RESOURCE Ljava/lang/String;
+	public static final field ACCESS_CONTROL_TYPE Ljava/lang/String;
+	public static final field ACCESS_GRANT Ljava/lang/String;
+	public static final field ACCESS_MODE Ljava/lang/String;
+	public static final field AGENT Ljava/lang/String;
+	public static final field ALLOW Ljava/lang/String;
+	public static final field ALL_OF Ljava/lang/String;
+	public static final field ALWAYS_SATISFIED_RESTRICTION Ljava/lang/String;
+	public static final field ANY_OF Ljava/lang/String;
+	public static final field APPLY Ljava/lang/String;
+	public static final field ATTRIBUTE Ljava/lang/String;
+	public static final field AUTHENTICATED_AGENT Ljava/lang/String;
+	public static final field CLIENT Ljava/lang/String;
+	public static final field CONTEXT Ljava/lang/String;
+	public static final field CONTEXT_TYPE Ljava/lang/String;
+	public static final field CREATOR Ljava/lang/String;
+	public static final field CREATOR_AGENT Ljava/lang/String;
+	public static final field DENY Ljava/lang/String;
+	public static final field GRANT Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/ACP;
+	public static final field ISSUER Ljava/lang/String;
+	public static final field MATCHER Ljava/lang/String;
+	public static final field MEMBER_ACCESS_CONTROL Ljava/lang/String;
+	public static final field MODE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NONE_OF Ljava/lang/String;
+	public static final field OWNER Ljava/lang/String;
+	public static final field OWNER_AGENT Ljava/lang/String;
+	public static final field POLICY Ljava/lang/String;
+	public static final field PUBLIC_AGENT Ljava/lang/String;
+	public static final field PUBLIC_CLIENT Ljava/lang/String;
+	public static final field PUBLIC_ISSUER Ljava/lang/String;
+	public static final field RESOURCE Ljava/lang/String;
+	public static final field TARGET Ljava/lang/String;
+	public static final field VC Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/AS {
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field ACTIVITY Ljava/lang/String;
+	public static final field ACTOR Ljava/lang/String;
+	public static final field ADD Ljava/lang/String;
+	public static final field ANNOUNCE Ljava/lang/String;
+	public static final field COLLECTION Ljava/lang/String;
+	public static final field CREATE Ljava/lang/String;
+	public static final field DELETE Ljava/lang/String;
+	public static final field FIRST Ljava/lang/String;
+	public static final field ID Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/AS;
+	public static final field IN_REPLY_TO Ljava/lang/String;
+	public static final field ITEMS Ljava/lang/String;
+	public static final field LAST Ljava/lang/String;
+	public static final field LINK Ljava/lang/String;
+	public static final field MOVE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NEXT Ljava/lang/String;
+	public static final field OBJECT Ljava/lang/String;
+	public static final field OBJECT_TYPE Ljava/lang/String;
+	public static final field OFFER Ljava/lang/String;
+	public static final field ORDERED_COLLECTION Ljava/lang/String;
+	public static final field ORDERED_ITEMS Ljava/lang/String;
+	public static final field PREV Ljava/lang/String;
+	public static final field PUBLISHED Ljava/lang/String;
+	public static final field REJECT Ljava/lang/String;
+	public static final field REMOVE Ljava/lang/String;
+	public static final field SUMMARY Ljava/lang/String;
+	public static final field TARGET Ljava/lang/String;
+	public static final field TOTAL_ITEMS Ljava/lang/String;
+	public static final field UNDO Ljava/lang/String;
+	public static final field UPDATE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/Cert {
+	public static final field CERTIFICATE Ljava/lang/String;
+	public static final field EXPONENT Ljava/lang/String;
+	public static final field IDENTITY Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/Cert;
+	public static final field KEY Ljava/lang/String;
+	public static final field KEY_TYPE Ljava/lang/String;
+	public static final field LABEL Ljava/lang/String;
+	public static final field MODULUS Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field RSA_PUBLIC_KEY Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/DC {
+	public static final field CONTRIBUTOR Ljava/lang/String;
+	public static final field CREATED Ljava/lang/String;
+	public static final field CREATOR Ljava/lang/String;
+	public static final field DATE Ljava/lang/String;
+	public static final field DESCRIPTION Ljava/lang/String;
+	public static final field ELEMENT_NAMESPACE Ljava/lang/String;
+	public static final field FORMAT Ljava/lang/String;
+	public static final field HAS_PART Ljava/lang/String;
+	public static final field IDENTIFIER Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/DC;
+	public static final field ISSUED Ljava/lang/String;
+	public static final field IS_PART_OF Ljava/lang/String;
+	public static final field LANGUAGE Ljava/lang/String;
+	public static final field MODIFIED Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field PUBLISHER Ljava/lang/String;
+	public static final field RELATION Ljava/lang/String;
+	public static final field REPLACES Ljava/lang/String;
+	public static final field REQUIRES Ljava/lang/String;
+	public static final field RIGHTS Ljava/lang/String;
+	public static final field SOURCE Ljava/lang/String;
+	public static final field SUBJECT Ljava/lang/String;
+	public static final field TITLE Ljava/lang/String;
+	public static final field TITLE_LEGACY Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/FOAF {
+	public static final field ACCOUNT Ljava/lang/String;
+	public static final field ACCOUNT_NAME Ljava/lang/String;
+	public static final field ACCOUNT_SERVICE_HOMEPAGE Ljava/lang/String;
+	public static final field AGENT Ljava/lang/String;
+	public static final field DEPICTION Ljava/lang/String;
+	public static final field DOCUMENT Ljava/lang/String;
+	public static final field FAMILY_NAME Ljava/lang/String;
+	public static final field GIVEN_NAME Ljava/lang/String;
+	public static final field HOMEPAGE Ljava/lang/String;
+	public static final field IMG Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/FOAF;
+	public static final field IS_PRIMARY_TOPIC_OF Ljava/lang/String;
+	public static final field KNOWS Ljava/lang/String;
+	public static final field MADE Ljava/lang/String;
+	public static final field MAKER Ljava/lang/String;
+	public static final field MBOX Ljava/lang/String;
+	public static final field MBOX_SHA1_SUM Ljava/lang/String;
+	public static final field MEMBER Ljava/lang/String;
+	public static final field NAME Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NICK Ljava/lang/String;
+	public static final field ONLINE_ACCOUNT Ljava/lang/String;
+	public static final field OPENID Ljava/lang/String;
+	public static final field ORGANIZATION Ljava/lang/String;
+	public static final field PAGE Ljava/lang/String;
+	public static final field PERSON Ljava/lang/String;
+	public static final field PERSONAL_PROFILE_DOCUMENT Ljava/lang/String;
+	public static final field PRIMARY_TOPIC Ljava/lang/String;
+	public static final field TITLE Ljava/lang/String;
+	public static final field TOPIC Ljava/lang/String;
+	public static final field WEBLOG Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/LDP {
+	public static final field BASIC_CONTAINER Ljava/lang/String;
+	public static final field CONSTRAINED_BY Ljava/lang/String;
+	public static final field CONTAINER Ljava/lang/String;
+	public static final field CONTAINS Ljava/lang/String;
+	public static final field DIRECT_CONTAINER Ljava/lang/String;
+	public static final field HAS_MEMBER_RELATION Ljava/lang/String;
+	public static final field INBOX Ljava/lang/String;
+	public static final field INDIRECT_CONTAINER Ljava/lang/String;
+	public static final field INSERTED_CONTENT_RELATION Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/LDP;
+	public static final field IS_MEMBER_OF_RELATION Ljava/lang/String;
+	public static final field MEMBER Ljava/lang/String;
+	public static final field MEMBERSHIP_RESOURCE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NEXT_PAGE Ljava/lang/String;
+	public static final field NON_RDF_SOURCE Ljava/lang/String;
+	public static final field PAGE Ljava/lang/String;
+	public static final field PAGE_SEQUENCE Ljava/lang/String;
+	public static final field RDF_SOURCE Ljava/lang/String;
+	public static final field RESOURCE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/Notify {
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field CHANNEL_TYPE Ljava/lang/String;
+	public static final field END_AT Ljava/lang/String;
+	public static final field EVENT_SOURCE_CHANNEL_2023 Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/Notify;
+	public static final field LAST_KNOWN_STATE Ljava/lang/String;
+	public static final field LDN_CHANNEL_2023 Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field RATE Ljava/lang/String;
+	public static final field RECEIVE_FROM Ljava/lang/String;
+	public static final field SEND_TO Ljava/lang/String;
+	public static final field START_AT Ljava/lang/String;
+	public static final field STATE Ljava/lang/String;
+	public static final field STREAMING_HTTP_CHANNEL_2023 Ljava/lang/String;
+	public static final field SUBSCRIPTION Ljava/lang/String;
+	public static final field TOPIC Ljava/lang/String;
+	public static final field WEBHOOK_CHANNEL_2023 Ljava/lang/String;
+	public static final field WEB_SOCKET_CHANNEL_2023 Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/OWL {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/OWL;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field SAME_AS Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/PIM {
+	public static final field CONFIGURATION_FILE Ljava/lang/String;
+	public static final field CONTROLLED_STORAGE Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/PIM;
+	public static final field MASTER_WORKSPACE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field PERSONAL_STORAGE Ljava/lang/String;
+	public static final field PREFERENCES_FILE Ljava/lang/String;
+	public static final field STORAGE Ljava/lang/String;
+	public static final field STORAGE_TYPE Ljava/lang/String;
+	public static final field WORKSPACE Ljava/lang/String;
+	public static final field WORKSPACE_TYPE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/RDF {
+	public static final field ALT Ljava/lang/String;
+	public static final field BAG Ljava/lang/String;
+	public static final field FIRST Ljava/lang/String;
+	public static final field HTML Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/RDF;
+	public static final field LANG_STRING Ljava/lang/String;
+	public static final field LIST Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NIL Ljava/lang/String;
+	public static final field OBJECT Ljava/lang/String;
+	public static final field PREDICATE Ljava/lang/String;
+	public static final field PROPERTY Ljava/lang/String;
+	public static final field REST Ljava/lang/String;
+	public static final field SEQ Ljava/lang/String;
+	public static final field STATEMENT Ljava/lang/String;
+	public static final field SUBJECT Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+	public static final field VALUE Ljava/lang/String;
+	public static final field XML_LITERAL Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/RDFS {
+	public static final field CLASS Ljava/lang/String;
+	public static final field COMMENT Ljava/lang/String;
+	public static final field CONTAINER Ljava/lang/String;
+	public static final field CONTAINER_MEMBERSHIP_PROPERTY Ljava/lang/String;
+	public static final field DATATYPE Ljava/lang/String;
+	public static final field DOMAIN Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/RDFS;
+	public static final field IS_DEFINED_BY Ljava/lang/String;
+	public static final field LABEL Ljava/lang/String;
+	public static final field LITERAL Ljava/lang/String;
+	public static final field MEMBER Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field RANGE Ljava/lang/String;
+	public static final field SEE_ALSO Ljava/lang/String;
+	public static final field SUB_CLASS_OF Ljava/lang/String;
+	public static final field SUB_PROPERTY_OF Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/SAI {
+	public static final field ACCESS_AUTHORIZATION Ljava/lang/String;
+	public static final field ACCESS_GRANT Ljava/lang/String;
+	public static final field ACCESS_MODE Ljava/lang/String;
+	public static final field ACCESS_NECESSITY Ljava/lang/String;
+	public static final field ACCESS_NEED Ljava/lang/String;
+	public static final field ACCESS_NEED_GROUP Ljava/lang/String;
+	public static final field ACCESS_REQUEST Ljava/lang/String;
+	public static final field ACCESS_SCENARIO Ljava/lang/String;
+	public static final field AGENT_REGISTRY Ljava/lang/String;
+	public static final field APPLICATION Ljava/lang/String;
+	public static final field APPLICATION_AUTHOR Ljava/lang/String;
+	public static final field APPLICATION_DESCRIPTION Ljava/lang/String;
+	public static final field APPLICATION_NAME Ljava/lang/String;
+	public static final field APPLICATION_REGISTRATION Ljava/lang/String;
+	public static final field APPLICATION_THUMBNAIL Ljava/lang/String;
+	public static final field AUTHORIZATION_AGENT Ljava/lang/String;
+	public static final field CAPABILITY_URL Ljava/lang/String;
+	public static final field CREATOR_ACCESS_MODE Ljava/lang/String;
+	public static final field DATA_AUTHORIZATION Ljava/lang/String;
+	public static final field DATA_GRANT Ljava/lang/String;
+	public static final field DATA_OWNER Ljava/lang/String;
+	public static final field DATA_REGISTRATION Ljava/lang/String;
+	public static final field DATA_REGISTRY Ljava/lang/String;
+	public static final field DELEGATED_DATA_GRANT Ljava/lang/String;
+	public static final field DELEGATION_OF_GRANT Ljava/lang/String;
+	public static final field GRANTED_AT Ljava/lang/String;
+	public static final field GRANTED_BY Ljava/lang/String;
+	public static final field GRANTED_WITH Ljava/lang/String;
+	public static final field GRANTEE Ljava/lang/String;
+	public static final field HAS_ACCESS_GRANT Ljava/lang/String;
+	public static final field HAS_ACCESS_NEED Ljava/lang/String;
+	public static final field HAS_ACCESS_NEED_GROUP Ljava/lang/String;
+	public static final field HAS_AGENT_REGISTRY Ljava/lang/String;
+	public static final field HAS_APPLICATION_REGISTRATION Ljava/lang/String;
+	public static final field HAS_AUTHORIZATION_AGENT Ljava/lang/String;
+	public static final field HAS_AUTHORIZATION_CALLBACK_ENDPOINT Ljava/lang/String;
+	public static final field HAS_AUTHORIZATION_REDIRECT_ENDPOINT Ljava/lang/String;
+	public static final field HAS_DATA_GRANT Ljava/lang/String;
+	public static final field HAS_DATA_INSTANCE Ljava/lang/String;
+	public static final field HAS_DATA_REGISTRATION Ljava/lang/String;
+	public static final field HAS_DATA_REGISTRY Ljava/lang/String;
+	public static final field HAS_REGISTRY_SET Ljava/lang/String;
+	public static final field HAS_SOCIAL_AGENT_REGISTRATION Ljava/lang/String;
+	public static final field INHERITS_FROM_AUTHORIZATION Ljava/lang/String;
+	public static final field INHERITS_FROM_GRANT Ljava/lang/String;
+	public static final field INHERITS_FROM_NEED Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/SAI;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field OPTIONAL Ljava/lang/String;
+	public static final field PERSONAL_ACCESS Ljava/lang/String;
+	public static final field RECIPROCAL_REGISTRATION Ljava/lang/String;
+	public static final field REGISTERED_AGENT Ljava/lang/String;
+	public static final field REGISTERED_AT Ljava/lang/String;
+	public static final field REGISTERED_BY Ljava/lang/String;
+	public static final field REGISTERED_SHAPE_TREE Ljava/lang/String;
+	public static final field REGISTERED_WITH Ljava/lang/String;
+	public static final field REGISTRY_SET Ljava/lang/String;
+	public static final field REQUIRED Ljava/lang/String;
+	public static final field SATISFIES_ACCESS_NEED Ljava/lang/String;
+	public static final field SCOPE_OF_AUTHORIZATION Ljava/lang/String;
+	public static final field SCOPE_OF_GRANT Ljava/lang/String;
+	public static final field SHARED_ACCESS Ljava/lang/String;
+	public static final field SOCIAL_AGENT Ljava/lang/String;
+	public static final field SOCIAL_AGENT_INVITATION Ljava/lang/String;
+	public static final field SOCIAL_AGENT_REGISTRATION Ljava/lang/String;
+	public static final field UPDATED_AT Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/STAT {
+	public static final field CTIME Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/STAT;
+	public static final field MODE Ljava/lang/String;
+	public static final field MTIME Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field SIZE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/Schema {
+	public static final field ADDITIONAL_NAME Ljava/lang/String;
+	public static final field ADDITIONAL_TYPE Ljava/lang/String;
+	public static final field ADDRESS Ljava/lang/String;
+	public static final field ADDRESS_COUNTRY Ljava/lang/String;
+	public static final field ADDRESS_LOCALITY Ljava/lang/String;
+	public static final field ADDRESS_REGION Ljava/lang/String;
+	public static final field AIRCRAFT Ljava/lang/String;
+	public static final field AIRLINE Ljava/lang/String;
+	public static final field AIRPORT Ljava/lang/String;
+	public static final field ARRIVAL_AIRPORT Ljava/lang/String;
+	public static final field ARRIVAL_BOAT_TERMINAL Ljava/lang/String;
+	public static final field ARRIVAL_BUS_STOP Ljava/lang/String;
+	public static final field ARRIVAL_GATE Ljava/lang/String;
+	public static final field ARRIVAL_PLATFORM Ljava/lang/String;
+	public static final field ARRIVAL_STATION Ljava/lang/String;
+	public static final field ARRIVAL_TERMINAL Ljava/lang/String;
+	public static final field ARRIVAL_TIME Ljava/lang/String;
+	public static final field ARTICLE Ljava/lang/String;
+	public static final field ATTENDEE Ljava/lang/String;
+	public static final field AUTHOR Ljava/lang/String;
+	public static final field AWAY_TEAM Ljava/lang/String;
+	public static final field BIRTH_DATE Ljava/lang/String;
+	public static final field BLOG_POSTING Ljava/lang/String;
+	public static final field BOARDING_GROUP Ljava/lang/String;
+	public static final field BOARDING_POLICY Ljava/lang/String;
+	public static final field BOAT_RESERVATION Ljava/lang/String;
+	public static final field BOAT_TERMINAL Ljava/lang/String;
+	public static final field BOAT_TRIP Ljava/lang/String;
+	public static final field BOOK Ljava/lang/String;
+	public static final field BOOKING_TIME Ljava/lang/String;
+	public static final field BROKER Ljava/lang/String;
+	public static final field BUS_NAME Ljava/lang/String;
+	public static final field BUS_NUMBER Ljava/lang/String;
+	public static final field BUS_RESERVATION Ljava/lang/String;
+	public static final field BUS_STOP Ljava/lang/String;
+	public static final field BUS_TRIP Ljava/lang/String;
+	public static final field CHECKIN_TIME Ljava/lang/String;
+	public static final field CHECKOUT_TIME Ljava/lang/String;
+	public static final field CONTENT_URL Ljava/lang/String;
+	public static final field CREATIVE_WORK Ljava/lang/String;
+	public static final field CREATOR Ljava/lang/String;
+	public static final field DATE_CREATED Ljava/lang/String;
+	public static final field DATE_ISSUED Ljava/lang/String;
+	public static final field DATE_MODIFIED Ljava/lang/String;
+	public static final field DATE_PUBLISHED Ljava/lang/String;
+	public static final field DEPARTURE_AIRPORT Ljava/lang/String;
+	public static final field DEPARTURE_BOAT_TERMINAL Ljava/lang/String;
+	public static final field DEPARTURE_BUS_STOP Ljava/lang/String;
+	public static final field DEPARTURE_GATE Ljava/lang/String;
+	public static final field DEPARTURE_PLATFORM Ljava/lang/String;
+	public static final field DEPARTURE_STATION Ljava/lang/String;
+	public static final field DEPARTURE_TERMINAL Ljava/lang/String;
+	public static final field DEPARTURE_TIME Ljava/lang/String;
+	public static final field DESCRIPTION Ljava/lang/String;
+	public static final field DOOR_TIME Ljava/lang/String;
+	public static final field DURATION Ljava/lang/String;
+	public static final field ELEVATION Ljava/lang/String;
+	public static final field EMAIL Ljava/lang/String;
+	public static final field ENCODING_FORMAT Ljava/lang/String;
+	public static final field END_DATE Ljava/lang/String;
+	public static final field EVENT Ljava/lang/String;
+	public static final field EVENT_CANCELLED Ljava/lang/String;
+	public static final field EVENT_MOVED_ONLINE Ljava/lang/String;
+	public static final field EVENT_POSTPONED Ljava/lang/String;
+	public static final field EVENT_RESCHEDULED Ljava/lang/String;
+	public static final field EVENT_RESERVATION Ljava/lang/String;
+	public static final field EVENT_SCHEDULED Ljava/lang/String;
+	public static final field EVENT_STATUS Ljava/lang/String;
+	public static final field FAMILY_NAME Ljava/lang/String;
+	public static final field FESTIVAL Ljava/lang/String;
+	public static final field FLIGHT Ljava/lang/String;
+	public static final field FLIGHT_NUMBER Ljava/lang/String;
+	public static final field FLIGHT_RESERVATION Ljava/lang/String;
+	public static final field GENRE Ljava/lang/String;
+	public static final field GEO Ljava/lang/String;
+	public static final field GEO_COORDINATES Ljava/lang/String;
+	public static final field GIVEN_NAME Ljava/lang/String;
+	public static final field GROUP_BOARDING_POLICY Ljava/lang/String;
+	public static final field HOME_TEAM Ljava/lang/String;
+	public static final field HONORIFIC_PREFIX Ljava/lang/String;
+	public static final field HONORIFIC_SUFFIX Ljava/lang/String;
+	public static final field HOSTING_ORGANIZATION Ljava/lang/String;
+	public static final field IATA_CODE Ljava/lang/String;
+	public static final field IDENTIFIER Ljava/lang/String;
+	public static final field IMAGE Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/Schema;
+	public static final field IN_LANGUAGE Ljava/lang/String;
+	public static final field ISSUED_BY Ljava/lang/String;
+	public static final field KEYWORDS Ljava/lang/String;
+	public static final field KNOWS Ljava/lang/String;
+	public static final field LATITUDE Ljava/lang/String;
+	public static final field LICENSE Ljava/lang/String;
+	public static final field LOCATION Ljava/lang/String;
+	public static final field LODGING_BUSINESS Ljava/lang/String;
+	public static final field LODGING_RESERVATION Ljava/lang/String;
+	public static final field LOGO Ljava/lang/String;
+	public static final field LONGITUDE Ljava/lang/String;
+	public static final field MEDIA_OBJECT Ljava/lang/String;
+	public static final field MEMBERSHIP_NUMBER Ljava/lang/String;
+	public static final field MEMBER_OF Ljava/lang/String;
+	public static final field MODIFIED_TIME Ljava/lang/String;
+	public static final field MOVIE Ljava/lang/String;
+	public static final field MUSIC_EVENT Ljava/lang/String;
+	public static final field MUSIC_RECORDING Ljava/lang/String;
+	public static final field NAME Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NUM_ADULTS Ljava/lang/String;
+	public static final field NUM_CHILDREN Ljava/lang/String;
+	public static final field OFFER Ljava/lang/String;
+	public static final field ORGANIZATION Ljava/lang/String;
+	public static final field ORGANIZER Ljava/lang/String;
+	public static final field PASSENGER_PRIORITY_STATUS Ljava/lang/String;
+	public static final field PASSENGER_SEQUENCE_NUMBER Ljava/lang/String;
+	public static final field PERFORMER Ljava/lang/String;
+	public static final field PERSON Ljava/lang/String;
+	public static final field PLACE Ljava/lang/String;
+	public static final field POSTAL_ADDRESS Ljava/lang/String;
+	public static final field POSTAL_CODE Ljava/lang/String;
+	public static final field PREVIOUS_START_DATE Ljava/lang/String;
+	public static final field PRICE_CURRENCY Ljava/lang/String;
+	public static final field PRODUCT Ljava/lang/String;
+	public static final field PROGRAM_MEMBERSHIP Ljava/lang/String;
+	public static final field PROGRAM_MEMBERSHIP_USED Ljava/lang/String;
+	public static final field PROGRAM_NAME Ljava/lang/String;
+	public static final field PROVIDER Ljava/lang/String;
+	public static final field PUBLISHER Ljava/lang/String;
+	public static final field RESERVATION Ljava/lang/String;
+	public static final field RESERVATION_CANCELLED Ljava/lang/String;
+	public static final field RESERVATION_CONFIRMED Ljava/lang/String;
+	public static final field RESERVATION_FOR Ljava/lang/String;
+	public static final field RESERVATION_HOLD Ljava/lang/String;
+	public static final field RESERVATION_ID Ljava/lang/String;
+	public static final field RESERVATION_PENDING Ljava/lang/String;
+	public static final field RESERVATION_STATUS Ljava/lang/String;
+	public static final field RESERVED_TICKET Ljava/lang/String;
+	public static final field SAME_AS Ljava/lang/String;
+	public static final field SCREENING_EVENT Ljava/lang/String;
+	public static final field SEAT Ljava/lang/String;
+	public static final field SEATING_TYPE Ljava/lang/String;
+	public static final field SEAT_NUMBER Ljava/lang/String;
+	public static final field SEAT_ROW Ljava/lang/String;
+	public static final field SEAT_SECTION Ljava/lang/String;
+	public static final field SECURITY_SCREENING Ljava/lang/String;
+	public static final field SPORTS_EVENT Ljava/lang/String;
+	public static final field SPORTS_TEAM Ljava/lang/String;
+	public static final field START_DATE Ljava/lang/String;
+	public static final field STREET_ADDRESS Ljava/lang/String;
+	public static final field TELEPHONE Ljava/lang/String;
+	public static final field THEATER_EVENT Ljava/lang/String;
+	public static final field THING Ljava/lang/String;
+	public static final field THUMBNAIL_URL Ljava/lang/String;
+	public static final field TICKET Ljava/lang/String;
+	public static final field TICKETED_SEAT Ljava/lang/String;
+	public static final field TICKET_NUMBER Ljava/lang/String;
+	public static final field TICKET_TOKEN Ljava/lang/String;
+	public static final field TOTAL_PRICE Ljava/lang/String;
+	public static final field TRAIN_NAME Ljava/lang/String;
+	public static final field TRAIN_NUMBER Ljava/lang/String;
+	public static final field TRAIN_RESERVATION Ljava/lang/String;
+	public static final field TRAIN_STATION Ljava/lang/String;
+	public static final field TRAIN_TRIP Ljava/lang/String;
+	public static final field TRIP Ljava/lang/String;
+	public static final field UNDER_NAME Ljava/lang/String;
+	public static final field URL Ljava/lang/String;
+	public static final field VALID_FROM Ljava/lang/String;
+	public static final field VALID_THROUGH Ljava/lang/String;
+	public static final field WORK_PRESENTED Ljava/lang/String;
+	public static final field ZONE_BOARDING_POLICY Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/ShapeTree {
+	public static final field ASSIGNMENT Ljava/lang/String;
+	public static final field ASSIGNS Ljava/lang/String;
+	public static final field CONTAINER Ljava/lang/String;
+	public static final field CONTAINS Ljava/lang/String;
+	public static final field DESCRIBES Ljava/lang/String;
+	public static final field DESCRIPTION Ljava/lang/String;
+	public static final field DESCRIPTION_SET Ljava/lang/String;
+	public static final field EXPECTS_TYPE Ljava/lang/String;
+	public static final field FOCUS_NODE Ljava/lang/String;
+	public static final field HAS_ASSIGNMENT Ljava/lang/String;
+	public static final field HAS_ROOT_ASSIGNMENT Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/ShapeTree;
+	public static final field IN_DESCRIPTION_SET Ljava/lang/String;
+	public static final field MANAGED_BY Ljava/lang/String;
+	public static final field MANAGER Ljava/lang/String;
+	public static final field MANAGES Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NON_RDF_RESOURCE Ljava/lang/String;
+	public static final field REFERENCE Ljava/lang/String;
+	public static final field REFERENCES Ljava/lang/String;
+	public static final field REFERENCES_SHAPE_TREE Ljava/lang/String;
+	public static final field RESOURCE Ljava/lang/String;
+	public static final field SHAPE Ljava/lang/String;
+	public static final field SHAPE_TREE Ljava/lang/String;
+	public static final field USES_LANGUAGE Ljava/lang/String;
+	public static final field VIA_PREDICATE Ljava/lang/String;
+	public static final field VIA_SHAPE_PATH Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/Solid {
+	public static final field AUTHENTICATED_AGENT Ljava/lang/String;
+	public static final field DELETES Ljava/lang/String;
+	public static final field FOR_CLASS Ljava/lang/String;
+	public static final field INSERTS Ljava/lang/String;
+	public static final field INSERT_DELETE_PATCH Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/Solid;
+	public static final field INSTANCE Ljava/lang/String;
+	public static final field INSTANCE_CONTAINER Ljava/lang/String;
+	public static final field LISTED_DOCUMENT Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NOTIFICATION_CHANNEL Ljava/lang/String;
+	public static final field OIDC_ISSUER Ljava/lang/String;
+	public static final field OIDC_REGISTRATION Ljava/lang/String;
+	public static final field OWNER Ljava/lang/String;
+	public static final field PRIVATE_TYPE_INDEX Ljava/lang/String;
+	public static final field PUBLIC_AGENT Ljava/lang/String;
+	public static final field PUBLIC_TYPE_INDEX Ljava/lang/String;
+	public static final field STORAGE_DESCRIPTION Ljava/lang/String;
+	public static final field TYPE_INDEX Ljava/lang/String;
+	public static final field TYPE_REGISTRATION Ljava/lang/String;
+	public static final field UNLISTED_DOCUMENT Ljava/lang/String;
+	public static final field WHERE Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/SolidShare {
+	public static final field ACCESS_REQUEST Ljava/lang/String;
+	public static final field ADMISSION_LEVEL Ljava/lang/String;
+	public static final field ADMISSION_LEVEL_ABBREVIATION Ljava/lang/String;
+	public static final field ALT_TEXT Ljava/lang/String;
+	public static final field ARRIVAL_PLATFORM Ljava/lang/String;
+	public static final field ARTIFACT Ljava/lang/String;
+	public static final field ARTIFACT_VERIFIED Ljava/lang/String;
+	public static final field AUTHENTICATION_TOKEN Ljava/lang/String;
+	public static final field BACKGROUND_COLOR Ljava/lang/String;
+	public static final field BACKGROUND_IMAGE Ljava/lang/String;
+	public static final field BAGGAGE_ALLOWANCE Ljava/lang/String;
+	public static final field BAGGAGE_TAG Ljava/lang/String;
+	public static final field BALANCE Ljava/lang/String;
+	public static final field BALANCE_CURRENCY Ljava/lang/String;
+	public static final field BARCODE Ljava/lang/String;
+	public static final field BARCODE_CLASS Ljava/lang/String;
+	public static final field BEACON Ljava/lang/String;
+	public static final field BEACON_CLASS Ljava/lang/String;
+	public static final field BEACON_MAJOR Ljava/lang/String;
+	public static final field BEACON_MINOR Ljava/lang/String;
+	public static final field BOARDING_TIME Ljava/lang/String;
+	public static final field BOARDING_ZONE Ljava/lang/String;
+	public static final field BOX_OFFICE_OPEN_TIME Ljava/lang/String;
+	public static final field CATEGORY Ljava/lang/String;
+	public static final field CHANGE_MESSAGE Ljava/lang/String;
+	public static final field CITY_NAME Ljava/lang/String;
+	public static final field COACH Ljava/lang/String;
+	public static final field COACH_NUMBER Ljava/lang/String;
+	public static final field COMPARTMENT_CODE Ljava/lang/String;
+	public static final field DATE_UNANNOUNCED Ljava/lang/String;
+	public static final field DATE_UNDETERMINED Ljava/lang/String;
+	public static final field DEPARTURE_PLATFORM Ljava/lang/String;
+	public static final field DETAIL Ljava/lang/String;
+	public static final field DETAIL_CLASS Ljava/lang/String;
+	public static final field DOCUMENTS_VERIFIED Ljava/lang/String;
+	public static final field DURATION Ljava/lang/String;
+	public static final field ELECTRONIC_TICKET Ljava/lang/String;
+	public static final field ENCODING Ljava/lang/String;
+	public static final field ENTRANCE Ljava/lang/String;
+	public static final field ENTRANCE_DOOR Ljava/lang/String;
+	public static final field ENTRANCE_GATE Ljava/lang/String;
+	public static final field ENTRANCE_PORTAL Ljava/lang/String;
+	public static final field FAN_ZONE_OPEN_TIME Ljava/lang/String;
+	public static final field FARE_CLASS Ljava/lang/String;
+	public static final field FAST_TRACK Ljava/lang/String;
+	public static final field FOOTER_BACKGROUND_COLOR Ljava/lang/String;
+	public static final field FOOTER_IMAGE Ljava/lang/String;
+	public static final field FOREGROUND_COLOR Ljava/lang/String;
+	public static final field GATES_OPEN_TIME Ljava/lang/String;
+	public static final field GENRE Ljava/lang/String;
+	public static final field GROUPING_IDENTIFIER Ljava/lang/String;
+	public static final field ICON_IMAGE Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/SolidShare;
+	public static final field ISSUER Ljava/lang/String;
+	public static final field LABEL Ljava/lang/String;
+	public static final field LABEL_COLOR Ljava/lang/String;
+	public static final field LEAGUE_ABBREVIATION Ljava/lang/String;
+	public static final field LEAGUE_NAME Ljava/lang/String;
+	public static final field LINK_URL Ljava/lang/String;
+	public static final field LOGO_IMAGE Ljava/lang/String;
+	public static final field LOGO_SYMBOL_NAME Ljava/lang/String;
+	public static final field LOGO_TEXT Ljava/lang/String;
+	public static final field MAX_DISTANCE Ljava/lang/String;
+	public static final field MEMBERSHIP_STATUS Ljava/lang/String;
+	public static final field MODE Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NICKNAME Ljava/lang/String;
+	public static final field ORDER Ljava/lang/String;
+	public static final field ORGANIZATION_NAME Ljava/lang/String;
+	public static final field ORIGINAL_ARRIVAL_TIME Ljava/lang/String;
+	public static final field ORIGINAL_BOARDING_TIME Ljava/lang/String;
+	public static final field ORIGINAL_DEPARTURE_TIME Ljava/lang/String;
+	public static final field OWNER Ljava/lang/String;
+	public static final field PARKING_OPEN_TIME Ljava/lang/String;
+	public static final field PASSENGER_CAPABILITY Ljava/lang/String;
+	public static final field PASSENGER_STATUS Ljava/lang/String;
+	public static final field PASSWORD Ljava/lang/String;
+	public static final field PASS_STYLE_CLASS Ljava/lang/String;
+	public static final field PASS_TYPE_IDENTIFIER Ljava/lang/String;
+	public static final field PAYLOAD Ljava/lang/String;
+	public static final field PHONETIC_NAME Ljava/lang/String;
+	public static final field PLACEMENT Ljava/lang/String;
+	public static final field POINTS_BALANCE Ljava/lang/String;
+	public static final field PROXIMITY_UUID Ljava/lang/String;
+	public static final field RECEIVER Ljava/lang/String;
+	public static final field REGION_NAME Ljava/lang/String;
+	public static final field RELEVANT_DATE Ljava/lang/String;
+	public static final field RELEVANT_END_DATE Ljava/lang/String;
+	public static final field RELEVANT_LOCATION Ljava/lang/String;
+	public static final field RELEVANT_LOCATION_CLASS Ljava/lang/String;
+	public static final field RELEVANT_START_DATE Ljava/lang/String;
+	public static final field RELEVANT_TEXT Ljava/lang/String;
+	public static final field REQUESTED_MODE Ljava/lang/String;
+	public static final field RESERVATION Ljava/lang/String;
+	public static final field RESOURCE Ljava/lang/String;
+	public static final field RESOURCE_TYPE Ljava/lang/String;
+	public static final field ROOM Ljava/lang/String;
+	public static final field ROTATING Ljava/lang/String;
+	public static final field SEAT_AISLE Ljava/lang/String;
+	public static final field SEAT_DESCRIPTION Ljava/lang/String;
+	public static final field SEAT_IDENTIFIER Ljava/lang/String;
+	public static final field SEAT_LEVEL Ljava/lang/String;
+	public static final field SEAT_SECTION_COLOR Ljava/lang/String;
+	public static final field SECURITY_PROGRAM Ljava/lang/String;
+	public static final field SERIAL_NUMBER Ljava/lang/String;
+	public static final field SERVICE_BRAND Ljava/lang/String;
+	public static final field SHARE Ljava/lang/String;
+	public static final field SHARING_PROHIBITED Ljava/lang/String;
+	public static final field SILENCE_REQUESTED Ljava/lang/String;
+	public static final field SOURCE Ljava/lang/String;
+	public static final field SPECIAL_SERVICE_REQUEST Ljava/lang/String;
+	public static final field SPORT_NAME Ljava/lang/String;
+	public static final field SSID Ljava/lang/String;
+	public static final field STOP_CODE Ljava/lang/String;
+	public static final field STRIP_COLOR Ljava/lang/String;
+	public static final field STRIP_IMAGE Ljava/lang/String;
+	public static final field STYLE Ljava/lang/String;
+	public static final field SYMBOLOGY Ljava/lang/String;
+	public static final field TAILGATING_ALLOWED Ljava/lang/String;
+	public static final field TARIFF Ljava/lang/String;
+	public static final field TEAM_ABBREVIATION Ljava/lang/String;
+	public static final field TEAM_IDENTIFIER Ljava/lang/String;
+	public static final field TEXT_ALIGNMENT Ljava/lang/String;
+	public static final field THUMBNAIL_IMAGE Ljava/lang/String;
+	public static final field TICKET_INDEX_CLASS Ljava/lang/String;
+	public static final field TIME_ZONE Ljava/lang/String;
+	public static final field TRANSIT_STATUS Ljava/lang/String;
+	public static final field TRANSIT_STATUS_REASON Ljava/lang/String;
+	public static final field VALIDITY_REGION Ljava/lang/String;
+	public static final field VALUE Ljava/lang/String;
+	public static final field VEHICLE_NAME Ljava/lang/String;
+	public static final field VEHICLE_NUMBER Ljava/lang/String;
+	public static final field VEHICLE_TYPE Ljava/lang/String;
+	public static final field VENUE_CLOSE_TIME Ljava/lang/String;
+	public static final field VENUE_OPEN_TIME Ljava/lang/String;
+	public static final field VOIDED Ljava/lang/String;
+	public static final field WEB_SERVICE_URL Ljava/lang/String;
+	public static final field WIFI_NETWORK Ljava/lang/String;
+	public static final field WIFI_NETWORK_CLASS Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/VCARD {
+	public static final field ADDITIONAL_NAME Ljava/lang/String;
+	public static final field ADDRESS Ljava/lang/String;
+	public static final field ADDRESS_BOOK Ljava/lang/String;
+	public static final field ANNIVERSARY Ljava/lang/String;
+	public static final field BIRTHDAY Ljava/lang/String;
+	public static final field CELL Ljava/lang/String;
+	public static final field COUNTRY_NAME Ljava/lang/String;
+	public static final field FAMILY_NAME Ljava/lang/String;
+	public static final field FAX Ljava/lang/String;
+	public static final field FEMALE Ljava/lang/String;
+	public static final field FN Ljava/lang/String;
+	public static final field GENDER_NONE Ljava/lang/String;
+	public static final field GENDER_OTHER Ljava/lang/String;
+	public static final field GENDER_UNKNOWN Ljava/lang/String;
+	public static final field GIVEN_NAME Ljava/lang/String;
+	public static final field GROUP Ljava/lang/String;
+	public static final field GROUP_INDEX Ljava/lang/String;
+	public static final field HAS_ADDRESS Ljava/lang/String;
+	public static final field HAS_CATEGORY Ljava/lang/String;
+	public static final field HAS_EMAIL Ljava/lang/String;
+	public static final field HAS_GENDER Ljava/lang/String;
+	public static final field HAS_GEO Ljava/lang/String;
+	public static final field HAS_INSTANT_MESSAGE Ljava/lang/String;
+	public static final field HAS_LANGUAGE Ljava/lang/String;
+	public static final field HAS_MEMBER Ljava/lang/String;
+	public static final field HAS_NAME Ljava/lang/String;
+	public static final field HAS_PHOTO Ljava/lang/String;
+	public static final field HAS_RELATED Ljava/lang/String;
+	public static final field HAS_TELEPHONE Ljava/lang/String;
+	public static final field HAS_UID Ljava/lang/String;
+	public static final field HOME Ljava/lang/String;
+	public static final field HOMEPAGE Ljava/lang/String;
+	public static final field HONORIFIC_PREFIX Ljava/lang/String;
+	public static final field HONORIFIC_SUFFIX Ljava/lang/String;
+	public static final field INCLUDES_GROUP Ljava/lang/String;
+	public static final field INDIVIDUAL Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/VCARD;
+	public static final field IN_ADDRESS_BOOK Ljava/lang/String;
+	public static final field LANGUAGE Ljava/lang/String;
+	public static final field LOCALITY Ljava/lang/String;
+	public static final field MALE Ljava/lang/String;
+	public static final field MEMBER Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NAME_EMAIL_INDEX Ljava/lang/String;
+	public static final field NICKNAME Ljava/lang/String;
+	public static final field NOTE Ljava/lang/String;
+	public static final field ORGANIZATION_NAME Ljava/lang/String;
+	public static final field ORGANIZATION_UNIT Ljava/lang/String;
+	public static final field PAGER Ljava/lang/String;
+	public static final field POSTAL_CODE Ljava/lang/String;
+	public static final field POST_OFFICE_BOX Ljava/lang/String;
+	public static final field PUBLIC_ID Ljava/lang/String;
+	public static final field REGION Ljava/lang/String;
+	public static final field ROLE Ljava/lang/String;
+	public static final field STREET_ADDRESS Ljava/lang/String;
+	public static final field TEXT Ljava/lang/String;
+	public static final field TEXT_PHONE Ljava/lang/String;
+	public static final field TITLE Ljava/lang/String;
+	public static final field URL Ljava/lang/String;
+	public static final field VALUE Ljava/lang/String;
+	public static final field VIDEO Ljava/lang/String;
+	public static final field VOICE Ljava/lang/String;
+	public static final field WEB_ID Ljava/lang/String;
+	public static final field WORK Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/core/vocab/XSD {
+	public static final field ANY_URI Ljava/lang/String;
+	public static final field BASE64_BINARY Ljava/lang/String;
+	public static final field BOOLEAN Ljava/lang/String;
+	public static final field BYTE Ljava/lang/String;
+	public static final field DATE Ljava/lang/String;
+	public static final field DATE_TIME Ljava/lang/String;
+	public static final field DATE_TIME_STAMP Ljava/lang/String;
+	public static final field DAY_TIME_DURATION Ljava/lang/String;
+	public static final field DECIMAL Ljava/lang/String;
+	public static final field DOUBLE Ljava/lang/String;
+	public static final field DURATION Ljava/lang/String;
+	public static final field FLOAT Ljava/lang/String;
+	public static final field G_DAY Ljava/lang/String;
+	public static final field G_MONTH Ljava/lang/String;
+	public static final field G_YEAR Ljava/lang/String;
+	public static final field HEX_BINARY Ljava/lang/String;
+	public static final field INSTANCE Lcom/erfangholami/solidservices/core/vocab/XSD;
+	public static final field INT Ljava/lang/String;
+	public static final field INTEGER Ljava/lang/String;
+	public static final field LANGUAGE Ljava/lang/String;
+	public static final field LANG_STRING Ljava/lang/String;
+	public static final field LONG Ljava/lang/String;
+	public static final field NAMESPACE Ljava/lang/String;
+	public static final field NEGATIVE_INTEGER Ljava/lang/String;
+	public static final field NON_NEGATIVE_INTEGER Ljava/lang/String;
+	public static final field NON_POSITIVE_INTEGER Ljava/lang/String;
+	public static final field NORMALIZED_STRING Ljava/lang/String;
+	public static final field POSITIVE_INTEGER Ljava/lang/String;
+	public static final field SHORT Ljava/lang/String;
+	public static final field STRING Ljava/lang/String;
+	public static final field TIME Ljava/lang/String;
+	public static final field TOKEN Ljava/lang/String;
+	public static final field UNSIGNED_INT Ljava/lang/String;
+	public static final field UNSIGNED_LONG Ljava/lang/String;
+	public static final field YEAR_MONTH_DURATION Ljava/lang/String;
+	public final fun dateTypeFor (Ljava/lang/String;)Ljava/lang/String;
+}
+

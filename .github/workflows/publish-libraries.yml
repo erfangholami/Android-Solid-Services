@@ -15,6 +15,11 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  GRADLE_ARGS: >-
+    -Dorg.gradle.java.installations.auto-detect=false
+    -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
+
 jobs:
   # Nothing is published unless the full CI suite passes on the exact ref being released.
   ci:
@@ -103,25 +108,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build the library AARs
-        run: ./gradlew :rdf-core:assemble :rdf-turtle:assemble :rdf-jsonld:assemble :Shared:assemble :ipc:assembleRelease :api:assemble :client:assembleRelease :host:assembleRelease -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
+      - name: Build the libraries
+        run: ./gradlew assemble $GRADLE_ARGS
 
+      # Maven Central has the libraries for all platforms. The GitHub release has the Android files too, for
+      # a person who wants to look into them.
       - name: Collect release artifacts
+        env:
+          VERSION: ${{ needs.versions.outputs.version }}
         run: |
           mkdir -p release-artifacts
-          cp Shared/build/outputs/aar/Shared.aar \
-             release-artifacts/Shared-${{ needs.versions.outputs.version }}.aar
-          cp ipc/build/outputs/aar/ipc-release.aar \
-             release-artifacts/ipc-${{ needs.versions.outputs.version }}.aar
-          cp api/build/outputs/aar/api.aar \
-             release-artifacts/api-${{ needs.versions.outputs.version }}.aar
-          cp client/build/outputs/aar/client-release.aar \
-             release-artifacts/client-${{ needs.versions.outputs.version }}.aar
-          cp host/build/outputs/aar/host-release.aar \
-             release-artifacts/host-${{ needs.versions.outputs.version }}.aar
+          for aar in */build/outputs/aar/*.aar; do
+            case "$aar" in *-debug.aar | testing/* | ios-sample/*) continue ;; esac
+            module="${aar%%/*}"
+            cp "$aar" "release-artifacts/$module-$VERSION.aar"
+          done
+          ls -l release-artifacts
 
       - name: Publish libraries to Maven Central
-        run: ./gradlew :rdf-core:publishAndReleaseToMavenCentral :rdf-turtle:publishAndReleaseToMavenCentral :rdf-jsonld:publishAndReleaseToMavenCentral :Shared:publishAndReleaseToMavenCentral :ipc:publishAndReleaseToMavenCentral :api:publishAndReleaseToMavenCentral :client:publishAndReleaseToMavenCentral :host:publishAndReleaseToMavenCentral --no-configuration-cache -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
+        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache $GRADLE_ARGS
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.SONATYPE_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SONATYPE_PASSWORD }}

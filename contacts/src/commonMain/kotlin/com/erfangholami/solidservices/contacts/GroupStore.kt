@@ -1,0 +1,49 @@
+package com.erfangholami.solidservices.contacts
+
+import com.erfangholami.solidservices.contacts.model.FullGroup
+import com.erfangholami.solidservices.core.result.SolidResult
+
+/**
+ * Manages the contact groups (`vcard:Group`) of an address book and their
+ * memberships.
+ */
+public interface GroupStore {
+
+    /**
+     * Creates a group titled [title] in the address book at [addressBookUri],
+     * optionally adding the contacts in [contactUris] as members.
+     */
+    public suspend fun create(
+        ownerWebId: String,
+        addressBookUri: String,
+        title: String,
+        contactUris: List<String> = emptyList(),
+    ): SolidResult<FullGroup>
+
+    /** Reads the group at [groupUri] with its member summaries. */
+    public suspend fun get(
+        ownerWebId: String,
+        groupUri: String,
+    ): SolidResult<FullGroup>
+
+    /** Deletes the group at [groupUri] from the address book at [addressBookUri]. */
+    public suspend fun delete(
+        ownerWebId: String,
+        addressBookUri: String,
+        groupUri: String,
+    ): SolidResult<FullGroup>
+
+    /** Adds the contact at [contactUri] to the group at [groupUri]. */
+    public suspend fun addMember(
+        ownerWebId: String,
+        groupUri: String,
+        contactUri: String,
+    ): SolidResult<FullGroup>
+
+    /** Removes the contact at [contactUri] from the group at [groupUri]. */
+    public suspend fun removeMember(
+        ownerWebId: String,
+        groupUri: String,
+        contactUri: String,
+    ): SolidResult<FullGroup>
+}

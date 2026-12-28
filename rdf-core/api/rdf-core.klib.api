@@ -5,168 +5,168 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <com.erfangholami.androidsolidservices:rdf-core>
-abstract fun interface com.erfangholami.androidsolidservices.rdf/RdfDocumentSource { // com.erfangholami.androidsolidservices.rdf/RdfDocumentSource|null[0]
-    abstract fun find(kotlin/String): kotlin/String? // com.erfangholami.androidsolidservices.rdf/RdfDocumentSource.find|find(kotlin.String){}[0]
+// Library unique name: <com.erfangholami.solidservices:rdf-core>
+abstract fun interface com.erfangholami.solidservices.rdf/RdfDocumentSource { // com.erfangholami.solidservices.rdf/RdfDocumentSource|null[0]
+    abstract fun find(kotlin/String): kotlin/String? // com.erfangholami.solidservices.rdf/RdfDocumentSource.find|find(kotlin.String){}[0]
 
-    final object None : com.erfangholami.androidsolidservices.rdf/RdfDocumentSource { // com.erfangholami.androidsolidservices.rdf/RdfDocumentSource.None|null[0]
-        final fun find(kotlin/String): kotlin/String? // com.erfangholami.androidsolidservices.rdf/RdfDocumentSource.None.find|find(kotlin.String){}[0]
+    final object None : com.erfangholami.solidservices.rdf/RdfDocumentSource { // com.erfangholami.solidservices.rdf/RdfDocumentSource.None|null[0]
+        final fun find(kotlin/String): kotlin/String? // com.erfangholami.solidservices.rdf/RdfDocumentSource.None.find|find(kotlin.String){}[0]
     }
 }
 
-abstract fun interface com.erfangholami.androidsolidservices.rdf/RdfReader { // com.erfangholami.androidsolidservices.rdf/RdfReader|null[0]
-    abstract fun read(kotlin/String, com.erfangholami.androidsolidservices.rdf/RdfReadOptions): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.rdf/RdfReader.read|read(kotlin.String;com.erfangholami.androidsolidservices.rdf.RdfReadOptions){}[0]
+abstract fun interface com.erfangholami.solidservices.rdf/RdfReader { // com.erfangholami.solidservices.rdf/RdfReader|null[0]
+    abstract fun read(kotlin/String, com.erfangholami.solidservices.rdf/RdfReadOptions): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.rdf/RdfReader.read|read(kotlin.String;com.erfangholami.solidservices.rdf.RdfReadOptions){}[0]
 }
 
-abstract fun interface com.erfangholami.androidsolidservices.rdf/RdfWriter { // com.erfangholami.androidsolidservices.rdf/RdfWriter|null[0]
-    abstract fun write(kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad>, com.erfangholami.androidsolidservices.rdf/RdfWriteOptions): kotlin/String // com.erfangholami.androidsolidservices.rdf/RdfWriter.write|write(kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>;com.erfangholami.androidsolidservices.rdf.RdfWriteOptions){}[0]
+abstract fun interface com.erfangholami.solidservices.rdf/RdfWriter { // com.erfangholami.solidservices.rdf/RdfWriter|null[0]
+    abstract fun write(kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad>, com.erfangholami.solidservices.rdf/RdfWriteOptions): kotlin/String // com.erfangholami.solidservices.rdf/RdfWriter.write|write(kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>;com.erfangholami.solidservices.rdf.RdfWriteOptions){}[0]
 }
 
-abstract interface com.erfangholami.androidsolidservices.rdf/RdfFormat { // com.erfangholami.androidsolidservices.rdf/RdfFormat|null[0]
-    abstract val mediaTypes // com.erfangholami.androidsolidservices.rdf/RdfFormat.mediaTypes|{}mediaTypes[0]
-        abstract fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.rdf/RdfFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
-    open val reader // com.erfangholami.androidsolidservices.rdf/RdfFormat.reader|{}reader[0]
-        open fun <get-reader>(): com.erfangholami.androidsolidservices.rdf/RdfReader? // com.erfangholami.androidsolidservices.rdf/RdfFormat.reader.<get-reader>|<get-reader>(){}[0]
-    open val writer // com.erfangholami.androidsolidservices.rdf/RdfFormat.writer|{}writer[0]
-        open fun <get-writer>(): com.erfangholami.androidsolidservices.rdf/RdfWriter? // com.erfangholami.androidsolidservices.rdf/RdfFormat.writer.<get-writer>|<get-writer>(){}[0]
+abstract interface com.erfangholami.solidservices.rdf/RdfFormat { // com.erfangholami.solidservices.rdf/RdfFormat|null[0]
+    abstract val mediaTypes // com.erfangholami.solidservices.rdf/RdfFormat.mediaTypes|{}mediaTypes[0]
+        abstract fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.solidservices.rdf/RdfFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
+    open val reader // com.erfangholami.solidservices.rdf/RdfFormat.reader|{}reader[0]
+        open fun <get-reader>(): com.erfangholami.solidservices.rdf/RdfReader? // com.erfangholami.solidservices.rdf/RdfFormat.reader.<get-reader>|<get-reader>(){}[0]
+    open val writer // com.erfangholami.solidservices.rdf/RdfFormat.writer|{}writer[0]
+        open fun <get-writer>(): com.erfangholami.solidservices.rdf/RdfWriter? // com.erfangholami.solidservices.rdf/RdfFormat.writer.<get-writer>|<get-writer>(){}[0]
 }
 
-final class com.erfangholami.androidsolidservices.rdf/Iri { // com.erfangholami.androidsolidservices.rdf/Iri|null[0]
-    final val authority // com.erfangholami.androidsolidservices.rdf/Iri.authority|{}authority[0]
-        final fun <get-authority>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.authority.<get-authority>|<get-authority>(){}[0]
-    final val fragment // com.erfangholami.androidsolidservices.rdf/Iri.fragment|{}fragment[0]
-        final fun <get-fragment>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.fragment.<get-fragment>|<get-fragment>(){}[0]
-    final val host // com.erfangholami.androidsolidservices.rdf/Iri.host|{}host[0]
-        final fun <get-host>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.host.<get-host>|<get-host>(){}[0]
-    final val isAbsolute // com.erfangholami.androidsolidservices.rdf/Iri.isAbsolute|{}isAbsolute[0]
-        final fun <get-isAbsolute>(): kotlin/Boolean // com.erfangholami.androidsolidservices.rdf/Iri.isAbsolute.<get-isAbsolute>|<get-isAbsolute>(){}[0]
-    final val origin // com.erfangholami.androidsolidservices.rdf/Iri.origin|{}origin[0]
-        final fun <get-origin>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.origin.<get-origin>|<get-origin>(){}[0]
-    final val path // com.erfangholami.androidsolidservices.rdf/Iri.path|{}path[0]
-        final fun <get-path>(): kotlin/String // com.erfangholami.androidsolidservices.rdf/Iri.path.<get-path>|<get-path>(){}[0]
-    final val port // com.erfangholami.androidsolidservices.rdf/Iri.port|{}port[0]
-        final fun <get-port>(): kotlin/Int? // com.erfangholami.androidsolidservices.rdf/Iri.port.<get-port>|<get-port>(){}[0]
-    final val query // com.erfangholami.androidsolidservices.rdf/Iri.query|{}query[0]
-        final fun <get-query>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.query.<get-query>|<get-query>(){}[0]
-    final val scheme // com.erfangholami.androidsolidservices.rdf/Iri.scheme|{}scheme[0]
-        final fun <get-scheme>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/Iri.scheme.<get-scheme>|<get-scheme>(){}[0]
+final class com.erfangholami.solidservices.rdf/Iri { // com.erfangholami.solidservices.rdf/Iri|null[0]
+    final val authority // com.erfangholami.solidservices.rdf/Iri.authority|{}authority[0]
+        final fun <get-authority>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.authority.<get-authority>|<get-authority>(){}[0]
+    final val fragment // com.erfangholami.solidservices.rdf/Iri.fragment|{}fragment[0]
+        final fun <get-fragment>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.fragment.<get-fragment>|<get-fragment>(){}[0]
+    final val host // com.erfangholami.solidservices.rdf/Iri.host|{}host[0]
+        final fun <get-host>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.host.<get-host>|<get-host>(){}[0]
+    final val isAbsolute // com.erfangholami.solidservices.rdf/Iri.isAbsolute|{}isAbsolute[0]
+        final fun <get-isAbsolute>(): kotlin/Boolean // com.erfangholami.solidservices.rdf/Iri.isAbsolute.<get-isAbsolute>|<get-isAbsolute>(){}[0]
+    final val origin // com.erfangholami.solidservices.rdf/Iri.origin|{}origin[0]
+        final fun <get-origin>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.origin.<get-origin>|<get-origin>(){}[0]
+    final val path // com.erfangholami.solidservices.rdf/Iri.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.erfangholami.solidservices.rdf/Iri.path.<get-path>|<get-path>(){}[0]
+    final val port // com.erfangholami.solidservices.rdf/Iri.port|{}port[0]
+        final fun <get-port>(): kotlin/Int? // com.erfangholami.solidservices.rdf/Iri.port.<get-port>|<get-port>(){}[0]
+    final val query // com.erfangholami.solidservices.rdf/Iri.query|{}query[0]
+        final fun <get-query>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.query.<get-query>|<get-query>(){}[0]
+    final val scheme // com.erfangholami.solidservices.rdf/Iri.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String? // com.erfangholami.solidservices.rdf/Iri.scheme.<get-scheme>|<get-scheme>(){}[0]
 
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.androidsolidservices.rdf/Iri.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.erfangholami.androidsolidservices.rdf/Iri.hashCode|hashCode(){}[0]
-    final fun resolve(kotlin/String): com.erfangholami.androidsolidservices.rdf/Iri // com.erfangholami.androidsolidservices.rdf/Iri.resolve|resolve(kotlin.String){}[0]
-    final fun toString(): kotlin/String // com.erfangholami.androidsolidservices.rdf/Iri.toString|toString(){}[0]
-    final fun withoutFragment(): com.erfangholami.androidsolidservices.rdf/Iri // com.erfangholami.androidsolidservices.rdf/Iri.withoutFragment|withoutFragment(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.solidservices.rdf/Iri.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.solidservices.rdf/Iri.hashCode|hashCode(){}[0]
+    final fun resolve(kotlin/String): com.erfangholami.solidservices.rdf/Iri // com.erfangholami.solidservices.rdf/Iri.resolve|resolve(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.solidservices.rdf/Iri.toString|toString(){}[0]
+    final fun withoutFragment(): com.erfangholami.solidservices.rdf/Iri // com.erfangholami.solidservices.rdf/Iri.withoutFragment|withoutFragment(){}[0]
 
-    final object Companion { // com.erfangholami.androidsolidservices.rdf/Iri.Companion|null[0]
-        final fun isAbsolute(kotlin/String): kotlin/Boolean // com.erfangholami.androidsolidservices.rdf/Iri.Companion.isAbsolute|isAbsolute(kotlin.String){}[0]
-        final fun parse(kotlin/String): com.erfangholami.androidsolidservices.rdf/Iri // com.erfangholami.androidsolidservices.rdf/Iri.Companion.parse|parse(kotlin.String){}[0]
+    final object Companion { // com.erfangholami.solidservices.rdf/Iri.Companion|null[0]
+        final fun isAbsolute(kotlin/String): kotlin/Boolean // com.erfangholami.solidservices.rdf/Iri.Companion.isAbsolute|isAbsolute(kotlin.String){}[0]
+        final fun parse(kotlin/String): com.erfangholami.solidservices.rdf/Iri // com.erfangholami.solidservices.rdf/Iri.Companion.parse|parse(kotlin.String){}[0]
     }
 }
 
-final class com.erfangholami.androidsolidservices.rdf/RdfDocumentRequiredException : com.erfangholami.androidsolidservices.rdf/RdfException { // com.erfangholami.androidsolidservices.rdf/RdfDocumentRequiredException|null[0]
-    constructor <init>(kotlin/String) // com.erfangholami.androidsolidservices.rdf/RdfDocumentRequiredException.<init>|<init>(kotlin.String){}[0]
+final class com.erfangholami.solidservices.rdf/RdfDocumentRequiredException : com.erfangholami.solidservices.rdf/RdfException { // com.erfangholami.solidservices.rdf/RdfDocumentRequiredException|null[0]
+    constructor <init>(kotlin/String) // com.erfangholami.solidservices.rdf/RdfDocumentRequiredException.<init>|<init>(kotlin.String){}[0]
 
-    final val iri // com.erfangholami.androidsolidservices.rdf/RdfDocumentRequiredException.iri|{}iri[0]
-        final fun <get-iri>(): kotlin/String // com.erfangholami.androidsolidservices.rdf/RdfDocumentRequiredException.iri.<get-iri>|<get-iri>(){}[0]
+    final val iri // com.erfangholami.solidservices.rdf/RdfDocumentRequiredException.iri|{}iri[0]
+        final fun <get-iri>(): kotlin/String // com.erfangholami.solidservices.rdf/RdfDocumentRequiredException.iri.<get-iri>|<get-iri>(){}[0]
 }
 
-final class com.erfangholami.androidsolidservices.rdf/RdfFormats { // com.erfangholami.androidsolidservices.rdf/RdfFormats|null[0]
-    constructor <init>(kotlin.collections/List<com.erfangholami.androidsolidservices.rdf/RdfFormat>) // com.erfangholami.androidsolidservices.rdf/RdfFormats.<init>|<init>(kotlin.collections.List<com.erfangholami.androidsolidservices.rdf.RdfFormat>){}[0]
-    constructor <init>(kotlin/Array<out com.erfangholami.androidsolidservices.rdf/RdfFormat>...) // com.erfangholami.androidsolidservices.rdf/RdfFormats.<init>|<init>(kotlin.Array<out|com.erfangholami.androidsolidservices.rdf.RdfFormat>...){}[0]
+final class com.erfangholami.solidservices.rdf/RdfFormats { // com.erfangholami.solidservices.rdf/RdfFormats|null[0]
+    constructor <init>(kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfFormat>) // com.erfangholami.solidservices.rdf/RdfFormats.<init>|<init>(kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfFormat>){}[0]
+    constructor <init>(kotlin/Array<out com.erfangholami.solidservices.rdf/RdfFormat>...) // com.erfangholami.solidservices.rdf/RdfFormats.<init>|<init>(kotlin.Array<out|com.erfangholami.solidservices.rdf.RdfFormat>...){}[0]
 
-    final val acceptHeader // com.erfangholami.androidsolidservices.rdf/RdfFormats.acceptHeader|{}acceptHeader[0]
-        final fun <get-acceptHeader>(): kotlin/String // com.erfangholami.androidsolidservices.rdf/RdfFormats.acceptHeader.<get-acceptHeader>|<get-acceptHeader>(){}[0]
-    final val formats // com.erfangholami.androidsolidservices.rdf/RdfFormats.formats|{}formats[0]
-        final fun <get-formats>(): kotlin.collections/List<com.erfangholami.androidsolidservices.rdf/RdfFormat> // com.erfangholami.androidsolidservices.rdf/RdfFormats.formats.<get-formats>|<get-formats>(){}[0]
+    final val acceptHeader // com.erfangholami.solidservices.rdf/RdfFormats.acceptHeader|{}acceptHeader[0]
+        final fun <get-acceptHeader>(): kotlin/String // com.erfangholami.solidservices.rdf/RdfFormats.acceptHeader.<get-acceptHeader>|<get-acceptHeader>(){}[0]
+    final val formats // com.erfangholami.solidservices.rdf/RdfFormats.formats|{}formats[0]
+        final fun <get-formats>(): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfFormat> // com.erfangholami.solidservices.rdf/RdfFormats.formats.<get-formats>|<get-formats>(){}[0]
 
-    final fun canRead(kotlin/String): kotlin/Boolean // com.erfangholami.androidsolidservices.rdf/RdfFormats.canRead|canRead(kotlin.String){}[0]
-    final fun canWrite(kotlin/String): kotlin/Boolean // com.erfangholami.androidsolidservices.rdf/RdfFormats.canWrite|canWrite(kotlin.String){}[0]
-    final fun plus(com.erfangholami.androidsolidservices.rdf/RdfFormat): com.erfangholami.androidsolidservices.rdf/RdfFormats // com.erfangholami.androidsolidservices.rdf/RdfFormats.plus|plus(com.erfangholami.androidsolidservices.rdf.RdfFormat){}[0]
-    final fun read(kotlin/String, kotlin/String, com.erfangholami.androidsolidservices.rdf/RdfReadOptions = ...): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.rdf/RdfFormats.read|read(kotlin.String;kotlin.String;com.erfangholami.androidsolidservices.rdf.RdfReadOptions){}[0]
-    final fun write(kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad>, kotlin/String, com.erfangholami.androidsolidservices.rdf/RdfWriteOptions = ...): kotlin/String // com.erfangholami.androidsolidservices.rdf/RdfFormats.write|write(kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>;kotlin.String;com.erfangholami.androidsolidservices.rdf.RdfWriteOptions){}[0]
+    final fun canRead(kotlin/String): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfFormats.canRead|canRead(kotlin.String){}[0]
+    final fun canWrite(kotlin/String): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfFormats.canWrite|canWrite(kotlin.String){}[0]
+    final fun plus(com.erfangholami.solidservices.rdf/RdfFormat): com.erfangholami.solidservices.rdf/RdfFormats // com.erfangholami.solidservices.rdf/RdfFormats.plus|plus(com.erfangholami.solidservices.rdf.RdfFormat){}[0]
+    final fun read(kotlin/String, kotlin/String, com.erfangholami.solidservices.rdf/RdfReadOptions = ...): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.rdf/RdfFormats.read|read(kotlin.String;kotlin.String;com.erfangholami.solidservices.rdf.RdfReadOptions){}[0]
+    final fun write(kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad>, kotlin/String, com.erfangholami.solidservices.rdf/RdfWriteOptions = ...): kotlin/String // com.erfangholami.solidservices.rdf/RdfFormats.write|write(kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>;kotlin.String;com.erfangholami.solidservices.rdf.RdfWriteOptions){}[0]
 }
 
-final class com.erfangholami.androidsolidservices.rdf/RdfReadOptions { // com.erfangholami.androidsolidservices.rdf/RdfReadOptions|null[0]
-    constructor <init>(kotlin/String? = ..., com.erfangholami.androidsolidservices.rdf/RdfDocumentSource = ...) // com.erfangholami.androidsolidservices.rdf/RdfReadOptions.<init>|<init>(kotlin.String?;com.erfangholami.androidsolidservices.rdf.RdfDocumentSource){}[0]
+final class com.erfangholami.solidservices.rdf/RdfQuad { // com.erfangholami.solidservices.rdf/RdfQuad|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.erfangholami.solidservices.rdf/RdfQuad.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
 
-    final val baseIri // com.erfangholami.androidsolidservices.rdf/RdfReadOptions.baseIri|{}baseIri[0]
-        final fun <get-baseIri>(): kotlin/String? // com.erfangholami.androidsolidservices.rdf/RdfReadOptions.baseIri.<get-baseIri>|<get-baseIri>(){}[0]
-    final val documents // com.erfangholami.androidsolidservices.rdf/RdfReadOptions.documents|{}documents[0]
-        final fun <get-documents>(): com.erfangholami.androidsolidservices.rdf/RdfDocumentSource // com.erfangholami.androidsolidservices.rdf/RdfReadOptions.documents.<get-documents>|<get-documents>(){}[0]
-}
+    final val datatype // com.erfangholami.solidservices.rdf/RdfQuad.datatype|{}datatype[0]
+        final fun <get-datatype>(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.datatype.<get-datatype>|<get-datatype>(){}[0]
+    final val graph // com.erfangholami.solidservices.rdf/RdfQuad.graph|{}graph[0]
+        final fun <get-graph>(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.graph.<get-graph>|<get-graph>(){}[0]
+    final val isBlankObject // com.erfangholami.solidservices.rdf/RdfQuad.isBlankObject|{}isBlankObject[0]
+        final fun <get-isBlankObject>(): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfQuad.isBlankObject.<get-isBlankObject>|<get-isBlankObject>(){}[0]
+    final val isBlankSubject // com.erfangholami.solidservices.rdf/RdfQuad.isBlankSubject|{}isBlankSubject[0]
+        final fun <get-isBlankSubject>(): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfQuad.isBlankSubject.<get-isBlankSubject>|<get-isBlankSubject>(){}[0]
+    final val isLiteralObject // com.erfangholami.solidservices.rdf/RdfQuad.isLiteralObject|{}isLiteralObject[0]
+        final fun <get-isLiteralObject>(): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfQuad.isLiteralObject.<get-isLiteralObject>|<get-isLiteralObject>(){}[0]
+    final val language // com.erfangholami.solidservices.rdf/RdfQuad.language|{}language[0]
+        final fun <get-language>(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.language.<get-language>|<get-language>(){}[0]
+    final val object // com.erfangholami.solidservices.rdf/RdfQuad.object|{}object[0]
+        final fun <get-object>(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.object.<get-object>|<get-object>(){}[0]
+    final val predicate // com.erfangholami.solidservices.rdf/RdfQuad.predicate|{}predicate[0]
+        final fun <get-predicate>(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.predicate.<get-predicate>|<get-predicate>(){}[0]
+    final val subject // com.erfangholami.solidservices.rdf/RdfQuad.subject|{}subject[0]
+        final fun <get-subject>(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.subject.<get-subject>|<get-subject>(){}[0]
 
-final class com.erfangholami.androidsolidservices.rdf/RdfWriteOptions { // com.erfangholami.androidsolidservices.rdf/RdfWriteOptions|null[0]
-    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.erfangholami.androidsolidservices.rdf/RdfWriteOptions.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final fun component1(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.component5|component5(){}[0]
+    final fun component6(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfQuad.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.solidservices.rdf/RdfQuad // com.erfangholami.solidservices.rdf/RdfQuad.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.solidservices.rdf/RdfQuad.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.solidservices.rdf/RdfQuad.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.solidservices.rdf/RdfQuad.toString|toString(){}[0]
 
-    final val prefixes // com.erfangholami.androidsolidservices.rdf/RdfWriteOptions.prefixes|{}prefixes[0]
-        final fun <get-prefixes>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.erfangholami.androidsolidservices.rdf/RdfWriteOptions.prefixes.<get-prefixes>|<get-prefixes>(){}[0]
-}
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.erfangholami.solidservices.rdf/RdfQuad> { // com.erfangholami.solidservices.rdf/RdfQuad.$serializer|null[0]
+        final val descriptor // com.erfangholami.solidservices.rdf/RdfQuad.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.erfangholami.solidservices.rdf/RdfQuad.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
 
-final class com.erfangholami.androidsolidservices.rdf/UnsupportedRdfFormatException : com.erfangholami.androidsolidservices.rdf/RdfException { // com.erfangholami.androidsolidservices.rdf/UnsupportedRdfFormatException|null[0]
-    constructor <init>(kotlin/String, kotlin/String) // com.erfangholami.androidsolidservices.rdf/UnsupportedRdfFormatException.<init>|<init>(kotlin.String;kotlin.String){}[0]
-
-    final val mediaType // com.erfangholami.androidsolidservices.rdf/UnsupportedRdfFormatException.mediaType|{}mediaType[0]
-        final fun <get-mediaType>(): kotlin/String // com.erfangholami.androidsolidservices.rdf/UnsupportedRdfFormatException.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
-}
-
-final class com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad { // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
-
-    final val datatype // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.datatype|{}datatype[0]
-        final fun <get-datatype>(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.datatype.<get-datatype>|<get-datatype>(){}[0]
-    final val graph // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.graph|{}graph[0]
-        final fun <get-graph>(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.graph.<get-graph>|<get-graph>(){}[0]
-    final val isBlankObject // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isBlankObject|{}isBlankObject[0]
-        final fun <get-isBlankObject>(): kotlin/Boolean // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isBlankObject.<get-isBlankObject>|<get-isBlankObject>(){}[0]
-    final val isBlankSubject // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isBlankSubject|{}isBlankSubject[0]
-        final fun <get-isBlankSubject>(): kotlin/Boolean // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isBlankSubject.<get-isBlankSubject>|<get-isBlankSubject>(){}[0]
-    final val isLiteralObject // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isLiteralObject|{}isLiteralObject[0]
-        final fun <get-isLiteralObject>(): kotlin/Boolean // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.isLiteralObject.<get-isLiteralObject>|<get-isLiteralObject>(){}[0]
-    final val language // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.language|{}language[0]
-        final fun <get-language>(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.language.<get-language>|<get-language>(){}[0]
-    final val object // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.object|{}object[0]
-        final fun <get-object>(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.object.<get-object>|<get-object>(){}[0]
-    final val predicate // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.predicate|{}predicate[0]
-        final fun <get-predicate>(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.predicate.<get-predicate>|<get-predicate>(){}[0]
-    final val subject // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.subject|{}subject[0]
-        final fun <get-subject>(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.subject.<get-subject>|<get-subject>(){}[0]
-
-    final fun component1(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component1|component1(){}[0]
-    final fun component2(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component2|component2(){}[0]
-    final fun component3(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component3|component3(){}[0]
-    final fun component4(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component4|component4(){}[0]
-    final fun component5(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component5|component5(){}[0]
-    final fun component6(): kotlin/String? // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.component6|component6(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.toString|toString(){}[0]
-
-    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> { // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer|null[0]
-        final val descriptor // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer.descriptor|{}descriptor[0]
-            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer.childSerializers|childSerializers(){}[0]
-        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-        final fun serialize(kotlinx.serialization.encoding/Encoder, com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad) // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad){}[0]
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.erfangholami.solidservices.rdf/RdfQuad.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.erfangholami.solidservices.rdf/RdfQuad // com.erfangholami.solidservices.rdf/RdfQuad.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.erfangholami.solidservices.rdf/RdfQuad) // com.erfangholami.solidservices.rdf/RdfQuad.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.erfangholami.solidservices.rdf.RdfQuad){}[0]
     }
 
-    final object Companion { // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.Companion|null[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad.Companion.serializer|serializer(){}[0]
+    final object Companion { // com.erfangholami.solidservices.rdf/RdfQuad.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.rdf/RdfQuad.Companion.serializer|serializer(){}[0]
     }
 }
 
-open class com.erfangholami.androidsolidservices.rdf/RdfException : kotlin/RuntimeException { // com.erfangholami.androidsolidservices.rdf/RdfException|null[0]
-    constructor <init>(kotlin/String, kotlin/Throwable? = ...) // com.erfangholami.androidsolidservices.rdf/RdfException.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+final class com.erfangholami.solidservices.rdf/RdfReadOptions { // com.erfangholami.solidservices.rdf/RdfReadOptions|null[0]
+    constructor <init>(kotlin/String? = ..., com.erfangholami.solidservices.rdf/RdfDocumentSource = ...) // com.erfangholami.solidservices.rdf/RdfReadOptions.<init>|<init>(kotlin.String?;com.erfangholami.solidservices.rdf.RdfDocumentSource){}[0]
+
+    final val baseIri // com.erfangholami.solidservices.rdf/RdfReadOptions.baseIri|{}baseIri[0]
+        final fun <get-baseIri>(): kotlin/String? // com.erfangholami.solidservices.rdf/RdfReadOptions.baseIri.<get-baseIri>|<get-baseIri>(){}[0]
+    final val documents // com.erfangholami.solidservices.rdf/RdfReadOptions.documents|{}documents[0]
+        final fun <get-documents>(): com.erfangholami.solidservices.rdf/RdfDocumentSource // com.erfangholami.solidservices.rdf/RdfReadOptions.documents.<get-documents>|<get-documents>(){}[0]
 }
 
-open class com.erfangholami.androidsolidservices.rdf/RdfSyntaxException : com.erfangholami.androidsolidservices.rdf/RdfException { // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException|null[0]
-    constructor <init>(kotlin/String, kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Throwable? = ...) // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException.<init>|<init>(kotlin.String;kotlin.Int?;kotlin.Int?;kotlin.Throwable?){}[0]
+final class com.erfangholami.solidservices.rdf/RdfWriteOptions { // com.erfangholami.solidservices.rdf/RdfWriteOptions|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.erfangholami.solidservices.rdf/RdfWriteOptions.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
 
-    final val column // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException.column|{}column[0]
-        final fun <get-column>(): kotlin/Int? // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException.column.<get-column>|<get-column>(){}[0]
-    final val line // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException.line|{}line[0]
-        final fun <get-line>(): kotlin/Int? // com.erfangholami.androidsolidservices.rdf/RdfSyntaxException.line.<get-line>|<get-line>(){}[0]
+    final val prefixes // com.erfangholami.solidservices.rdf/RdfWriteOptions.prefixes|{}prefixes[0]
+        final fun <get-prefixes>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.erfangholami.solidservices.rdf/RdfWriteOptions.prefixes.<get-prefixes>|<get-prefixes>(){}[0]
 }
 
-final fun (kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad>).com.erfangholami.androidsolidservices.rdf/mergedWith(kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad>): kotlin.collections/List<com.erfangholami.androidsolidservices.shared.model.resource/RdfQuad> // com.erfangholami.androidsolidservices.rdf/mergedWith|mergedWith@kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>(kotlin.collections.List<com.erfangholami.androidsolidservices.shared.model.resource.RdfQuad>){}[0]
+final class com.erfangholami.solidservices.rdf/UnsupportedRdfFormatException : com.erfangholami.solidservices.rdf/RdfException { // com.erfangholami.solidservices.rdf/UnsupportedRdfFormatException|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // com.erfangholami.solidservices.rdf/UnsupportedRdfFormatException.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val mediaType // com.erfangholami.solidservices.rdf/UnsupportedRdfFormatException.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): kotlin/String // com.erfangholami.solidservices.rdf/UnsupportedRdfFormatException.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+}
+
+open class com.erfangholami.solidservices.rdf/RdfException : kotlin/RuntimeException { // com.erfangholami.solidservices.rdf/RdfException|null[0]
+    constructor <init>(kotlin/String, kotlin/Throwable? = ...) // com.erfangholami.solidservices.rdf/RdfException.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+}
+
+open class com.erfangholami.solidservices.rdf/RdfSyntaxException : com.erfangholami.solidservices.rdf/RdfException { // com.erfangholami.solidservices.rdf/RdfSyntaxException|null[0]
+    constructor <init>(kotlin/String, kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Throwable? = ...) // com.erfangholami.solidservices.rdf/RdfSyntaxException.<init>|<init>(kotlin.String;kotlin.Int?;kotlin.Int?;kotlin.Throwable?){}[0]
+
+    final val column // com.erfangholami.solidservices.rdf/RdfSyntaxException.column|{}column[0]
+        final fun <get-column>(): kotlin/Int? // com.erfangholami.solidservices.rdf/RdfSyntaxException.column.<get-column>|<get-column>(){}[0]
+    final val line // com.erfangholami.solidservices.rdf/RdfSyntaxException.line|{}line[0]
+        final fun <get-line>(): kotlin/Int? // com.erfangholami.solidservices.rdf/RdfSyntaxException.line.<get-line>|<get-line>(){}[0]
+}
+
+final fun (kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad>).com.erfangholami.solidservices.rdf/mergedWith(kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad>): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.rdf/mergedWith|mergedWith@kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>(kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>){}[0]

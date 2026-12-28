@@ -134,20 +134,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # The tests of the RDF modules hold the W3C test suites. These tests and the common tests of
-      # Shared also run on iOS in the job below.
+      # Each module has a task `test`, thus this file needs no list of the modules. The tests of the RDF
+      # modules hold the W3C test suites. The common tests also run on iOS in the job below.
       - name: Run unit tests
-        run: >-
-          ./gradlew
-          :rdf-core:jvmTest
-          :rdf-turtle:jvmTest
-          :rdf-jsonld:jvmTest
-          :Shared:testAndroidHostTest
-          :ipc:testDebugUnitTest
-          :api:testAndroidHostTest
-          :client:testDebugUnitTest
-          :host:testDebugUnitTest
-          $GRADLE_ARGS
+        run: ./gradlew test $GRADLE_ARGS
 
       - name: Upload test reports
         if: always()
@@ -240,14 +230,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Lint
-        run: >-
-          ./gradlew
-          :Shared:lintAndroidMain
-          :ipc:lintDebug
-          :api:lintAndroidMain
-          :client:lintDebug
-          :host:lintDebug
-          $GRADLE_ARGS
+        run: ./gradlew lint $GRADLE_ARGS
 
       - name: Collect Lint SARIF
         if: always()
@@ -276,7 +259,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    name: Assemble debug
+    name: Assemble
     needs: release-push
     if: needs.release-push.outputs.proceed == 'true'
     runs-on: ubuntu-latest
@@ -295,20 +278,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # The release workflow assembles the AARs, so without this a packaging break would
+      # The release workflow publishes these files, so without this a packaging break would
       # only surface at publish time.
       - name: Assemble
-        run: >-
-          ./gradlew
-          :rdf-core:assemble
-          :rdf-turtle:assemble
-          :rdf-jsonld:assemble
-          :Shared:assemble
-          :ipc:assembleDebug
-          :api:assemble
-          :client:assembleDebug
-          :host:assembleDebug
-          $GRADLE_ARGS
+        run: ./gradlew assemble $GRADLE_ARGS
 
       # An accidental change of the public API fails here. `./gradlew updateKotlinAbi` records an
       # intentional one.
@@ -320,7 +293,7 @@ jobs:
         run: ./gradlew dokkaGeneratePublicationHtml $GRADLE_ARGS
 
   # The client suite drives every SDK call across a real binder into fakes hosted in the test
-  # APK's own :fakeass process, so it needs no host app, pod or network — just an emulator. It is
+  # APK's own :fakehost process, so it needs no host app, pod or network — just an emulator. It is
   # the only CI coverage of the IPC layer: parcel marshalling, argument order, service-death
   # recovery. ~30 s of test time once the emulator is up.
   instrumented:

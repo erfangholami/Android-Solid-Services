@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:InboxReader.kt$InboxReader$private suspend fun parseAsNotification( webId: String, itemUri: String, profileCache: MutableMap&lt;String, WebId?>, ): ShareNotification?</ID>
+  </CurrentIssues>
+</SmellBaseline>

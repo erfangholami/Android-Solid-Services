@@ -1,0 +1,172 @@
+public abstract interface class com/erfangholami/solidservices/sharing/ShareLinkCodec {
+	public abstract fun bareUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun deepLink (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun deepLink$default (Lcom/erfangholami/solidservices/sharing/ShareLinkCodec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun parse (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ParsedShareLink;
+}
+
+public final class com/erfangholami/solidservices/sharing/ShareLinkCodec$DefaultImpls {
+	public static synthetic fun deepLink$default (Lcom/erfangholami/solidservices/sharing/ShareLinkCodec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/ShareStorageLayout {
+	public abstract fun catalog (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun excludedScanPaths ()Ljava/util/List;
+	public abstract fun givenIndex (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun receivedIndex (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun rootContainer (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun sharesContainer (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/SharingManager {
+	public static final field Companion Lcom/erfangholami/solidservices/sharing/SharingManager$Companion;
+	public abstract fun acceptShareRequest (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun addReceivedShare (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun addReceivedShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun createShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getAccessGrants (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getGivenSharesForResource (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getOwnerCatalog (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getShareBareUrl (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun getShareDeepLink (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun getShareDeepLink$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun getStoredGivenShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getStoredReceivedShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun makePrivate (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun parseShareDeepLink (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ParsedShareLink;
+	public abstract fun publishCatalogEntry (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun purgeGivenShares (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun purgeGivenShares$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun rebuildGivenIndex (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refreshGivenShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refreshReceivedShares (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun rejectShareRequest (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun rejectShareRequest$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun removeCatalogEntry (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeReceivedShare (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun repairOwnerControl (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun revokeShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun syncReceivedShares (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun updateShare (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/sharing/SharingManager$Companion {
+	public final fun getInstance (Lcom/erfangholami/solidservices/http/SolidSession;Lcom/erfangholami/solidservices/sharing/SharingProfile;)Lcom/erfangholami/solidservices/sharing/SharingManager;
+	public final fun getInstance (Lcom/erfangholami/solidservices/resources/SolidResourceManager;Lcom/erfangholami/solidservices/sharing/SharingProfile;)Lcom/erfangholami/solidservices/sharing/SharingManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/solidservices/sharing/SharingManager$Companion;Lcom/erfangholami/solidservices/http/SolidSession;Lcom/erfangholami/solidservices/sharing/SharingProfile;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/SharingManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/solidservices/sharing/SharingManager$Companion;Lcom/erfangholami/solidservices/resources/SolidResourceManager;Lcom/erfangholami/solidservices/sharing/SharingProfile;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/SharingManager;
+}
+
+public final class com/erfangholami/solidservices/sharing/SharingManager$DefaultImpls {
+	public static synthetic fun addReceivedShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun createShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun getShareDeepLink$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun purgeGivenShares$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun rejectShareRequest$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun updateShare$default (Lcom/erfangholami/solidservices/sharing/SharingManager;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/core/access/ShareReceiver;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/SharingProfile {
+	public abstract fun getCatalogEnabled ()Z
+	public abstract fun getLinkCodec ()Lcom/erfangholami/solidservices/sharing/ShareLinkCodec;
+	public abstract fun getStorageLayout ()Lcom/erfangholami/solidservices/sharing/ShareStorageLayout;
+	public abstract fun getVocabulary ()Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;
+}
+
+public final class com/erfangholami/solidservices/sharing/SolidShareProfile : com/erfangholami/solidservices/sharing/SharingProfile {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/SolidShareProfile;
+	public fun getCatalogEnabled ()Z
+	public fun getLinkCodec ()Lcom/erfangholami/solidservices/sharing/ShareLinkCodec;
+	public fun getStorageLayout ()Lcom/erfangholami/solidservices/sharing/ShareStorageLayout;
+	public fun getVocabulary ()Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;
+}
+
+public final class com/erfangholami/solidservices/sharing/SolidShareStorageLayout : com/erfangholami/solidservices/sharing/ShareStorageLayout {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/SolidShareStorageLayout;
+	public fun catalog (Ljava/lang/String;)Ljava/lang/String;
+	public fun excludedScanPaths ()Ljava/util/List;
+	public fun givenIndex (Ljava/lang/String;)Ljava/lang/String;
+	public fun receivedIndex (Ljava/lang/String;)Ljava/lang/String;
+	public fun rootContainer (Ljava/lang/String;)Ljava/lang/String;
+	public fun sharesContainer (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/notifications/NotificationSlugs {
+	public abstract fun getAccept ()Ljava/lang/String;
+	public abstract fun getDecisionAccept ()Ljava/lang/String;
+	public abstract fun getDecisionReject ()Ljava/lang/String;
+	public abstract fun getOffer ()Ljava/lang/String;
+	public abstract fun getReject ()Ljava/lang/String;
+	public abstract fun getRequest ()Ljava/lang/String;
+	public abstract fun getUndo ()Ljava/lang/String;
+	public abstract fun getUpdate ()Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/notifications/NotificationsManager {
+	public static final field Companion Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager$Companion;
+	public abstract fun compactInbox (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun compactInbox$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun deleteNotification (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun ensureInbox (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun listNotifications (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun listRequests (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun recordDecisionGranted (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionGranted$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun recordDecisionRejected (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionRejected$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendAccept (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendAccept$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendOffer (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendOffer$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendReject (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendReject$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendRequest$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sendUndo (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun sendUpdate (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendUpdate$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/sharing/notifications/NotificationsManager$Companion {
+	public final fun getInstance (Lcom/erfangholami/solidservices/http/SolidSession;Lcom/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile;)Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;
+	public final fun getInstance (Lcom/erfangholami/solidservices/resources/SolidResourceManager;Lcom/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile;)Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager$Companion;Lcom/erfangholami/solidservices/http/SolidSession;Lcom/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;
+	public static synthetic fun getInstance$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager$Companion;Lcom/erfangholami/solidservices/resources/SolidResourceManager;Lcom/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;
+}
+
+public final class com/erfangholami/solidservices/sharing/notifications/NotificationsManager$DefaultImpls {
+	public static synthetic fun compactInbox$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionGranted$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun recordDecisionRejected$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendAccept$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendOffer$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendReject$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendRequest$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun sendUpdate$default (Lcom/erfangholami/solidservices/sharing/notifications/NotificationsManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile {
+	public abstract fun getSlugs ()Lcom/erfangholami/solidservices/sharing/notifications/NotificationSlugs;
+	public abstract fun getVocabulary ()Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;
+}
+
+public final class com/erfangholami/solidservices/sharing/notifications/SolidShareNotificationProfile : com/erfangholami/solidservices/sharing/notifications/ShareNotificationProfile {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/notifications/SolidShareNotificationProfile;
+	public fun getSlugs ()Lcom/erfangholami/solidservices/sharing/notifications/NotificationSlugs;
+	public fun getVocabulary ()Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;
+}
+
+public final class com/erfangholami/solidservices/sharing/notifications/SolidShareNotificationSlugs : com/erfangholami/solidservices/sharing/notifications/NotificationSlugs {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/notifications/SolidShareNotificationSlugs;
+	public fun getAccept ()Ljava/lang/String;
+	public fun getDecisionAccept ()Ljava/lang/String;
+	public fun getDecisionReject ()Ljava/lang/String;
+	public fun getOffer ()Ljava/lang/String;
+	public fun getReject ()Ljava/lang/String;
+	public fun getRequest ()Ljava/lang/String;
+	public fun getUndo ()Ljava/lang/String;
+	public fun getUpdate ()Ljava/lang/String;
+}
+

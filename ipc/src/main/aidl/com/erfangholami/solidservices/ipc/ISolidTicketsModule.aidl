@@ -1,0 +1,77 @@
+package com.erfangholami.solidservices.ipc;
+
+import com.erfangholami.solidservices.ipc.ISolidParcelableCallback;
+import com.erfangholami.solidservices.tickets.model.NewTicket;
+import com.erfangholami.solidservices.tickets.model.NewTicketImages;
+
+/**
+ * AIDL IPC contract for the Solid Tickets data module — the wallet: `schema:Ticket`
+ * resources on the user's pod, registered in the Solid type index.
+ *
+ * Mirrors the in-process `TicketStore` one-for-one. Third-party apps normally use the
+ * higher-level client SDK (`Solid.getTicketsDataModule(...)`) rather than binding here
+ * directly.
+ */
+interface ISolidTicketsModule {
+
+    /** Returns the cached tickets index for [webId] — enough to render a wallet list. */
+    void listTickets(String webId, ISolidParcelableCallback callback);
+
+    /** Reads the full ticket document at [ticketUri]. */
+    void getTicket(String webId, String ticketUri, ISolidParcelableCallback callback);
+
+    /**
+     * Creates a ticket in its own sub-container of the tickets container. When [artifact]
+     * is non-null it is stored inside that sub-container (e.g. the original .pkpass) and
+     * linked from the ticket; [artifactContentType] is then required. [images] adds the
+     * pass images the same way. [storage] / [container] override the registered or default
+     * location, and [isPrivate] selects the private (default) or public type index.
+     */
+    void createTicket(
+        String webId,
+        in NewTicket newTicket,
+        @nullable String storage,
+        in @nullable byte[] artifact,
+        @nullable String artifactContentType,
+        in @nullable NewTicketImages images,
+        boolean isPrivate,
+        @nullable String container,
+        ISolidParcelableCallback callback
+    );
+
+    /**
+     * Rewrites the ticket at [ticketUri] from [updated] with replace semantics: properties
+     * absent from [updated] are removed. The created date and the artifact link are preserved.
+     */
+    void updateTicket(
+        String webId,
+        String ticketUri,
+        in NewTicket updated,
+        ISolidParcelableCallback callback
+    );
+
+    /**
+     * Replaces the ticket's stored artifact (and any provided pass-image roles) with fresh
+     * bytes, refreshing the document links. Subject to the ~1 MB Binder transaction limit.
+     */
+    void putTicketArtifact(
+        String webId,
+        String ticketUri,
+        in byte[] artifact,
+        String artifactContentType,
+        in @nullable NewTicketImages images,
+        ISolidParcelableCallback callback
+    );
+
+    /**
+     * Deletes the ticket at [ticketUri]: its index row and its whole sub-container (document,
+     * artifact, stored images). Returns the removed ticket.
+     */
+    void deleteTicket(String webId, String ticketUri, ISolidParcelableCallback callback);
+
+    /**
+     * Reads a binary stored with a ticket (the artifact or a stored pass image). Subject to
+     * the ~1 MB Binder transaction limit.
+     */
+    void getTicketArtifact(String webId, String artifactUri, ISolidParcelableCallback callback);
+}

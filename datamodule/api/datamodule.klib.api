@@ -1,0 +1,20 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:datamodule>
+abstract interface <#A: kotlin/Any?> com.erfangholami.solidservices.datamodule/ShareableEntityStore { // com.erfangholami.solidservices.datamodule/ShareableEntityStore|null[0]
+    abstract val entityTypeIri // com.erfangholami.solidservices.datamodule/ShareableEntityStore.entityTypeIri|{}entityTypeIri[0]
+        abstract fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.solidservices.datamodule/ShareableEntityStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract fun displayName(#A): kotlin/String? // com.erfangholami.solidservices.datamodule/ShareableEntityStore.displayName|displayName(1:0){}[0]
+    abstract fun publicShareTarget(#A): kotlin/String? // com.erfangholami.solidservices.datamodule/ShareableEntityStore.publicShareTarget|publicShareTarget(1:0){}[0]
+    abstract fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.solidservices.datamodule/ShareableEntityStore.shareTarget|shareTarget(kotlin.String){}[0]
+    abstract suspend fun findInContainer(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<#A> // com.erfangholami.solidservices.datamodule/ShareableEntityStore.findInContainer|findInContainer(kotlin.String;kotlin.String){}[0]
+}
+
+final const val com.erfangholami.solidservices.datamodule/DATA_MODULE_ROOT // com.erfangholami.solidservices.datamodule/DATA_MODULE_ROOT|{}DATA_MODULE_ROOT[0]
+    final fun <get-DATA_MODULE_ROOT>(): kotlin/String // com.erfangholami.solidservices.datamodule/DATA_MODULE_ROOT.<get-DATA_MODULE_ROOT>|<get-DATA_MODULE_ROOT>(){}[0]

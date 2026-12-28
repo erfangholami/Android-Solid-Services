@@ -1,0 +1,62 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:notifications>
+abstract interface com.erfangholami.solidservices.notifications/NotificationTransport { // com.erfangholami.solidservices.notifications/NotificationTransport|null[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin/Boolean> // com.erfangholami.solidservices.notifications/NotificationTransport.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun discoverInbox(kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin/String?> // com.erfangholami.solidservices.notifications/NotificationTransport.discoverInbox|discoverInbox(kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin.collections/List<com.erfangholami.solidservices.notifications/RawNotification>> // com.erfangholami.solidservices.notifications/NotificationTransport.list|list(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun post(kotlin/String, kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String? = ...): com.erfangholami.solidservices.core.result/SolidResult<kotlin/String?> // com.erfangholami.solidservices.notifications/NotificationTransport.post|post(kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String?){}[0]
+    abstract suspend fun read(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.notifications/RawNotification> // com.erfangholami.solidservices.notifications/NotificationTransport.read|read(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun subscribe(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlinx.coroutines.flow/Flow<com.erfangholami.solidservices.notifications/RawNotification>> // com.erfangholami.solidservices.notifications/NotificationTransport.subscribe|subscribe(kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.solidservices.notifications/NotificationTransport.Companion|null[0]
+        final fun getInstance(com.erfangholami.solidservices.http/SolidSession): com.erfangholami.solidservices.notifications/NotificationTransport // com.erfangholami.solidservices.notifications/NotificationTransport.Companion.getInstance|getInstance(com.erfangholami.solidservices.http.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.solidservices.resources/SolidResourceManager): com.erfangholami.solidservices.notifications/NotificationTransport // com.erfangholami.solidservices.notifications/NotificationTransport.Companion.getInstance|getInstance(com.erfangholami.solidservices.resources.SolidResourceManager){}[0]
+    }
+}
+
+final class com.erfangholami.solidservices.notifications/RawNotification { // com.erfangholami.solidservices.notifications/RawNotification|null[0]
+    constructor <init>(kotlin/String, kotlin/String?, kotlin.collections/List<kotlin/String>, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad>) // com.erfangholami.solidservices.notifications/RawNotification.<init>|<init>(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>){}[0]
+
+    final val activitySubject // com.erfangholami.solidservices.notifications/RawNotification.activitySubject|{}activitySubject[0]
+        final fun <get-activitySubject>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.activitySubject.<get-activitySubject>|<get-activitySubject>(){}[0]
+    final val actor // com.erfangholami.solidservices.notifications/RawNotification.actor|{}actor[0]
+        final fun <get-actor>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.actor.<get-actor>|<get-actor>(){}[0]
+    final val inReplyTo // com.erfangholami.solidservices.notifications/RawNotification.inReplyTo|{}inReplyTo[0]
+        final fun <get-inReplyTo>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.inReplyTo.<get-inReplyTo>|<get-inReplyTo>(){}[0]
+    final val object // com.erfangholami.solidservices.notifications/RawNotification.object|{}object[0]
+        final fun <get-object>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.object.<get-object>|<get-object>(){}[0]
+    final val publishedAt // com.erfangholami.solidservices.notifications/RawNotification.publishedAt|{}publishedAt[0]
+        final fun <get-publishedAt>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.publishedAt.<get-publishedAt>|<get-publishedAt>(){}[0]
+    final val quads // com.erfangholami.solidservices.notifications/RawNotification.quads|{}quads[0]
+        final fun <get-quads>(): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.notifications/RawNotification.quads.<get-quads>|<get-quads>(){}[0]
+    final val summary // com.erfangholami.solidservices.notifications/RawNotification.summary|{}summary[0]
+        final fun <get-summary>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.summary.<get-summary>|<get-summary>(){}[0]
+    final val target // com.erfangholami.solidservices.notifications/RawNotification.target|{}target[0]
+        final fun <get-target>(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.target.<get-target>|<get-target>(){}[0]
+    final val types // com.erfangholami.solidservices.notifications/RawNotification.types|{}types[0]
+        final fun <get-types>(): kotlin.collections/List<kotlin/String> // com.erfangholami.solidservices.notifications/RawNotification.types.<get-types>|<get-types>(){}[0]
+    final val uri // com.erfangholami.solidservices.notifications/RawNotification.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String // com.erfangholami.solidservices.notifications/RawNotification.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun component1(): kotlin/String // com.erfangholami.solidservices.notifications/RawNotification.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> // com.erfangholami.solidservices.notifications/RawNotification.component10|component10(){}[0]
+    final fun component2(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // com.erfangholami.solidservices.notifications/RawNotification.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component5|component5(){}[0]
+    final fun component6(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component8|component8(){}[0]
+    final fun component9(): kotlin/String? // com.erfangholami.solidservices.notifications/RawNotification.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.erfangholami.solidservices.rdf/RdfQuad> = ...): com.erfangholami.solidservices.notifications/RawNotification // com.erfangholami.solidservices.notifications/RawNotification.copy|copy(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.erfangholami.solidservices.rdf.RdfQuad>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.solidservices.notifications/RawNotification.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.solidservices.notifications/RawNotification.hashCode|hashCode(){}[0]
+    final fun objectsOf(kotlin/String): kotlin.collections/List<kotlin/String> // com.erfangholami.solidservices.notifications/RawNotification.objectsOf|objectsOf(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.solidservices.notifications/RawNotification.toString|toString(){}[0]
+}

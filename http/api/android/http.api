@@ -1,0 +1,19 @@
+public abstract interface class com/erfangholami/solidservices/http/SolidSession {
+	public abstract fun authHeaders (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun hasValidToken (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun hasValidToken$default (Lcom/erfangholami/solidservices/http/SolidSession;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun updateDPoPNonce (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/http/SolidSession$DefaultImpls {
+	public static synthetic fun hasValidToken$default (Lcom/erfangholami/solidservices/http/SolidSession;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/http/StreamingResource : java/lang/AutoCloseable {
+	public fun close ()V
+	public final fun getContentLength ()J
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun stream ()Ljava/io/InputStream;
+}
+

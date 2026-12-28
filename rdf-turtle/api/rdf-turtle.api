@@ -1,27 +1,27 @@
-public final class com/erfangholami/androidsolidservices/rdf/turtle/NQuadsFormat : com/erfangholami/androidsolidservices/rdf/RdfFormat {
+public final class com/erfangholami/solidservices/rdf/turtle/NQuadsFormat : com/erfangholami/solidservices/rdf/RdfFormat {
 	public fun <init> ()V
 	public fun <init> (Z)V
 	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getMediaTypes ()Ljava/util/List;
-	public fun getReader ()Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
-	public fun getWriter ()Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+	public fun getReader ()Lcom/erfangholami/solidservices/rdf/RdfReader;
+	public fun getWriter ()Lcom/erfangholami/solidservices/rdf/RdfWriter;
 }
 
-public final class com/erfangholami/androidsolidservices/rdf/turtle/NTriplesFormat : com/erfangholami/androidsolidservices/rdf/RdfFormat {
+public final class com/erfangholami/solidservices/rdf/turtle/NTriplesFormat : com/erfangholami/solidservices/rdf/RdfFormat {
 	public fun <init> ()V
 	public fun <init> (Z)V
 	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getMediaTypes ()Ljava/util/List;
-	public fun getReader ()Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
-	public fun getWriter ()Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+	public fun getReader ()Lcom/erfangholami/solidservices/rdf/RdfReader;
+	public fun getWriter ()Lcom/erfangholami/solidservices/rdf/RdfWriter;
 }
 
-public final class com/erfangholami/androidsolidservices/rdf/turtle/TurtleFormat : com/erfangholami/androidsolidservices/rdf/RdfFormat {
+public final class com/erfangholami/solidservices/rdf/turtle/TurtleFormat : com/erfangholami/solidservices/rdf/RdfFormat {
 	public fun <init> ()V
 	public fun <init> (Z)V
 	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getMediaTypes ()Ljava/util/List;
-	public fun getReader ()Lcom/erfangholami/androidsolidservices/rdf/RdfReader;
-	public fun getWriter ()Lcom/erfangholami/androidsolidservices/rdf/RdfWriter;
+	public fun getReader ()Lcom/erfangholami/solidservices/rdf/RdfReader;
+	public fun getWriter ()Lcom/erfangholami/solidservices/rdf/RdfWriter;
 }
 

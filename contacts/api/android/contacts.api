@@ -1,0 +1,82 @@
+public abstract interface class com/erfangholami/solidservices/contacts/AddressBookStore {
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun ensureContainer (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ensureContainer$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun ensureDefault (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ensureDefault$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/contacts/AddressBookStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun ensureContainer$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun ensureDefault$default (Lcom/erfangholami/solidservices/contacts/AddressBookStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/contacts/ConstantsKt {
+	public static final field CONTACTS_DIRECTORY_SUFFIX Ljava/lang/String;
+	public static final field CONTACTS_SEGMENT Ljava/lang/String;
+	public static final field GROUPS_FILE_NAME Ljava/lang/String;
+	public static final field GROUP_DIRECTORY_SUFFIX Ljava/lang/String;
+	public static final field INDEX_FILE_NAME Ljava/lang/String;
+	public static final field PEOPLE_DIRECTORY_SUFFIX Ljava/lang/String;
+	public static final field PEOPLE_FILE_NAME Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/contacts/ContactStore : com/erfangholami/solidservices/datamodule/ShareableEntityStore {
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/ContactStore;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun displayName (Lcom/erfangholami/solidservices/contacts/model/SolidContact;)Ljava/lang/String;
+	public synthetic fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun findByWebId (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun getPhoto (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun publicShareTarget (Lcom/erfangholami/solidservices/contacts/model/SolidContact;)Ljava/lang/String;
+	public synthetic fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun removePhoto (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setPhoto (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun update (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/contacts/ContactStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/ContactStore;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun displayName (Lcom/erfangholami/solidservices/contacts/ContactStore;Lcom/erfangholami/solidservices/contacts/model/SolidContact;)Ljava/lang/String;
+	public static fun getEntityTypeIri (Lcom/erfangholami/solidservices/contacts/ContactStore;)Ljava/lang/String;
+	public static fun publicShareTarget (Lcom/erfangholami/solidservices/contacts/ContactStore;Lcom/erfangholami/solidservices/contacts/model/SolidContact;)Ljava/lang/String;
+	public static fun shareTarget (Lcom/erfangholami/solidservices/contacts/ContactStore;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/contacts/GroupStore {
+	public abstract fun addMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/GroupStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun removeMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/contacts/GroupStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/contacts/GroupStore;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/erfangholami/solidservices/contacts/SolidContactsDataModule {
+	public static final field Companion Lcom/erfangholami/solidservices/contacts/SolidContactsDataModule$Companion;
+	public abstract fun getBooks ()Lcom/erfangholami/solidservices/contacts/AddressBookStore;
+	public abstract fun getContacts ()Lcom/erfangholami/solidservices/contacts/ContactStore;
+	public abstract fun getGroups ()Lcom/erfangholami/solidservices/contacts/GroupStore;
+	public abstract fun rootContainers (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/contacts/SolidContactsDataModule$Companion {
+	public final fun getInstance (Lcom/erfangholami/solidservices/http/SolidSession;)Lcom/erfangholami/solidservices/contacts/SolidContactsDataModule;
+	public final fun getInstance (Lcom/erfangholami/solidservices/resources/SolidResourceManager;)Lcom/erfangholami/solidservices/contacts/SolidContactsDataModule;
+}
+

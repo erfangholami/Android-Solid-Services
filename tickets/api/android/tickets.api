@@ -1,0 +1,46 @@
+public final class com/erfangholami/solidservices/tickets/ConstantsKt {
+	public static final field TICKETS_DIRECTORY_SUFFIX Ljava/lang/String;
+	public static final field TICKETS_INDEX_NAME Ljava/lang/String;
+	public static final field TICKETS_SEGMENT Ljava/lang/String;
+	public static final field TICKET_DOCUMENT_NAME Ljava/lang/String;
+	public static final field TICKET_FRAGMENT Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/tickets/SolidTicketsDataModule {
+	public static final field Companion Lcom/erfangholami/solidservices/tickets/SolidTicketsDataModule$Companion;
+	public abstract fun getTickets ()Lcom/erfangholami/solidservices/tickets/TicketStore;
+	public abstract fun rootContainers (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/tickets/SolidTicketsDataModule$Companion {
+	public final fun getInstance (Lcom/erfangholami/solidservices/http/SolidSession;)Lcom/erfangholami/solidservices/tickets/SolidTicketsDataModule;
+	public final fun getInstance (Lcom/erfangholami/solidservices/resources/SolidResourceManager;)Lcom/erfangholami/solidservices/tickets/SolidTicketsDataModule;
+}
+
+public abstract interface class com/erfangholami/solidservices/tickets/TicketStore : com/erfangholami/solidservices/datamodule/ShareableEntityStore {
+	public abstract fun create (Ljava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/tickets/TicketStore;Ljava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun displayName (Lcom/erfangholami/solidservices/tickets/model/Ticket;)Ljava/lang/String;
+	public synthetic fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun get (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getArtifact (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun list (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun publicShareTarget (Lcom/erfangholami/solidservices/tickets/model/Ticket;)Ljava/lang/String;
+	public synthetic fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun putArtifact (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putArtifact$default (Lcom/erfangholami/solidservices/tickets/TicketStore;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun update (Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicket;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/tickets/TicketStore$DefaultImpls {
+	public static synthetic fun create$default (Lcom/erfangholami/solidservices/tickets/TicketStore;Ljava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicket;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;ZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun displayName (Lcom/erfangholami/solidservices/tickets/TicketStore;Lcom/erfangholami/solidservices/tickets/model/Ticket;)Ljava/lang/String;
+	public static fun getEntityTypeIri (Lcom/erfangholami/solidservices/tickets/TicketStore;)Ljava/lang/String;
+	public static fun publicShareTarget (Lcom/erfangholami/solidservices/tickets/TicketStore;Lcom/erfangholami/solidservices/tickets/model/Ticket;)Ljava/lang/String;
+	public static synthetic fun putArtifact$default (Lcom/erfangholami/solidservices/tickets/TicketStore;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lcom/erfangholami/solidservices/tickets/model/NewTicketImages;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun shareTarget (Lcom/erfangholami/solidservices/tickets/TicketStore;Ljava/lang/String;)Ljava/lang/String;
+}
+

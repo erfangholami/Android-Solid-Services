@@ -5,26 +5,26 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <com.erfangholami.androidsolidservices:rdf-jsonld>
-final enum class com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection : kotlin/Enum<com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection> { // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection|null[0]
-    enum entry COMPOUND_LITERAL // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.COMPOUND_LITERAL|null[0]
-    enum entry I18N_DATATYPE // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.I18N_DATATYPE|null[0]
-    enum entry OMIT // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.OMIT|null[0]
+// Library unique name: <com.erfangholami.solidservices:rdf-jsonld>
+final enum class com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection : kotlin/Enum<com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection> { // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection|null[0]
+    enum entry COMPOUND_LITERAL // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.COMPOUND_LITERAL|null[0]
+    enum entry I18N_DATATYPE // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.I18N_DATATYPE|null[0]
+    enum entry OMIT // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.OMIT|null[0]
 
-    final val entries // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection> // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val entries // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection> // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.entries.<get-entries>|<get-entries>#static(){}[0]
 
-    final fun valueOf(kotlin/String): com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection> // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection.values|values#static(){}[0]
+    final fun valueOf(kotlin/String): com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection> // com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection.values|values#static(){}[0]
 }
 
-final class com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat : com.erfangholami.androidsolidservices.rdf/RdfFormat { // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat|null[0]
-    constructor <init>(kotlin/Boolean = ..., com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdDirection = ...) // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.<init>|<init>(kotlin.Boolean;com.erfangholami.androidsolidservices.rdf.jsonld.JsonLdDirection){}[0]
+final class com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat : com.erfangholami.solidservices.rdf/RdfFormat { // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat|null[0]
+    constructor <init>(kotlin/Boolean = ..., com.erfangholami.solidservices.rdf.jsonld/JsonLdDirection = ...) // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.<init>|<init>(kotlin.Boolean;com.erfangholami.solidservices.rdf.jsonld.JsonLdDirection){}[0]
 
-    final val mediaTypes // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.mediaTypes|{}mediaTypes[0]
-        final fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
-    final val reader // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.reader|{}reader[0]
-        final fun <get-reader>(): com.erfangholami.androidsolidservices.rdf/RdfReader // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.reader.<get-reader>|<get-reader>(){}[0]
-    final val writer // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.writer|{}writer[0]
-        final fun <get-writer>(): com.erfangholami.androidsolidservices.rdf/RdfWriter // com.erfangholami.androidsolidservices.rdf.jsonld/JsonLdFormat.writer.<get-writer>|<get-writer>(){}[0]
+    final val mediaTypes // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.mediaTypes|{}mediaTypes[0]
+        final fun <get-mediaTypes>(): kotlin.collections/List<kotlin/String> // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.mediaTypes.<get-mediaTypes>|<get-mediaTypes>(){}[0]
+    final val reader // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.reader|{}reader[0]
+        final fun <get-reader>(): com.erfangholami.solidservices.rdf/RdfReader // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.reader.<get-reader>|<get-reader>(){}[0]
+    final val writer // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.writer|{}writer[0]
+        final fun <get-writer>(): com.erfangholami.solidservices.rdf/RdfWriter // com.erfangholami.solidservices.rdf.jsonld/JsonLdFormat.writer.<get-writer>|<get-writer>(){}[0]
 }

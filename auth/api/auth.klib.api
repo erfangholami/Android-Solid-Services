@@ -1,0 +1,90 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:auth>
+abstract interface com.erfangholami.solidservices.auth/Authenticator : com.erfangholami.solidservices.auth/SolidAccounts { // com.erfangholami.solidservices.auth/Authenticator|null[0]
+    abstract suspend fun signIn(kotlin/String? = ..., kotlin/String? = ..., kotlin/String, kotlin/String, kotlin/String? = ...): com.erfangholami.solidservices.core.result/SolidResult<kotlin/String?> // com.erfangholami.solidservices.auth/Authenticator.signIn|signIn(kotlin.String?;kotlin.String?;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    abstract suspend fun terminateSession(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin/Boolean> // com.erfangholami.solidservices.auth/Authenticator.terminateSession|terminateSession(kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.solidservices.auth/Authenticator.Companion|null[0]
+        final fun getInstance(): com.erfangholami.solidservices.auth/Authenticator // com.erfangholami.solidservices.auth/Authenticator.Companion.getInstance|getInstance(){}[0]
+    }
+}
+
+abstract interface com.erfangholami.solidservices.auth/SolidAccounts : com.erfangholami.solidservices.http/SolidSession { // com.erfangholami.solidservices.auth/SolidAccounts|null[0]
+    abstract val activeProfileFlow // com.erfangholami.solidservices.auth/SolidAccounts.activeProfileFlow|{}activeProfileFlow[0]
+        abstract fun <get-activeProfileFlow>(): kotlinx.coroutines.flow/StateFlow<com.erfangholami.solidservices.auth/SolidAccount?> // com.erfangholami.solidservices.auth/SolidAccounts.activeProfileFlow.<get-activeProfileFlow>|<get-activeProfileFlow>(){}[0]
+    abstract val activeWebIdFlow // com.erfangholami.solidservices.auth/SolidAccounts.activeWebIdFlow|{}activeWebIdFlow[0]
+        abstract fun <get-activeWebIdFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin/String?> // com.erfangholami.solidservices.auth/SolidAccounts.activeWebIdFlow.<get-activeWebIdFlow>|<get-activeWebIdFlow>(){}[0]
+    abstract val expiredProfilesFlow // com.erfangholami.solidservices.auth/SolidAccounts.expiredProfilesFlow|{}expiredProfilesFlow[0]
+        abstract fun <get-expiredProfilesFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.erfangholami.solidservices.auth/SolidAccount>> // com.erfangholami.solidservices.auth/SolidAccounts.expiredProfilesFlow.<get-expiredProfilesFlow>|<get-expiredProfilesFlow>(){}[0]
+    abstract val isAuthorizedFlow // com.erfangholami.solidservices.auth/SolidAccounts.isAuthorizedFlow|{}isAuthorizedFlow[0]
+        abstract fun <get-isAuthorizedFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.erfangholami.solidservices.auth/SolidAccounts.isAuthorizedFlow.<get-isAuthorizedFlow>|<get-isAuthorizedFlow>(){}[0]
+    abstract val loggedInProfilesFlow // com.erfangholami.solidservices.auth/SolidAccounts.loggedInProfilesFlow|{}loggedInProfilesFlow[0]
+        abstract fun <get-loggedInProfilesFlow>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.erfangholami.solidservices.auth/SolidAccount>> // com.erfangholami.solidservices.auth/SolidAccounts.loggedInProfilesFlow.<get-loggedInProfilesFlow>|<get-loggedInProfilesFlow>(){}[0]
+
+    abstract fun getActiveProfile(): com.erfangholami.solidservices.auth/SolidAccount // com.erfangholami.solidservices.auth/SolidAccounts.getActiveProfile|getActiveProfile(){}[0]
+    abstract fun getAllLoggedInProfiles(): kotlin.collections/List<com.erfangholami.solidservices.auth/SolidAccount> // com.erfangholami.solidservices.auth/SolidAccounts.getAllLoggedInProfiles|getAllLoggedInProfiles(){}[0]
+    abstract fun getProfile(kotlin/String): com.erfangholami.solidservices.auth/SolidAccount // com.erfangholami.solidservices.auth/SolidAccounts.getProfile|getProfile(kotlin.String){}[0]
+    abstract fun isUserAuthorized(): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccounts.isUserAuthorized|isUserAuthorized(){}[0]
+    abstract suspend fun getActiveWebId(): kotlin/String? // com.erfangholami.solidservices.auth/SolidAccounts.getActiveWebId|getActiveWebId(){}[0]
+    abstract suspend fun reloadProfile(kotlin/String): com.erfangholami.solidservices.auth/SolidAccount // com.erfangholami.solidservices.auth/SolidAccounts.reloadProfile|reloadProfile(kotlin.String){}[0]
+    abstract suspend fun removeAllProfiles() // com.erfangholami.solidservices.auth/SolidAccounts.removeAllProfiles|removeAllProfiles(){}[0]
+    abstract suspend fun removeProfile(kotlin/String) // com.erfangholami.solidservices.auth/SolidAccounts.removeProfile|removeProfile(kotlin.String){}[0]
+    abstract suspend fun setActiveWebId(kotlin/String) // com.erfangholami.solidservices.auth/SolidAccounts.setActiveWebId|setActiveWebId(kotlin.String){}[0]
+}
+
+final class com.erfangholami.solidservices.auth/SolidAccount { // com.erfangholami.solidservices.auth/SolidAccount|null[0]
+    constructor <init>(com.erfangholami.solidservices.auth/UserInfo? = ..., com.erfangholami.solidservices.core.profile/WebId? = ..., kotlin/Boolean = ..., kotlin/String? = ..., kotlin/Boolean = ...) // com.erfangholami.solidservices.auth/SolidAccount.<init>|<init>(com.erfangholami.solidservices.auth.UserInfo?;com.erfangholami.solidservices.core.profile.WebId?;kotlin.Boolean;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val hasRefreshToken // com.erfangholami.solidservices.auth/SolidAccount.hasRefreshToken|{}hasRefreshToken[0]
+        final fun <get-hasRefreshToken>(): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccount.hasRefreshToken.<get-hasRefreshToken>|<get-hasRefreshToken>(){}[0]
+    final val isAuthorized // com.erfangholami.solidservices.auth/SolidAccount.isAuthorized|{}isAuthorized[0]
+        final fun <get-isAuthorized>(): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccount.isAuthorized.<get-isAuthorized>|<get-isAuthorized>(){}[0]
+    final val sessionError // com.erfangholami.solidservices.auth/SolidAccount.sessionError|{}sessionError[0]
+        final fun <get-sessionError>(): kotlin/String? // com.erfangholami.solidservices.auth/SolidAccount.sessionError.<get-sessionError>|<get-sessionError>(){}[0]
+    final val userInfo // com.erfangholami.solidservices.auth/SolidAccount.userInfo|{}userInfo[0]
+        final fun <get-userInfo>(): com.erfangholami.solidservices.auth/UserInfo? // com.erfangholami.solidservices.auth/SolidAccount.userInfo.<get-userInfo>|<get-userInfo>(){}[0]
+    final val webId // com.erfangholami.solidservices.auth/SolidAccount.webId|{}webId[0]
+        final fun <get-webId>(): com.erfangholami.solidservices.core.profile/WebId? // com.erfangholami.solidservices.auth/SolidAccount.webId.<get-webId>|<get-webId>(){}[0]
+
+    final fun component1(): com.erfangholami.solidservices.auth/UserInfo? // com.erfangholami.solidservices.auth/SolidAccount.component1|component1(){}[0]
+    final fun component2(): com.erfangholami.solidservices.core.profile/WebId? // com.erfangholami.solidservices.auth/SolidAccount.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccount.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.erfangholami.solidservices.auth/SolidAccount.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccount.component5|component5(){}[0]
+    final fun copy(com.erfangholami.solidservices.auth/UserInfo? = ..., com.erfangholami.solidservices.core.profile/WebId? = ..., kotlin/Boolean = ..., kotlin/String? = ..., kotlin/Boolean = ...): com.erfangholami.solidservices.auth/SolidAccount // com.erfangholami.solidservices.auth/SolidAccount.copy|copy(com.erfangholami.solidservices.auth.UserInfo?;com.erfangholami.solidservices.core.profile.WebId?;kotlin.Boolean;kotlin.String?;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.solidservices.auth/SolidAccount.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.solidservices.auth/SolidAccount.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.solidservices.auth/SolidAccount.toString|toString(){}[0]
+}
+
+final class com.erfangholami.solidservices.auth/UserInfo { // com.erfangholami.solidservices.auth/UserInfo|null[0]
+    constructor <init>(kotlin/String) // com.erfangholami.solidservices.auth/UserInfo.<init>|<init>(kotlin.String){}[0]
+
+    final val webId // com.erfangholami.solidservices.auth/UserInfo.webId|{}webId[0]
+        final fun <get-webId>(): kotlin/String // com.erfangholami.solidservices.auth/UserInfo.webId.<get-webId>|<get-webId>(){}[0]
+
+    final fun component1(): kotlin/String // com.erfangholami.solidservices.auth/UserInfo.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.erfangholami.solidservices.auth/UserInfo // com.erfangholami.solidservices.auth/UserInfo.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.erfangholami.solidservices.auth/UserInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.erfangholami.solidservices.auth/UserInfo.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.erfangholami.solidservices.auth/UserInfo.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.erfangholami.solidservices.auth/UserInfo> { // com.erfangholami.solidservices.auth/UserInfo.$serializer|null[0]
+        final val descriptor // com.erfangholami.solidservices.auth/UserInfo.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.erfangholami.solidservices.auth/UserInfo.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.erfangholami.solidservices.auth/UserInfo.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.erfangholami.solidservices.auth/UserInfo // com.erfangholami.solidservices.auth/UserInfo.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.erfangholami.solidservices.auth/UserInfo) // com.erfangholami.solidservices.auth/UserInfo.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.erfangholami.solidservices.auth.UserInfo){}[0]
+    }
+
+    final object Companion { // com.erfangholami.solidservices.auth/UserInfo.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.erfangholami.solidservices.auth/UserInfo> // com.erfangholami.solidservices.auth/UserInfo.Companion.serializer|serializer(){}[0]
+    }
+}

@@ -1,0 +1,371 @@
+public final class com/erfangholami/solidservices/sharing/model/AccessGrant : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component5 ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+	public final fun component6 ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/AccessGrant;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/AccessGrant;Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/AccessGrant;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCounterpartWebId ()Ljava/lang/String;
+	public final fun getDirection ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public final fun getGrantedAt ()Ljava/lang/String;
+	public final fun getMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getRequestUri ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getSource ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+	public final fun getStatus ()Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/AccessGrantDirection : java/lang/Enum {
+	public static final field GIVEN Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public static final field INCOMING_REQUEST Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public static final field RECEIVED Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+	public static fun values ()[Lcom/erfangholami/solidservices/sharing/model/AccessGrantDirection;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/AccessGrantSource : java/lang/Enum {
+	public static final field APP_INDEX Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+	public static final field SAI_REGISTRY Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+	public static fun values ()[Lcom/erfangholami/solidservices/sharing/model/AccessGrantSource;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/AccessGrantStatus : java/lang/Enum {
+	public static final field ACTIVE Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+	public static final field PENDING Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+	public static fun values ()[Lcom/erfangholami/solidservices/sharing/model/AccessGrantStatus;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/CatalogEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDepictionUri ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ConstantsKt {
+	public static final field CATALOG_FILE_NAME Ljava/lang/String;
+	public static final field GIVEN_SHARES_FILE_NAME Ljava/lang/String;
+	public static final field RECEIVED_SHARES_FILE_NAME Ljava/lang/String;
+	public static final field SHARES_CONTAINER_NAME Ljava/lang/String;
+	public static final field SOLIDSHARE_CONTAINER_NAME Ljava/lang/String;
+	public static final field SOLID_SHARE_URI_SCHEME Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/GivenShare : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Lcom/erfangholami/solidservices/core/access/ShareReceiver;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/erfangholami/solidservices/core/access/ShareReceiver;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun component2 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Lcom/erfangholami/solidservices/core/access/ShareReceiver;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/GivenShare;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/GivenShare;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/GivenShare;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Ljava/lang/String;
+	public final fun getMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getReceiver ()Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun getResourceName ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ParsedShareLink : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ParsedShareLink;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/ParsedShareLink;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/ParsedShareLink;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ReceivedShare : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ReceivedShare;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/ReceivedShare;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/ReceivedShare;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddedAt ()Ljava/lang/String;
+	public final fun getMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getResourceName ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ShareCollapseKt {
+	public static final fun collapseByOwner (Ljava/util/List;)Ljava/util/List;
+	public static final fun collapseByReceiver (Ljava/util/List;)Ljava/util/List;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ShareNotification : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ShareNotification;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/ShareNotification;Ljava/lang/String;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/ShareNotification;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getNotificationUri ()Ljava/lang/String;
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getPublishedAt ()Ljava/lang/String;
+	public final fun getResourceName ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getSummary ()Ljava/lang/String;
+	public final fun getTargetWebId ()Ljava/lang/String;
+	public final fun getType ()Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ShareNotificationType : java/lang/Enum {
+	public static final field ACCEPTED Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field DECISION_GRANTED Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field DECISION_REJECTED Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field OFFER Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field REJECT Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field UNDO Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static final field UPDATED Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+	public static fun values ()[Lcom/erfangholami/solidservices/sharing/model/ShareNotificationType;
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary {
+	public abstract fun getModeLiteral ()Ljava/lang/String;
+	public abstract fun getRequestedModeLiteral ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/ShareRequest : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/ShareRequest;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/ShareRequest;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/ShareRequest;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPublishedAt ()Ljava/lang/String;
+	public final fun getRequestUri ()Ljava/lang/String;
+	public final fun getRequestedMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getRequesterWebId ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getSummary ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public abstract interface class com/erfangholami/solidservices/sharing/model/ShareVocabulary {
+	public abstract fun getCatalogEntryType ()Ljava/lang/String;
+	public abstract fun getNamespace ()Ljava/lang/String;
+	public abstract fun getOwner ()Ljava/lang/String;
+	public abstract fun getReceiver ()Ljava/lang/String;
+	public abstract fun getResource ()Ljava/lang/String;
+	public abstract fun getResourceType ()Ljava/lang/String;
+	public abstract fun getShareType ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/SolidShareNotificationVocabulary : com/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/model/SolidShareNotificationVocabulary;
+	public fun getModeLiteral ()Ljava/lang/String;
+	public fun getRequestedModeLiteral ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/SolidShareVocabulary : com/erfangholami/solidservices/sharing/model/ShareVocabulary {
+	public static final field INSTANCE Lcom/erfangholami/solidservices/sharing/model/SolidShareVocabulary;
+	public fun getCatalogEntryType ()Ljava/lang/String;
+	public fun getNamespace ()Ljava/lang/String;
+	public fun getOwner ()Ljava/lang/String;
+	public fun getReceiver ()Ljava/lang/String;
+	public fun getResource ()Ljava/lang/String;
+	public fun getResourceType ()Ljava/lang/String;
+	public fun getShareType ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/CatalogRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addEntry (Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)V
+	public static synthetic fun addEntry$default (Lcom/erfangholami/solidservices/sharing/model/rdf/CatalogRDF;Lcom/erfangholami/solidservices/sharing/model/CatalogEntry;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)V
+	public final fun getEntries (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
+	public static synthetic fun getEntries$default (Lcom/erfangholami/solidservices/sharing/model/rdf/CatalogRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLegacyFlatShares ()Ljava/util/List;
+	public final fun getShareNodes (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
+	public static synthetic fun getShareNodes$default (Lcom/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+	public final fun getShares (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
+	public static synthetic fun getShares$default (Lcom/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF$Node {
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Set;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF$Node;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF$Node;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareReceiver;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/rdf/GivenSharesIndexRDF$Node;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Ljava/lang/String;
+	public final fun getModes ()Ljava/util/Set;
+	public final fun getReceiver ()Lcom/erfangholami/solidservices/core/access/ShareReceiver;
+	public final fun getResourceName ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLegacyFlatShares ()Ljava/util/List;
+	public final fun getShareNodes (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
+	public static synthetic fun getShareNodes$default (Lcom/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+	public final fun getShares (Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;)Ljava/util/List;
+	public static synthetic fun getShares$default (Lcom/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF;Lcom/erfangholami/solidservices/sharing/model/ShareVocabulary;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF$Node {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF$Node;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF$Node;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/core/access/ShareMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/sharing/model/rdf/ReceivedSharesIndexRDF$Node;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddedAt ()Ljava/lang/String;
+	public final fun getMode ()Lcom/erfangholami/solidservices/core/access/ShareMode;
+	public final fun getOwnerWebId ()Ljava/lang/String;
+	public final fun getResourceName ()Ljava/lang/String;
+	public final fun getResourceType ()Ljava/lang/String;
+	public final fun getResourceUri ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/ShareNotificationRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun aclModes ()Ljava/util/Set;
+	public final fun activityObject ()Ljava/lang/String;
+	public final fun activitySubject ()Ljava/lang/String;
+	public final fun activityType ()Ljava/lang/String;
+	public final fun actor ()Ljava/lang/String;
+	public final fun inReplyTo ()Ljava/lang/String;
+	public final fun mode (Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;)Ljava/lang/String;
+	public static synthetic fun mode$default (Lcom/erfangholami/solidservices/sharing/model/rdf/ShareNotificationRDF;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun objectName ()Ljava/lang/String;
+	public final fun objectType ()Ljava/lang/String;
+	public final fun published ()Ljava/lang/String;
+	public final fun summary ()Ljava/lang/String;
+	public final fun target ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/ShareRequestRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun aclModes ()Ljava/util/Set;
+	public final fun activityObject ()Ljava/lang/String;
+	public final fun actor ()Ljava/lang/String;
+	public final fun published ()Ljava/lang/String;
+	public final fun requestSubject ()Ljava/lang/String;
+	public final fun requestedMode (Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;)Ljava/lang/String;
+	public static synthetic fun requestedMode$default (Lcom/erfangholami/solidservices/sharing/model/rdf/ShareRequestRDF;Lcom/erfangholami/solidservices/sharing/model/ShareNotificationVocabulary;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun summary ()Ljava/lang/String;
+	public final fun target ()Ljava/lang/String;
+}
+
+public final class com/erfangholami/solidservices/sharing/model/rdf/SharingResourceTypesKt {
+	public static final fun registerSharing (Lcom/erfangholami/solidservices/core/resource/SolidResourceTypes;)V
+}
+

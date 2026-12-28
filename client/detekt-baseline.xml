@@ -1,7 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>UtilityClassWithPublicConstructor:Solid.kt$Solid</ID>
-  </CurrentIssues>
-</SmellBaseline>

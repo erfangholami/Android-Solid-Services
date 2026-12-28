@@ -1,5 +1,4 @@
 [versions]
-
 android = "9.3.1"
 appauth = "0.11.1"
 okhttp = "5.4.0"
@@ -7,7 +6,6 @@ ktx = "1.19.0"
 composeBom = "2026.06.01"
 composeActivity = "1.13.0"
 datasource = "1.2.1"
-navigation = "2.9.8"
 junit = "4.13.2"
 androidxJunit = "1.3.0"
 androidXEspresso = "3.7.0"
@@ -15,8 +13,6 @@ kotlin = "2.4.21"
 kotlinXCoroutine = "1.11.0"
 kotlinXSerialization = "1.11.0"
 kotlinReflect = "2.4.21"
-appcompat = "1.7.1"
-googleMaterial = "1.14.0"
 titaniumJsonLdJre8 = "1.7.0"
 jakartaJson = "2.0.1"
 vanniktechMavenPublish = "0.36.0"
@@ -32,6 +28,7 @@ detekt = "1.23.8"
 [libraries]
 
 jetbrains-kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+jetbrains-kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin" }
 jetbrains-kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlinReflect" }
 jetbrains-kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinXCoroutine" }
 jetbrains-kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinXCoroutine" }
@@ -39,19 +36,14 @@ jetbrains-kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name =
 jetbrains-kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinXSerialization" }
 
 androidx-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "ktx" }
-androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
-
-google-android-material = { group = "com.google.android.material", name = "material", version.ref = "googleMaterial" }
 
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
-androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "composeActivity" }
 
-#Local Database - Datastroe
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datasource" }
 androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "datasource" }
 
@@ -64,7 +56,7 @@ io-jsonwebtoken-api = { group = "io.jsonwebtoken", name = "jjwt-api", version.re
 io-jsonwebtoken-impl = { group = "io.jsonwebtoken", name = "jjwt-impl", version.ref = "jjwt" }
 io-jsonwebtoken-orgjson = { group = "io.jsonwebtoken", name = "jjwt-orgjson", version.ref = "jjwt" }
 
-#Testing
+# Tests
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidXEspresso" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -78,7 +70,6 @@ org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 
 jetbrains-kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 jetbrains-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 jetbrains-kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
@@ -91,5 +82,3 @@ vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = 
 jetbrains-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 diffplug-spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
-
-[bundles]

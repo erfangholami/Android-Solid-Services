@@ -4,9 +4,9 @@ name: Deploy Docs
 # both should be reflected at once. The deploy is a few minutes and idempotent, so no paths
 # filter is worth its maintenance.
 #
-# This workflow publishes the `dev` version of the site, and only that one. Readers land on
-# `latest`, which is a released version: to move it, run mike by hand from a checkout —
-# `mike deploy --push --update-aliases 0.8 latest` then `mike set-default --push latest`.
+# A push publishes the `dev` version of the site, and only that one. Readers land on `latest`, which is a
+# released version. To publish it, start this workflow by hand with the version, for example `1.0`:
+# `gh workflow run docs.yml --ref v1.0.0 -f version=1.0`.
 #
 # A tag does not deploy the docs. The Release workflow owns the tag, and two workflows rewriting
 # the gh-pages branch at the same time is a race nobody wins.
@@ -15,6 +15,17 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version of the site, for example 1.0. It also becomes `latest`. Empty: `dev`.'
+        required: false
+        type: string
+        default: ''
+
+# Two runs that write the gh-pages branch at the same time: the second one fails.
+concurrency:
+  group: docs
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -49,8 +60,8 @@ jobs:
           -Dorg.gradle.java.installations.auto-detect=false
           -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
 
-      # Writes docs/_includes/dependency-*.md from the same git-derived version the artifacts
-      # are published under, so no dependency line in the docs is maintained by hand.
+      # Writes the newest version of CHANGELOG.md into docs/_includes, so no dependency line in the docs
+      # is maintained by hand.
       - name: Generate version includes
         run: >-
           ./gradlew docsIncludes
@@ -76,4 +87,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Deploy the dev docs
+        if: inputs.version == ''
         run: mike deploy --push dev
+
+      - name: Deploy the docs of a release
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mike deploy --push --update-aliases "$VERSION" latest
+          mike set-default --push latest

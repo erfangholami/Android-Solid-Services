@@ -1,9 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:InboxReader.kt$InboxReader$private suspend fun parseAsNotification( webId: String, itemUri: String, profileCache: MutableMap&lt;String, WebId?>, ): ShareNotification?</ID>
-    <ID>LongParameterList:SolidTicketsDataModuleHelper.kt$SolidTicketsDataModuleHelper$( ownerWebId: String, storage: String?, newTicket: NewTicket, artifact: ByteArray?, artifactContentType: String?, images: NewTicketImages?, isPrivate: Boolean, container: String?, )</ID>
-    <ID>ThrowsCount:NotificationsManagerImplementation.kt$NotificationsManagerImplementation$private fun InboxPostResult.requireSuccess()</ID>
-  </CurrentIssues>
-</SmellBaseline>

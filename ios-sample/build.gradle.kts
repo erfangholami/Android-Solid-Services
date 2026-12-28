@@ -1,5 +1,6 @@
 plugins {
-    alias(libs.plugins.jetbrains.kotlin.multiplatform)
+    id("solidservices.base")
+    id("org.jetbrains.kotlin.multiplatform")
 }
 
 // A sample app for iOS. Nobody publishes it. Open SolidSample.xcodeproj in Xcode to run it.
@@ -13,7 +14,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":api"))
+            implementation(project(":auth"))
+            implementation(project(":resources"))
         }
     }
 }

@@ -1,0 +1,12 @@
+public final class com/erfangholami/solidservices/datamodule/ConstantsKt {
+	public static final field DATA_MODULE_ROOT Ljava/lang/String;
+}
+
+public abstract interface class com/erfangholami/solidservices/datamodule/ShareableEntityStore {
+	public abstract fun displayName (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun findInContainer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getEntityTypeIri ()Ljava/lang/String;
+	public abstract fun publicShareTarget (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun shareTarget (Ljava/lang/String;)Ljava/lang/String;
+}
+

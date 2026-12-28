@@ -216,7 +216,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n# The tests are a complete program, thus they are the program of this app.\ncase \"$PLATFORM_NAME\" in\n  iphoneos) sh \"$SRCROOT/gradle.sh\" :api:linkDebugTestIosArm64; tests=iosArm64 ;;\n  *) sh \"$SRCROOT/gradle.sh\" :api:linkDebugTestIosSimulatorArm64; tests=iosSimulatorArm64 ;;\nesac\nmkdir -p \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH\"\ncp \"$SRCROOT/../api/build/bin/$tests/debugTest/test.kexe\" \"$TARGET_BUILD_DIR/$EXECUTABLE_PATH\"\n";
+			shellScript = "set -e\n# The tests of a module are a complete program, thus they are the program of this app.\ncase \"$PLATFORM_NAME\" in\n  iphoneos) target=IosArm64; tests=iosArm64 ;;\n  *) target=IosSimulatorArm64; tests=iosSimulatorArm64 ;;\nesac\nsh \"$SRCROOT/gradle.sh\" \":$KOTLIN_TESTS_MODULE:linkDebugTest$target\"\nmkdir -p \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH\"\ncp \"$SRCROOT/../$KOTLIN_TESTS_MODULE/build/bin/$tests/debugTest/test.kexe\" \"$TARGET_BUILD_DIR/$EXECUTABLE_PATH\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

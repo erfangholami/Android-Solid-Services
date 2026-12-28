@@ -14,55 +14,44 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!--
-          Host for the Compose tests. turnScreenOn + showWhenLocked keep them from depending on
-          whether the device happens to be awake, which otherwise makes them pass or fail based on
-          when someone last touched it.
-        -->
-        <activity
-            android:name="com.erfangholami.androidsolidservices.client.ui.ComposeHostActivity"
-            android:exported="false"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true" />
-
         <service
-            android:name="com.erfangholami.androidsolidservices.services.ASSAuthenticatorService"
+            android:name="com.erfangholami.solidservices.client.services.FakeAuthenticatorService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.AUTHENTICATOR" />
+                <action android:name="com.erfangholami.solidservices.action.AUTHENTICATOR" />
             </intent-filter>
         </service>
         <service
-            android:name="com.erfangholami.androidsolidservices.services.ASSResourceService"
+            android:name="com.erfangholami.solidservices.client.services.FakeResourceService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.RESOURCES" />
+                <action android:name="com.erfangholami.solidservices.action.RESOURCES" />
             </intent-filter>
         </service>
         <service
-            android:name="com.erfangholami.androidsolidservices.services.SolidDataModulesService"
+            android:name="com.erfangholami.solidservices.client.services.SolidDataModulesService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.DATA_MODULES" />
+                <action android:name="com.erfangholami.solidservices.action.DATA_MODULES" />
             </intent-filter>
         </service>
         <service
-            android:name="com.erfangholami.androidsolidservices.services.ASSSharingService"
+            android:name="com.erfangholami.solidservices.client.services.FakeSharingService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.SHARING" />
+                <action android:name="com.erfangholami.solidservices.action.SHARING" />
             </intent-filter>
         </service>
         <service
-            android:name="com.erfangholami.androidsolidservices.services.ASSNotificationsService"
+            android:name="com.erfangholami.solidservices.client.services.FakeNotificationsService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.action.NOTIFICATIONS" />
+                <action android:name="com.erfangholami.solidservices.action.NOTIFICATIONS" />
             </intent-filter>
         </service>
         <!--
@@ -71,21 +60,21 @@
             configure a service in another process without a channel of its own.
         -->
         <service
-            android:name="com.erfangholami.androidsolidservices.services.RealHostResourceService"
+            android:name="com.erfangholami.solidservices.client.services.RealHostResourceService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.client.test.GUARD_VIEW" />
-                <action android:name="com.erfangholami.androidsolidservices.client.test.GUARD_EDIT" />
-                <action android:name="com.erfangholami.androidsolidservices.client.test.GUARD_NONE" />
+                <action android:name="com.erfangholami.solidservices.client.test.GUARD_VIEW" />
+                <action android:name="com.erfangholami.solidservices.client.test.GUARD_EDIT" />
+                <action android:name="com.erfangholami.solidservices.client.test.GUARD_NONE" />
             </intent-filter>
         </service>
         <service
-            android:name="com.erfangholami.androidsolidservices.client.internal.NullBindingService"
+            android:name="com.erfangholami.solidservices.client.internal.NullBindingService"
             android:exported="false"
-            android:process=":fakeass">
+            android:process=":fakehost">
             <intent-filter>
-                <action android:name="com.erfangholami.androidsolidservices.client.test.NULL_BINDING" />
+                <action android:name="com.erfangholami.solidservices.client.test.NULL_BINDING" />
             </intent-filter>
         </service>
     </application>

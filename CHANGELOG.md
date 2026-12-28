@@ -2,16 +2,43 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [1.0.0] — unreleased
 
-The library moves to Kotlin Multiplatform (`KMP_MIGRATION.md`). The RDF part is now three small modules
-in pure Kotlin, and `shared` and `api` are multiplatform libraries for Android and iOS. The sign-in is
-code of the library, and it works on both platforms. The library now asks a server for Turtle first.
-**This version also corrects places where the library sent credentials to a wrong server**; see
-"Security". It has all corrections of 0.8.2.
+**Android Solid Services is now Solid Services.** The library has a new name, it works on Android and on
+iOS, and it comes in small modules: an app takes only the parts that it needs. **This version also
+corrects places where the library sent credentials to a wrong server**; see "Security". It has all
+corrections of 0.8.2.
 
-There is no wire change: an app with `client` 0.8.x works with a host on this version, and the other way
-round. The users of an app stay signed in after the update.
+The names of all packages and artifacts change. The script `docs/project/migrate-to-1.0.0.py` changes them
+in your code, and the [upgrade guide](https://androidsolidservices.erfangholami.com/latest/project/upgrading/)
+has all steps.
+
+**An app with `client` 1.0 needs a Solid Share with `host` 1.0, and the other way round.** The names in the
+messages between the two apps change. The users of an app stay signed in after the update, and Solid Share
+keeps the access that a user gave to an app.
+
+### Modules
+
+The group is `com.erfangholami.solidservices`. The artifact `bom` has the versions of all others.
+
+| Artifact | Its use | Platforms |
+|---|---|---|
+| `client` | the pod of the user through Solid Share | Android |
+| `compose` | the sign-in button | Android |
+| `auth` | a sign-in of your own app at the provider (Solid-OIDC) | Android, iOS |
+| `resources` | files, containers, RDF documents, access rules, type indexes | Android, iOS |
+| `sharing` | shares, share links, and the notifications about shares | Android, iOS |
+| `contacts`, `tickets` | address books and tickets | Android, iOS |
+| `notifications` | the inbox (LDN) and live updates | Android, iOS |
+| `datamodule` | the engine for a kind of data of your own | Android, iOS |
+| `host` | what an app needs to serve other apps, as Solid Share does | Android |
+| `core`, `http` | the common types, and the requests with DPoP | Android, iOS |
+| `rdf-core`, `rdf-turtle`, `rdf-jsonld` | RDF, Turtle and JSON-LD in pure Kotlin | Android, iOS, JVM |
+| `sharing-model`, `contacts-model`, `tickets-model` | the types without the code for the pod | Android, iOS |
+| `ipc` | the messages between `client` and `host` | Android |
+
+A module brings the modules that it needs. An app with `client` does not get the sign-in or the code for
+the pod, and an app with `resources` does not get contacts, tickets or sharing.
 
 ### Security
 
@@ -27,88 +54,83 @@ round. The users of an app stay signed in after the update.
 
 Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 
-### Migrating from 0.8
-
-1. Change the version number. Gradle gets the new artifacts `rdf-core`, `rdf-turtle`, `rdf-jsonld` and
-   `ipc` on its own. A build tool that reads only the POM needs `shared-android` in place of `shared`, and
-   `api-android` in place of `api`.
-2. If you call `RDFResource.parseJsonLd`, remove the argument `i18nDirection`. The reader always keeps
-   the text direction. The function does not use the network: a document with an unknown remote
-   context throws `RdfDocumentRequiredException`. `SolidResourceManager` loads such a context itself.
-3. If you read `getEntity()` of an RDF resource, look at `getContentType()` first. Both now follow the
-   syntax that the server sent. `WebId.writeToString` still writes JSON-LD.
-4. If your R8 configuration has rules for Titanium, `jakarta.json` or JJWT, remove them.
-5. If you use `SolidHostContract` or `IpcEnvelope` without `client` or `host`, add the artifact `ipc`.
-   Their packages stay the same.
-6. If you call `IriUtils.toUriOrNull`, use `Iri.parse` from `rdf-core`, or `java.net.URI` in your own
-   code.
-7. If a class of yours extends a resource model and calls its constructor with a `Parcel`, read the
-   parent with its `CREATOR` and copy the values. The parcel constructors are gone.
-8. If you call `getInstance` of a manager with the parameter name `auth`, change the name to `session`.
-   You still pass your `Authenticator`.
-9. If you call `encodeUri` or `encodeUriString`, use `encodeIri`. It takes and returns a `String`.
-10. If your crash reports have a filter for `net.openid.appauth.AuthorizationException`, add
-    `OidcException`. The problems of a sign-in and of a refresh now have this class. The attributes of a
-    report stay the same.
-
 ### Breaking changes
 
-- `api` has no `BuildConfig` class any more.
+- **All packages and artifacts have new names.** `shared` and `api` are gone: their code is in the modules
+  above. The packages start with `com.erfangholami.solidservices`.
+- **The messages between `client` and `host` have new names**, thus 0.8 and 1.0 do not work together. A
+  `client` 1.0 with an old Solid Share gives the new `SolidAppOutdatedException`, and
+  `Solid.isHostInstalled` is `false`.
+- **`SignInButton` is in the module `compose`.** `client` does not bring Compose and AppAuth any more.
+- **`Solid` is an `object`.** Java code writes `Solid.INSTANCE` in place of `Solid.Companion`.
+- **`SharingException` is gone.** The sharing functions give a `SolidError`, as all others do. The
+  functions of `NotificationsManager` do this too: before, their errors were all `SolidError.Unknown`.
+- **`getInstance` of a manager belongs to its session.** Before, a call with a second session gave the
+  manager of the first one. The parameter `auth` has the name `session`.
 - **The managers take a `SolidSession` in place of an `Authenticator`.** `Authenticator` is a
-  `SolidSession`, thus a normal call compiles without a change. An app that is not compiled again fails.
+  `SolidSession`, thus a normal call compiles without a change.
 - **`encodeUri` and `encodeUriString` are gone.** `encodeIri` does the same without `java.net.URI`.
+- **`addressBookUriForContact` is gone.** It guessed the address of the book from the address of a contact,
+  and this is wrong for the data of other apps.
 - **`StreamingResource` is an `AutoCloseable`** and not a `java.io.Closeable`.
 - **A malformed address gives `SolidError.Malformed`.** Before, some functions threw an
   `IllegalArgumentException`.
-- **`RDFResource.parseJsonLd` lost its parameter `i18nDirection`.**
+- **`RDFResource.parseJsonLd` lost its parameter `i18nDirection`.** The reader always keeps the text
+  direction. The function does not use the network: a document with an unknown remote context throws
+  `RdfDocumentRequiredException`. `SolidResourceManager` loads such a context itself.
 - **`RDFResource.getEntity()` writes the syntax of `getContentType()`.** Before, it wrote JSON-LD for
-  each content type. A resource that you make yourself still has the type `application/ld+json`.
+  each content type. A resource that you make yourself still has the type `application/ld+json`, and
+  `WebId.writeToString` still writes JSON-LD.
 - **An RDF document that is not correct is a `SolidError.Malformed`.** Before, it was
   `SolidError.Unknown`. The message names the line and the column, and never shows data of the document.
-- **The AIDL files, `SolidHostContract` and `IpcEnvelope` are in the new artifact `ipc`.** `client` and
-  `host` bring it with them.
-- **`shared` is a Kotlin Multiplatform artifact.** Its Android part is `shared-android`. The constructors
-  with a `Parcel` and `IriUtils.toUriOrNull` are gone, because common code has no Android or JVM types.
+- **The constructors with a `Parcel`, `IriUtils.toUriOrNull` and `SolidNonRDFResource.getCreatedTime` are
+  gone.** Common code has no Android or JVM types, and the last one was always empty.
 - **`IriUtils.resolve` follows RFC 3986** and not the older RFC 2396. The two differ for an empty
   reference, for a reference that is only a query, and for too many `..` segments.
 - **`IriUtils.canonical` compares more exactly.** An escaped slash (`%2F`) stays different from `/`, and an
   escape that is not UTF-8 stays as it is. A `..` above the root goes away.
 - **`NonRDFResource.close()` throws the `IOException` of the stream.** Before, it threw an
   `UncheckedIOException` with the first one as its cause.
+- **The problems of a sign-in and of a refresh have the class `OidcException`** in the reports of the
+  telemetry. Before, it was `AuthorizationException` of AppAuth. The attributes stay the same.
+- **A build of this project from source uses `-PlibraryVersion`** in place of `-PassVersion`.
 
 ### Features
 
 - **Users sign in on iOS.** `Authenticator.getInstance().signIn(…)` opens the page of the provider in the
   browser sheet of iOS, and gives the WebID of the user. The sessions are in the Keychain. The DPoP key is
   in the Secure Enclave when the device has one. The folder `ios-sample` has an app that shows it.
+- **Resources, sharing, notifications, contacts and tickets work on iOS** with the same functions. Each
+  platform has an HTTP engine of its own: OkHttp on Android, and `NSURLSession` on iOS.
 - **`SolidAccounts` is new.** It has each function of `Authenticator` that needs no browser. Code for both
   platforms can use it for the accounts of the user. The `Authenticator` of each platform extends it.
 - **You can replace the RDF code.** `rdf-core` has the interface `RdfFormat` and no parser. Implement it
   and call `SolidRdf.install(SolidRdf.defaults + MyFormat())` to replace a syntax, or to add one.
-- **`rdf-turtle` and `rdf-jsonld` are complete and strict where it matters.** They pass the W3C test
-  suites for Turtle 1.1, N-Triples, N-Quads and JSON-LD 1.1 `toRdf`. The library does not need Titanium
-  and `jakarta.json` any more.
+- **`rdf-turtle` and `rdf-jsonld` pass the W3C test suites** for Turtle 1.1, N-Triples, N-Quads and
+  JSON-LD 1.1 `toRdf`. The library does not need Titanium and `jakarta.json` any more.
+- **`SolidResourceTypes` holds the types that a read can give back.** Add a type of your own with
+  `registerRdf` or `registerFile`. On Android this is optional; on iOS it is necessary. If you read a type
+  of `sharing-model`, `contacts-model` or `tickets-model` without its manager, call `registerSharing`,
+  `registerContacts` or `registerTickets` first.
+- **Your app can have a data module of its own.** `datamodule` has the engine that contacts and tickets
+  use. Its types need an opt-in, because they can change in each version.
 - **Sharing works on a Community Solid Server that uses ACP.** The library now knows an access control
   resource by its suffix `.acr`, also when it is next to the document.
-- **The models, the vocabularies and the RDF mappings run on iOS.** `shared` has the targets `iosArm64`
-  and `iosSimulatorArm64`.
 - **`encodeIri` is new.** It makes a text a legal address and does not need `java.net.URI`.
-- **The managers run on iOS.** `api` has the targets `iosArm64` and `iosSimulatorArm64`. Resources,
-  sharing, notifications, contacts and tickets are common code. Each platform has an HTTP engine of its
-  own: OkHttp on Android, and `NSURLSession` on iOS.
-- **`SolidResourceTypes` holds the types that a read can give back.** Add a type of your own with
-  `registerRdf` or `registerFile`. On Android this is optional; on iOS it is necessary.
 
 ### Improvements
 
-- **An app gets smaller.** `api` does not bring JJWT and `org.json:json` any more, and it needs no R8 rule.
-  The minified code of Solid Share has 0.2 MB less.
+- **An app gets smaller.** The library does not bring JJWT and `org.json:json` any more, and it needs no
+  R8 rule for them. The minified code of Solid Share has 0.2 MB less.
+- **The sign-in through Solid Share fails with a typed error.** Without a usable Solid Share,
+  `AuthorizeWithSolid` gives `SolidSignInResult.Failed`. Before, the start of the screen threw an exception.
+- **`deleteNotification` tells why it failed.** It gives the answer of the server.
 - **The sign-in checks more.** It compares the provider in the redirect with the provider that it asked
   (RFC 9207), and it accepts an ID token only after its `nbf` time.
 - **The provider can be on the device itself.** An address with `http` works for `localhost`, for a test
   with a server on your computer. Each other provider needs `https`.
-- **The artifacts declare all types of their API.** `api`, `client` and `host` now bring the coroutines
-  library, and `host` also brings DataStore. Before, an app without its own dependency did not compile.
+- **The artifacts declare all types of their API.** For example, `client` brings the coroutines library,
+  and `host` also brings DataStore. Before, an app without its own dependency did not compile.
 - **The report of a sign-in names more steps.** The span `solid_auth_login` has the new stages
   `webid_profile` and `storage`, and it always ends.
 - **The cancellation of a coroutine stops its request** when this is a read or the upload of a stream.
@@ -165,6 +187,10 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 - **`delete` of a ticket or a contact keeps its neighbours.** Another app can put more than one ticket or
   contact into one container. The library then deleted this container with everything in it. It now deletes
   only the document and its attachment.
+- **`putArtifact` keeps the files of tickets in one container apart.** An old ticket, or a ticket of another
+  app, can be next to other tickets in one container. The library then wrote the original files and the
+  pictures of all of them to the same addresses. The original file now has the name of its ticket, and such
+  a ticket gets no pictures.
 - **`move` and `rename` to the same address change nothing.** Before, they deleted the resource.
 - **The copy of a container into itself is refused.** Before, it did not end.
 - **An upload into a shared container works with each name.** A name outside ASCII, for example `é.txt`,

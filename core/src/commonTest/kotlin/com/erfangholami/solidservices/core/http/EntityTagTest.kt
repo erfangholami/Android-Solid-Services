@@ -1,0 +1,56 @@
+package com.erfangholami.solidservices.core.http
+
+import com.erfangholami.solidservices.core.util.getETag
+import com.erfangholami.solidservices.core.util.getEntityTag
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class EntityTagTest {
+
+    @Test
+    fun `parses a strong tag stripping the quotes`() {
+        val tag = EntityTag.parse("\"abc123\"")
+        assertEquals(EntityTag("abc123", weak = false), tag)
+    }
+
+    @Test
+    fun `parses a weak tag dropping the W-slash prefix and quotes`() {
+        val tag = EntityTag.parse("W/\"abc123\"")
+        assertEquals("abc123", tag?.value)
+        assertTrue(tag!!.weak)
+    }
+
+    @Test
+    fun `treats the weak prefix case-insensitively`() {
+        assertTrue(EntityTag.parse("w/\"x\"")!!.weak)
+    }
+
+    @Test
+    fun `tolerates an unquoted value`() {
+        assertEquals(EntityTag("bare", weak = false), EntityTag.parse("bare"))
+    }
+
+    @Test
+    fun `returns null for absent or blank input`() {
+        assertNull(EntityTag.parse(null))
+        assertNull(EntityTag.parse("   "))
+    }
+
+    @Test
+    fun `getEntityTag surfaces a weak validator that getETag hides`() {
+        val headers = SolidHeaders(mapOf("ETag" to listOf("W/\"weak-1\"")))
+        assertEquals("weak-1", headers.getEntityTag()?.value)
+        assertTrue(headers.getEntityTag()!!.weak)
+        assertNull(headers.getETag())
+    }
+
+    @Test
+    fun `getETag returns the bare value for a strong validator`() {
+        val headers = SolidHeaders(mapOf("etag" to listOf("\"strong-1\"")))
+        assertEquals("strong-1", headers.getETag())
+        assertFalse(headers.getEntityTag()!!.weak)
+    }
+}

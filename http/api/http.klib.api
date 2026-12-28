@@ -1,0 +1,25 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:http>
+abstract interface com.erfangholami.solidservices.http/SolidSession { // com.erfangholami.solidservices.http/SolidSession|null[0]
+    abstract fun updateDPoPNonce(kotlin/String, kotlin/String, kotlin/String) // com.erfangholami.solidservices.http/SolidSession.updateDPoPNonce|updateDPoPNonce(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun authHeaders(kotlin/String, kotlin/String, kotlin/String): kotlin.collections/Map<kotlin/String, kotlin/String> // com.erfangholami.solidservices.http/SolidSession.authHeaders|authHeaders(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun hasValidToken(kotlin/String, kotlin/Boolean = ...): kotlin/Boolean // com.erfangholami.solidservices.http/SolidSession.hasValidToken|hasValidToken(kotlin.String;kotlin.Boolean){}[0]
+}
+
+final class com.erfangholami.solidservices.http/StreamingResource : kotlin/AutoCloseable { // com.erfangholami.solidservices.http/StreamingResource|null[0]
+    final val contentLength // com.erfangholami.solidservices.http/StreamingResource.contentLength|{}contentLength[0]
+        final fun <get-contentLength>(): kotlin/Long // com.erfangholami.solidservices.http/StreamingResource.contentLength.<get-contentLength>|<get-contentLength>(){}[0]
+    final val contentType // com.erfangholami.solidservices.http/StreamingResource.contentType|{}contentType[0]
+        final fun <get-contentType>(): kotlin/String // com.erfangholami.solidservices.http/StreamingResource.contentType.<get-contentType>|<get-contentType>(){}[0]
+    final val uri // com.erfangholami.solidservices.http/StreamingResource.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String // com.erfangholami.solidservices.http/StreamingResource.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun close() // com.erfangholami.solidservices.http/StreamingResource.close|close(){}[0]
+    final fun stream(): com.erfangholami.solidservices.core.io/InputStream // com.erfangholami.solidservices.http/StreamingResource.stream|stream(){}[0]
+}

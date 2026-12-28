@@ -1,0 +1,74 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.erfangholami.solidservices:contacts>
+abstract interface com.erfangholami.solidservices.contacts/AddressBookStore { // com.erfangholami.solidservices.contacts/AddressBookStore|null[0]
+    abstract suspend fun create(kotlin/String, kotlin/String, kotlin/Boolean = ..., kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBook> // com.erfangholami.solidservices.contacts/AddressBookStore.create|create(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBook> // com.erfangholami.solidservices.contacts/AddressBookStore.delete|delete(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun ensureContainer(kotlin/String, kotlin/String? = ..., kotlin/String? = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBookList> // com.erfangholami.solidservices.contacts/AddressBookStore.ensureContainer|ensureContainer(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun ensureDefault(kotlin/String, kotlin/String? = ..., kotlin/String = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBook> // com.erfangholami.solidservices.contacts/AddressBookStore.ensureDefault|ensureDefault(kotlin.String;kotlin.String?;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBook> // com.erfangholami.solidservices.contacts/AddressBookStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBookList> // com.erfangholami.solidservices.contacts/AddressBookStore.list|list(kotlin.String){}[0]
+    abstract suspend fun rename(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/AddressBook> // com.erfangholami.solidservices.contacts/AddressBookStore.rename|rename(kotlin.String;kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.solidservices.contacts/ContactStore : com.erfangholami.solidservices.datamodule/ShareableEntityStore<com.erfangholami.solidservices.contacts.model/SolidContact> { // com.erfangholami.solidservices.contacts/ContactStore|null[0]
+    open val entityTypeIri // com.erfangholami.solidservices.contacts/ContactStore.entityTypeIri|{}entityTypeIri[0]
+        open fun <get-entityTypeIri>(): kotlin/String // com.erfangholami.solidservices.contacts/ContactStore.entityTypeIri.<get-entityTypeIri>|<get-entityTypeIri>(){}[0]
+
+    abstract suspend fun create(kotlin/String, kotlin/String, com.erfangholami.solidservices.contacts.model/ContactData, kotlin.collections/List<kotlin/String> = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.create|create(kotlin.String;kotlin.String;com.erfangholami.solidservices.contacts.model.ContactData;kotlin.collections.List<kotlin.String>){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.delete|delete(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun findByWebId(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/ContactMatch> // com.erfangholami.solidservices.contacts/ContactStore.findByWebId|findByWebId(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun getPhoto(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/ContactPhoto> // com.erfangholami.solidservices.contacts/ContactStore.getPhoto|getPhoto(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun list(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContactList> // com.erfangholami.solidservices.contacts/ContactStore.list|list(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun removePhoto(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.removePhoto|removePhoto(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun setPhoto(kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.setPhoto|setPhoto(kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.String){}[0]
+    abstract suspend fun update(kotlin/String, kotlin/String, kotlin/String, com.erfangholami.solidservices.contacts.model/ContactData): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/SolidContact> // com.erfangholami.solidservices.contacts/ContactStore.update|update(kotlin.String;kotlin.String;kotlin.String;com.erfangholami.solidservices.contacts.model.ContactData){}[0]
+    open fun displayName(com.erfangholami.solidservices.contacts.model/SolidContact): kotlin/String? // com.erfangholami.solidservices.contacts/ContactStore.displayName|displayName(com.erfangholami.solidservices.contacts.model.SolidContact){}[0]
+    open fun publicShareTarget(com.erfangholami.solidservices.contacts.model/SolidContact): kotlin/String? // com.erfangholami.solidservices.contacts/ContactStore.publicShareTarget|publicShareTarget(com.erfangholami.solidservices.contacts.model.SolidContact){}[0]
+    open fun shareTarget(kotlin/String): kotlin/String // com.erfangholami.solidservices.contacts/ContactStore.shareTarget|shareTarget(kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.solidservices.contacts/GroupStore { // com.erfangholami.solidservices.contacts/GroupStore|null[0]
+    abstract suspend fun addMember(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/FullGroup> // com.erfangholami.solidservices.contacts/GroupStore.addMember|addMember(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun create(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String> = ...): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/FullGroup> // com.erfangholami.solidservices.contacts/GroupStore.create|create(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    abstract suspend fun delete(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/FullGroup> // com.erfangholami.solidservices.contacts/GroupStore.delete|delete(kotlin.String;kotlin.String;kotlin.String){}[0]
+    abstract suspend fun get(kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/FullGroup> // com.erfangholami.solidservices.contacts/GroupStore.get|get(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun removeMember(kotlin/String, kotlin/String, kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<com.erfangholami.solidservices.contacts.model/FullGroup> // com.erfangholami.solidservices.contacts/GroupStore.removeMember|removeMember(kotlin.String;kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.erfangholami.solidservices.contacts/SolidContactsDataModule { // com.erfangholami.solidservices.contacts/SolidContactsDataModule|null[0]
+    abstract val books // com.erfangholami.solidservices.contacts/SolidContactsDataModule.books|{}books[0]
+        abstract fun <get-books>(): com.erfangholami.solidservices.contacts/AddressBookStore // com.erfangholami.solidservices.contacts/SolidContactsDataModule.books.<get-books>|<get-books>(){}[0]
+    abstract val contacts // com.erfangholami.solidservices.contacts/SolidContactsDataModule.contacts|{}contacts[0]
+        abstract fun <get-contacts>(): com.erfangholami.solidservices.contacts/ContactStore // com.erfangholami.solidservices.contacts/SolidContactsDataModule.contacts.<get-contacts>|<get-contacts>(){}[0]
+    abstract val groups // com.erfangholami.solidservices.contacts/SolidContactsDataModule.groups|{}groups[0]
+        abstract fun <get-groups>(): com.erfangholami.solidservices.contacts/GroupStore // com.erfangholami.solidservices.contacts/SolidContactsDataModule.groups.<get-groups>|<get-groups>(){}[0]
+
+    abstract suspend fun rootContainers(kotlin/String): com.erfangholami.solidservices.core.result/SolidResult<kotlin.collections/List<kotlin/String>> // com.erfangholami.solidservices.contacts/SolidContactsDataModule.rootContainers|rootContainers(kotlin.String){}[0]
+
+    final object Companion { // com.erfangholami.solidservices.contacts/SolidContactsDataModule.Companion|null[0]
+        final fun getInstance(com.erfangholami.solidservices.http/SolidSession): com.erfangholami.solidservices.contacts/SolidContactsDataModule // com.erfangholami.solidservices.contacts/SolidContactsDataModule.Companion.getInstance|getInstance(com.erfangholami.solidservices.http.SolidSession){}[0]
+        final fun getInstance(com.erfangholami.solidservices.resources/SolidResourceManager): com.erfangholami.solidservices.contacts/SolidContactsDataModule // com.erfangholami.solidservices.contacts/SolidContactsDataModule.Companion.getInstance|getInstance(com.erfangholami.solidservices.resources.SolidResourceManager){}[0]
+    }
+}
+
+final const val com.erfangholami.solidservices.contacts/CONTACTS_DIRECTORY_SUFFIX // com.erfangholami.solidservices.contacts/CONTACTS_DIRECTORY_SUFFIX|{}CONTACTS_DIRECTORY_SUFFIX[0]
+    final fun <get-CONTACTS_DIRECTORY_SUFFIX>(): kotlin/String // com.erfangholami.solidservices.contacts/CONTACTS_DIRECTORY_SUFFIX.<get-CONTACTS_DIRECTORY_SUFFIX>|<get-CONTACTS_DIRECTORY_SUFFIX>(){}[0]
+final const val com.erfangholami.solidservices.contacts/CONTACTS_SEGMENT // com.erfangholami.solidservices.contacts/CONTACTS_SEGMENT|{}CONTACTS_SEGMENT[0]
+    final fun <get-CONTACTS_SEGMENT>(): kotlin/String // com.erfangholami.solidservices.contacts/CONTACTS_SEGMENT.<get-CONTACTS_SEGMENT>|<get-CONTACTS_SEGMENT>(){}[0]
+final const val com.erfangholami.solidservices.contacts/GROUPS_FILE_NAME // com.erfangholami.solidservices.contacts/GROUPS_FILE_NAME|{}GROUPS_FILE_NAME[0]
+    final fun <get-GROUPS_FILE_NAME>(): kotlin/String // com.erfangholami.solidservices.contacts/GROUPS_FILE_NAME.<get-GROUPS_FILE_NAME>|<get-GROUPS_FILE_NAME>(){}[0]
+final const val com.erfangholami.solidservices.contacts/GROUP_DIRECTORY_SUFFIX // com.erfangholami.solidservices.contacts/GROUP_DIRECTORY_SUFFIX|{}GROUP_DIRECTORY_SUFFIX[0]
+    final fun <get-GROUP_DIRECTORY_SUFFIX>(): kotlin/String // com.erfangholami.solidservices.contacts/GROUP_DIRECTORY_SUFFIX.<get-GROUP_DIRECTORY_SUFFIX>|<get-GROUP_DIRECTORY_SUFFIX>(){}[0]
+final const val com.erfangholami.solidservices.contacts/INDEX_FILE_NAME // com.erfangholami.solidservices.contacts/INDEX_FILE_NAME|{}INDEX_FILE_NAME[0]
+    final fun <get-INDEX_FILE_NAME>(): kotlin/String // com.erfangholami.solidservices.contacts/INDEX_FILE_NAME.<get-INDEX_FILE_NAME>|<get-INDEX_FILE_NAME>(){}[0]
+final const val com.erfangholami.solidservices.contacts/PEOPLE_DIRECTORY_SUFFIX // com.erfangholami.solidservices.contacts/PEOPLE_DIRECTORY_SUFFIX|{}PEOPLE_DIRECTORY_SUFFIX[0]
+    final fun <get-PEOPLE_DIRECTORY_SUFFIX>(): kotlin/String // com.erfangholami.solidservices.contacts/PEOPLE_DIRECTORY_SUFFIX.<get-PEOPLE_DIRECTORY_SUFFIX>|<get-PEOPLE_DIRECTORY_SUFFIX>(){}[0]
+final const val com.erfangholami.solidservices.contacts/PEOPLE_FILE_NAME // com.erfangholami.solidservices.contacts/PEOPLE_FILE_NAME|{}PEOPLE_FILE_NAME[0]
+    final fun <get-PEOPLE_FILE_NAME>(): kotlin/String // com.erfangholami.solidservices.contacts/PEOPLE_FILE_NAME.<get-PEOPLE_FILE_NAME>|<get-PEOPLE_FILE_NAME>(){}[0]

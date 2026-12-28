@@ -1,0 +1,593 @@
+public final class com/erfangholami/solidservices/contacts/model/AddressBook : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/contacts/model/AddressBook$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/erfangholami/solidservices/contacts/model/AddressBook;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/AddressBook;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/AddressBook;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContacts ()Ljava/util/List;
+	public final fun getGroups ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun setContacts (Ljava/util/List;)V
+	public final fun setGroups (Ljava/util/List;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/AddressBook$Companion {
+	public final fun createFromRdf (Lcom/erfangholami/solidservices/contacts/model/rdf/AddressBookRDF;Lcom/erfangholami/solidservices/contacts/model/rdf/NameEmailIndexRDF;Lcom/erfangholami/solidservices/contacts/model/rdf/GroupsIndexRDF;)Lcom/erfangholami/solidservices/contacts/model/AddressBook;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/AddressBookList : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lcom/erfangholami/solidservices/contacts/model/AddressBookList;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/AddressBookList;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/AddressBookList;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPrivateAddressBookUris ()Ljava/util/List;
+	public final fun getPublicAddressBookUris ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/AddressBuilder {
+	public final fun getCountryName ()Ljava/lang/String;
+	public final fun getLocality ()Ljava/lang/String;
+	public final fun getPoBox ()Ljava/lang/String;
+	public final fun getPostalCode ()Ljava/lang/String;
+	public final fun getRegion ()Ljava/lang/String;
+	public final fun getStreet ()Ljava/lang/String;
+	public final fun setCountryName (Ljava/lang/String;)V
+	public final fun setLocality (Ljava/lang/String;)V
+	public final fun setPoBox (Ljava/lang/String;)V
+	public final fun setPostalCode (Ljava/lang/String;)V
+	public final fun setRegion (Ljava/lang/String;)V
+	public final fun setStreet (Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/AddressEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/AddressType;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/AddressType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/AddressType;)Lcom/erfangholami/solidservices/contacts/model/AddressEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/AddressEntry;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/AddressType;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/AddressEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCountryName ()Ljava/lang/String;
+	public final fun getLocality ()Ljava/lang/String;
+	public final fun getPoBox ()Ljava/lang/String;
+	public final fun getPostalCode ()Ljava/lang/String;
+	public final fun getRegion ()Ljava/lang/String;
+	public final fun getStreet ()Ljava/lang/String;
+	public final fun getType ()Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/AddressType : java/lang/Enum {
+	public static final field HOME Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public static final field OTHER Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public static final field WORK Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/AddressType;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/AddressType;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/Contact : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/Contact;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/Contact;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/Contact;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ContactData : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/Name;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/contacts/model/Gender;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/Name;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/contacts/model/Gender;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/util/List;
+	public final fun component16 ()Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public final fun component17 ()Ljava/util/List;
+	public final fun component18 ()Ljava/util/List;
+	public final fun component19 ()Ljava/util/List;
+	public final fun component2 ()Lcom/erfangholami/solidservices/contacts/model/Name;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/Name;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/contacts/model/Gender;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/ContactData;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/Name;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/contacts/model/Gender;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public final fun describeContents ()I
+	public final fun effectiveFullName ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddresses ()Ljava/util/List;
+	public final fun getAnniversary ()Ljava/lang/String;
+	public final fun getBirthday ()Ljava/lang/String;
+	public final fun getCategories ()Ljava/util/List;
+	public final fun getEmails ()Ljava/util/List;
+	public final fun getFullName ()Ljava/lang/String;
+	public final fun getGender ()Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public final fun getGeos ()Ljava/util/List;
+	public final fun getImpps ()Ljava/util/List;
+	public final fun getLanguages ()Ljava/util/List;
+	public final fun getName ()Lcom/erfangholami/solidservices/contacts/model/Name;
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getOrganizationName ()Ljava/lang/String;
+	public final fun getOrganizationUnit ()Ljava/lang/String;
+	public final fun getPhones ()Ljava/util/List;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun getUrls ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun webId ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ContactDataBuilder {
+	public final fun address (Lcom/erfangholami/solidservices/contacts/model/AddressType;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun address$default (Lcom/erfangholami/solidservices/contacts/model/ContactDataBuilder;Lcom/erfangholami/solidservices/contacts/model/AddressType;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun build ()Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public final fun category (Ljava/lang/String;)V
+	public final fun email (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;)V
+	public static synthetic fun email$default (Lcom/erfangholami/solidservices/contacts/model/ContactDataBuilder;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;ILjava/lang/Object;)V
+	public final fun geo (Ljava/lang/String;)V
+	public final fun getAnniversary ()Ljava/lang/String;
+	public final fun getBirthday ()Ljava/lang/String;
+	public final fun getFullName ()Ljava/lang/String;
+	public final fun getGender ()Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getOrganizationName ()Ljava/lang/String;
+	public final fun getOrganizationUnit ()Ljava/lang/String;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun impp (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;)V
+	public static synthetic fun impp$default (Lcom/erfangholami/solidservices/contacts/model/ContactDataBuilder;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;ILjava/lang/Object;)V
+	public final fun language (Ljava/lang/String;)V
+	public final fun name (Lkotlin/jvm/functions/Function1;)V
+	public final fun phone (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;)V
+	public static synthetic fun phone$default (Lcom/erfangholami/solidservices/contacts/model/ContactDataBuilder;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;ILjava/lang/Object;)V
+	public final fun setAnniversary (Ljava/lang/String;)V
+	public final fun setBirthday (Ljava/lang/String;)V
+	public final fun setFullName (Ljava/lang/String;)V
+	public final fun setGender (Lcom/erfangholami/solidservices/contacts/model/Gender;)V
+	public final fun setNickname (Ljava/lang/String;)V
+	public final fun setNote (Ljava/lang/String;)V
+	public final fun setOrganizationName (Ljava/lang/String;)V
+	public final fun setOrganizationUnit (Ljava/lang/String;)V
+	public final fun setRole (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setUid (Ljava/lang/String;)V
+	public final fun url (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/URLType;)V
+	public final fun webId (Ljava/lang/String;)V
+}
+
+public abstract interface annotation class com/erfangholami/solidservices/contacts/model/ContactDataDsl : java/lang/annotation/Annotation {
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ContactDataKt {
+	public static final fun buildUpon (Lcom/erfangholami/solidservices/contacts/model/ContactData;Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public static final fun contactData (Lkotlin/jvm/functions/Function1;)Lcom/erfangholami/solidservices/contacts/model/ContactData;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ContactMatch : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> ()V
+	public fun <init> (Lcom/erfangholami/solidservices/contacts/model/SolidContact;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/erfangholami/solidservices/contacts/model/SolidContact;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/erfangholami/solidservices/contacts/model/SolidContact;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/erfangholami/solidservices/contacts/model/SolidContact;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/ContactMatch;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/ContactMatch;Lcom/erfangholami/solidservices/contacts/model/SolidContact;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/ContactMatch;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun exists ()Z
+	public final fun getAddressBookUri ()Ljava/lang/String;
+	public final fun getContact ()Lcom/erfangholami/solidservices/contacts/model/SolidContact;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ContactPhoto : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;[B)V
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/EmailEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;)Lcom/erfangholami/solidservices/contacts/model/EmailEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/EmailEntry;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/EmailEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getType ()Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/EmailType : java/lang/Enum {
+	public static final field HOME Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public static final field OTHER Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public static final field WORK Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/EmailType;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/EmailType;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/FullGroup : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/contacts/model/FullGroup$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/erfangholami/solidservices/contacts/model/FullGroup;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/FullGroup;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/FullGroup;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContacts ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/FullGroup$Companion {
+	public final fun createFromRdf (Lcom/erfangholami/solidservices/contacts/model/rdf/GroupRDF;)Lcom/erfangholami/solidservices/contacts/model/FullGroup;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/Gender : java/lang/Enum {
+	public static final field FEMALE Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static final field MALE Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static final field NONE Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static final field OTHER Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static final field UNKNOWN Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/Gender;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/Group : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/Group;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/Group;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/Group;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ImEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;)Lcom/erfangholami/solidservices/contacts/model/ImEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/ImEntry;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/ImEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHandle ()Ljava/lang/String;
+	public final fun getType ()Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/ImType : java/lang/Enum {
+	public static final field HOME Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public static final field OTHER Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public static final field WORK Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/ImType;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/ImType;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/Name : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/Name;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/Name;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/Name;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalName ()Ljava/lang/String;
+	public final fun getFamilyName ()Ljava/lang/String;
+	public final fun getGivenName ()Ljava/lang/String;
+	public final fun getHonorificPrefix ()Ljava/lang/String;
+	public final fun getHonorificSuffix ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/NameBuilder {
+	public final fun getAdditional ()Ljava/lang/String;
+	public final fun getFamily ()Ljava/lang/String;
+	public final fun getGiven ()Ljava/lang/String;
+	public final fun getPrefix ()Ljava/lang/String;
+	public final fun getSuffix ()Ljava/lang/String;
+	public final fun setAdditional (Ljava/lang/String;)V
+	public final fun setFamily (Ljava/lang/String;)V
+	public final fun setGiven (Ljava/lang/String;)V
+	public final fun setPrefix (Ljava/lang/String;)V
+	public final fun setSuffix (Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/PhoneEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public final fun copy (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;)Lcom/erfangholami/solidservices/contacts/model/PhoneEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/PhoneEntry;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/PhoneEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNumber ()Ljava/lang/String;
+	public final fun getType ()Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/PhoneType : java/lang/Enum {
+	public static final field CELL Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field FAX Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field HOME Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field OTHER Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field PAGER Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field TEXT Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field TEXT_PHONE Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field VIDEO Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field VOICE Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static final field WORK Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/PhoneType;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/SolidContact : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public static final field Companion Lcom/erfangholami/solidservices/contacts/model/SolidContact$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;)Lcom/erfangholami/solidservices/contacts/model/SolidContact;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/SolidContact;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ContactData;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/SolidContact;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Lcom/erfangholami/solidservices/contacts/model/ContactData;
+	public final fun getEtag ()Ljava/lang/String;
+	public final fun getFullName ()Ljava/lang/String;
+	public final fun getModified ()Ljava/lang/Long;
+	public final fun getPhotoUri ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/SolidContact$Companion {
+	public final fun createFromRdf (Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;)Lcom/erfangholami/solidservices/contacts/model/SolidContact;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/SolidContactList : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/erfangholami/solidservices/contacts/model/SolidContactList;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/SolidContactList;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/SolidContactList;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContacts ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/URLType : java/lang/Enum {
+	public static final field Home Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static final field Homepage Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static final field PublicId Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static final field WebId Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static final field Work Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public static fun values ()[Lcom/erfangholami/solidservices/contacts/model/URLType;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/UrlEntry : android/os/Parcelable {
+	public static final field CREATOR Landroid/os/Parcelable$Creator;
+	public fun <init> (Lcom/erfangholami/solidservices/contacts/model/URLType;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/erfangholami/solidservices/contacts/model/URLType;Ljava/lang/String;)Lcom/erfangholami/solidservices/contacts/model/UrlEntry;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/contacts/model/UrlEntry;Lcom/erfangholami/solidservices/contacts/model/URLType;Ljava/lang/String;ILjava/lang/Object;)Lcom/erfangholami/solidservices/contacts/model/UrlEntry;
+	public final fun describeContents ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getType ()Lcom/erfangholami/solidservices/contacts/model/URLType;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun writeToParcel (Landroid/os/Parcel;I)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/AddressBookRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getGroupsIndex ()Ljava/lang/String;
+	public final fun getNameEmailIndex ()Ljava/lang/String;
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun setGroupsIndex (Ljava/lang/String;)V
+	public final fun setNameEmailIndex (Ljava/lang/String;)V
+	public final fun setOwner (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/ContactRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addAddress (Lcom/erfangholami/solidservices/contacts/model/AddressEntry;)Z
+	public final fun addEmail (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;)Z
+	public static synthetic fun addEmail$default (Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/EmailType;ILjava/lang/Object;)Z
+	public final fun addImpp (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;)Z
+	public static synthetic fun addImpp$default (Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/ImType;ILjava/lang/Object;)Z
+	public final fun addPhone (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;)Z
+	public static synthetic fun addPhone$default (Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/PhoneType;ILjava/lang/Object;)Z
+	public final fun addUrl (Lcom/erfangholami/solidservices/contacts/model/URLType;Ljava/lang/String;)Z
+	public final fun getAddresses ()Ljava/util/List;
+	public final fun getAnniversary ()Ljava/lang/String;
+	public final fun getBirthday ()Ljava/lang/String;
+	public final fun getCategories ()Ljava/util/List;
+	public final fun getEmailEntries ()Ljava/util/List;
+	public final fun getFullName ()Ljava/lang/String;
+	public final fun getGender ()Lcom/erfangholami/solidservices/contacts/model/Gender;
+	public final fun getGeos ()Ljava/util/List;
+	public final fun getImEntries ()Ljava/util/List;
+	public final fun getJobTitle ()Ljava/lang/String;
+	public final fun getLanguages ()Ljava/util/List;
+	public final fun getName ()Lcom/erfangholami/solidservices/contacts/model/Name;
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getOrganizationName ()Ljava/lang/String;
+	public final fun getOrganizationUnit ()Ljava/lang/String;
+	public final fun getPhoneEntries ()Ljava/util/List;
+	public final fun getPhotoUrl ()Ljava/lang/String;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun getUrlEntries ()Ljava/util/List;
+	public final fun getUrls ()Ljava/util/List;
+	public final fun removeEmailAddress (Ljava/lang/String;)Z
+	public final fun removePhoneNumber (Ljava/lang/String;)Z
+	public final fun removePhoto ()Z
+	public final fun removeUrl (Ljava/lang/String;)Z
+	public final fun setAnniversary (Ljava/lang/String;)V
+	public final fun setBirthday (Ljava/lang/String;)V
+	public final fun setCategories (Ljava/util/List;)V
+	public final fun setContactData (Lcom/erfangholami/solidservices/contacts/model/ContactData;)V
+	public final fun setFullName (Ljava/lang/String;)V
+	public final fun setGender (Lcom/erfangholami/solidservices/contacts/model/Gender;)V
+	public final fun setGeos (Ljava/util/List;)V
+	public final fun setJobTitle (Ljava/lang/String;)V
+	public final fun setLanguages (Ljava/util/List;)V
+	public final fun setName (Lcom/erfangholami/solidservices/contacts/model/Name;)V
+	public final fun setNickname (Ljava/lang/String;)V
+	public final fun setNote (Ljava/lang/String;)V
+	public final fun setOrganizationName (Ljava/lang/String;)V
+	public final fun setOrganizationUnit (Ljava/lang/String;)V
+	public final fun setPhoto (Ljava/lang/String;)V
+	public final fun setRole (Ljava/lang/String;)V
+	public final fun setUid (Ljava/lang/String;)V
+	public final fun toContactData ()Lcom/erfangholami/solidservices/contacts/model/ContactData;
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/ContactResourceTypesKt {
+	public static final fun registerContacts (Lcom/erfangholami/solidservices/core/resource/SolidResourceTypes;)V
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/GroupRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addMember (Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;)V
+	public final fun getContacts ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun removeMember (Ljava/lang/String;)Z
+	public final fun setIncludesInAddressBook (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun updateMemberName (Ljava/lang/String;Ljava/lang/String;)Z
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/GroupsIndexRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addGroup (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/rdf/GroupRDF;)V
+	public final fun getGroups (Ljava/lang/String;)Ljava/util/List;
+	public final fun removeGroup (Ljava/lang/String;)Z
+}
+
+public final class com/erfangholami/solidservices/contacts/model/rdf/NameEmailIndexRDF : com/erfangholami/solidservices/core/resource/SolidRDFResource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/erfangholami/solidservices/core/http/SolidHeaders;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addContact (Ljava/lang/String;Lcom/erfangholami/solidservices/contacts/model/rdf/ContactRDF;)V
+	public final fun getContacts (Ljava/lang/String;)Ljava/util/List;
+	public final fun removeContact (Ljava/lang/String;)Z
+	public final fun updateContactName (Ljava/lang/String;Ljava/lang/String;)Z
+}
+

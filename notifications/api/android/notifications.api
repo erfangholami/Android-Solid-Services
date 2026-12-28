@@ -1,0 +1,50 @@
+public abstract interface class com/erfangholami/solidservices/notifications/NotificationTransport {
+	public static final field Companion Lcom/erfangholami/solidservices/notifications/NotificationTransport$Companion;
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun discoverInbox (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun post (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun post$default (Lcom/erfangholami/solidservices/notifications/NotificationTransport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun read (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun subscribe (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/notifications/NotificationTransport$Companion {
+	public final fun getInstance (Lcom/erfangholami/solidservices/http/SolidSession;)Lcom/erfangholami/solidservices/notifications/NotificationTransport;
+	public final fun getInstance (Lcom/erfangholami/solidservices/resources/SolidResourceManager;)Lcom/erfangholami/solidservices/notifications/NotificationTransport;
+}
+
+public final class com/erfangholami/solidservices/notifications/NotificationTransport$DefaultImpls {
+	public static synthetic fun post$default (Lcom/erfangholami/solidservices/notifications/NotificationTransport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/erfangholami/solidservices/notifications/RawNotification {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/erfangholami/solidservices/notifications/RawNotification;
+	public static synthetic fun copy$default (Lcom/erfangholami/solidservices/notifications/RawNotification;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/erfangholami/solidservices/notifications/RawNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivitySubject ()Ljava/lang/String;
+	public final fun getActor ()Ljava/lang/String;
+	public final fun getInReplyTo ()Ljava/lang/String;
+	public final fun getObject ()Ljava/lang/String;
+	public final fun getPublishedAt ()Ljava/lang/String;
+	public final fun getQuads ()Ljava/util/List;
+	public final fun getSummary ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getTypes ()Ljava/util/List;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun objectsOf (Ljava/lang/String;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
