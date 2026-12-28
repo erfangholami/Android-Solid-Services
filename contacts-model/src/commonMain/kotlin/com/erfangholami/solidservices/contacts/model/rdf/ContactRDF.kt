@@ -68,6 +68,7 @@ public class ContactRDF : SolidRDFResource {
     /**
      * Returns all URLs associated with this contact (`vcard:url`), each paired with its
      * [URLType] classification. URLs without a recognized type default to [URLType.Home].
+     * A WebID has the class `vcard:WebId` or, from SolidOS, `vcard:WebID`.
      */
     public fun getUrls(): List<Pair<URLType, String>> {
         val selfUri = getIdentifier()
@@ -75,16 +76,8 @@ public class ContactRDF : SolidRDFResource {
             .filter { it.subject == selfUri && it.predicate == VCARD.URL }
             .mapNotNull { urlTriple ->
                 val urlNode = urlTriple.`object`
-                val type: URLType = when (
-                    quads.find { it.subject == urlNode && it.predicate == RDF.TYPE }?.`object`
-                ) {
-                    VCARD.HOME -> URLType.Home
-                    VCARD.WORK -> URLType.Work
-                    VCARD.HOMEPAGE -> URLType.Homepage
-                    VCARD.WEB_ID -> URLType.WebId
-                    VCARD.PUBLIC_ID -> URLType.PublicId
-                    else -> URLType.Home
-                }
+                val classes = findAllPropertiesForSubject(urlNode, RDF.TYPE)
+                val type = URLType.entries.lastOrNull { type -> vocabularyFor(type).any { it in classes } } ?: URLType.Home
                 val url = quads.find { it.subject == urlNode && it.predicate == VCARD.VALUE }
                     ?.`object` ?: return@mapNotNull null
                 Pair(type, url)
@@ -243,7 +236,7 @@ public class ContactRDF : SolidRDFResource {
         while (quads.any { it.subject == "_:url$counter" }) counter++
         val blankNode = "_:url$counter"
         addQuad(getIdentifier(), VCARD.URL, blankNode, maxNumber = Int.MAX_VALUE)
-        addQuad(blankNode, RDF.TYPE, vocabularyFor(type))
+        vocabularyFor(type).forEach { addQuad(blankNode, RDF.TYPE, it, maxNumber = Int.MAX_VALUE) }
         addQuad(blankNode, VCARD.VALUE, url)
         return true
     }
@@ -747,12 +740,12 @@ public class ContactRDF : SolidRDFResource {
         }
     }
 
-    private fun vocabularyFor(type: URLType): String = when (type) {
-        URLType.Home -> VCARD.HOME
-        URLType.Work -> VCARD.WORK
-        URLType.Homepage -> VCARD.HOMEPAGE
-        URLType.WebId -> VCARD.WEB_ID
-        URLType.PublicId -> VCARD.PUBLIC_ID
+    private fun vocabularyFor(type: URLType): List<String> = when (type) {
+        URLType.Home -> listOf(VCARD.HOME)
+        URLType.Work -> listOf(VCARD.WORK)
+        URLType.Homepage -> listOf(VCARD.HOMEPAGE)
+        URLType.WebId -> listOf(VCARD.WEB_ID, SOLID_OS_WEB_ID)
+        URLType.PublicId -> listOf(VCARD.PUBLIC_ID)
     }
 
     private fun telIri(number: String): String =
@@ -771,6 +764,7 @@ public class ContactRDF : SolidRDFResource {
         private val TEL_VISUAL_SEPARATORS = Regex("""[\s().\-/]""")
         private val ABSOLUTE_IRI_SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.\\-]*:")
         private const val UID_URN_PREFIX = "urn:uid:"
+        private const val SOLID_OS_WEB_ID = "${VCARD.NAMESPACE}WebID"
 
         private fun percentDecode(value: String): String = decodeEscapesOrNull(value) ?: value
     }

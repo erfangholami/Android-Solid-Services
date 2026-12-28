@@ -112,21 +112,22 @@ public class GroupRDF : SolidRDFResource {
     /**
      * Removes the membership entry for [contactURI] from this group's quad list.
      *
+     * Membership is matched directly or through an `owl:sameAs` alias, as in [getContacts].
+     *
      * @return `true` if the member was found and removed, `false` if not present.
      */
     public fun removeMember(contactURI: String): Boolean {
-        val contactStr = contactURI
-        val member = quads.find {
-            it.subject == getIdentifier() &&
-                    it.predicate == VCARD.HAS_MEMBER &&
-                    it.`object` == contactStr
-        } ?: return false
-
-        val memberNameQuads = quads.filter {
-            it.subject == contactStr && it.predicate == VCARD.FN
+        val aliases = quads
+            .filter { it.predicate == OWL.SAME_AS && it.`object` == contactURI }
+            .map { it.subject }
+        val names = aliases + contactURI
+        val removed = quads.removeAll {
+            it.subject == getIdentifier() && it.predicate == VCARD.HAS_MEMBER && it.`object` in names
         }
-        quads.remove(member)
-        quads.removeAll(memberNameQuads)
+        if (!removed) return false
+        quads.removeAll {
+            (it.predicate == VCARD.FN && it.subject in names) || (it.predicate == OWL.SAME_AS && it.subject in aliases)
+        }
         return true
     }
 }

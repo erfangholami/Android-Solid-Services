@@ -17,7 +17,7 @@ public interface AddressBookStore {
     public suspend fun list(ownerWebId: String): SolidResult<AddressBookList>
 
     /**
-     * Ensures the contacts container (default `{storage}contacts/`) exists — creating it as an
+     * Ensures the contacts container (default `{storage}datamodule/contacts/`) exists — creating it as an
      * LDP BasicContainer when missing — and returns the current (possibly empty) address-book
      * list. Safe to call on every read: it never fails on an unprovisioned pod and provisions
      * the container that later writes (contacts, groups) depend on.
@@ -39,7 +39,7 @@ public interface AddressBookStore {
 
     /**
      * Creates an address book titled [title] under [container] (default
-     * `{storage}contacts/`) and registers it in the private (default) or public
+     * `{storage}datamodule/contacts/`) and registers it in the private (default) or public
      * type index. [storage] may be omitted (`null`); when it is, and no explicit
      * [container] is given, the storage root is discovered.
      */

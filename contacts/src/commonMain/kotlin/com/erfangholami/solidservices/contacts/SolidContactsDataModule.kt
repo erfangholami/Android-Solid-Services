@@ -11,7 +11,7 @@ import com.erfangholami.solidservices.resources.SolidResourceManager
  * [groups] for `vcard:Group` membership.
  *
  * Contacts follow the SolidOS vCard layout: address books at
- * `{storage}contacts/{uuid}/index.ttl#this` with `people.ttl` / `groups.ttl`
+ * `{storage}datamodule/contacts/{uuid}/index.ttl#this` with `people.ttl` / `groups.ttl`
  * indexes, individual contacts at `Person/{uuid}/index.ttl#this`, and books
  * registered in the user's type index for discovery by other Solid apps.
  *

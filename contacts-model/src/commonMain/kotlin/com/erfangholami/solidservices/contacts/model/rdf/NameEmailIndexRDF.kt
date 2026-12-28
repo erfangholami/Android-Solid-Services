@@ -15,6 +15,10 @@ import com.erfangholami.solidservices.rdf.RdfQuad
  * address book, using `vcard:inAddressBook` triples. It is separate from the address-book
  * root so that the contact list can be loaded and updated independently.
  *
+ * An entry is `<contact> vcard:inAddressBook <book>`, as SolidOS writes it. Library versions before
+ * 1.0 have the two addresses in the opposite order. This class reads both forms, and writes both, thus
+ * SolidOS and the older versions see each contact.
+ *
  * Construct from a pod response by passing the parsed quads, or create a new empty
  * instance by supplying only the identifier.
  */
@@ -34,21 +38,30 @@ public class NameEmailIndexRDF : SolidRDFResource {
      */
     public fun getContacts(addressBookUri: String): List<Contact> =
         quads
-            .filter { it.predicate == VCARD.IN_ADDRESS_BOOK && it.subject == addressBookUri }
-            .mapNotNull { triple ->
-                val contactName = quads.find {
-                    it.subject == triple.`object` && it.predicate == VCARD.FN
-                }?.`object` ?: return@mapNotNull null
-                Contact(triple.`object`, contactName)
+            .filter { it.predicate == VCARD.IN_ADDRESS_BOOK }
+            .mapNotNull {
+                when (addressBookUri) {
+                    it.`object` -> it.subject
+                    it.subject -> it.`object`
+                    else -> null
+                }
+            }
+            .distinct()
+            .mapNotNull { contactUri ->
+                findPropertyForSubject(contactUri, VCARD.FN)?.let { Contact(contactUri, it) }
             }
 
     /**
      * Adds [contact] to this index under [addressBookUri], recording the contact's type and
      * display name inline so the index can be rendered without fetching each contact document.
+     * The older entries of this address book get the form of SolidOS too.
      */
     public fun addContact(addressBookUri: String, contact: ContactRDF) {
         val contactUri = contact.getIdentifier()
         addQuad(addressBookUri, VCARD.IN_ADDRESS_BOOK, contactUri, maxNumber = Int.MAX_VALUE)
+        findAllPropertiesForSubject(addressBookUri, VCARD.IN_ADDRESS_BOOK).forEach {
+            addQuad(it, VCARD.IN_ADDRESS_BOOK, addressBookUri)
+        }
         addQuad(contactUri, RDF.TYPE, VCARD.INDIVIDUAL)
         addQuadLiteral(contactUri, VCARD.FN, contact.getFullName(), XSD.STRING)
     }
@@ -61,7 +74,7 @@ public class NameEmailIndexRDF : SolidRDFResource {
      */
     public fun updateContactName(contactUri: String, newName: String): Boolean {
         val listed = quads.any {
-            it.predicate == VCARD.IN_ADDRESS_BOOK && it.`object` == contactUri
+            it.predicate == VCARD.IN_ADDRESS_BOOK && contactUri in listOf(it.subject, it.`object`)
         }
         if (!listed) return false
         addQuadLiteral(contactUri, VCARD.FN, newName, XSD.STRING)

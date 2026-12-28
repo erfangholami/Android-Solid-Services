@@ -72,8 +72,7 @@ how you get the value of a result. The types of a contact are in the package
 
 ### Create an address book
 
-Most apps want "the user's address book, whatever it is", not a new one every launch.
-`ensureDefault` returns the existing one or creates it:
+Most apps need only one address book. `ensureDefault` returns the one that is there, or it makes one:
 
 === "Through Solid Share"
 
@@ -91,7 +90,7 @@ Most apps want "the user's address book, whatever it is", not a new one every la
     val bookUri = book.uri
     ```
 
-To create a named one explicitly:
+With `create`, you make an address book with a name of your own:
 
 === "Through Solid Share"
 
@@ -103,9 +102,8 @@ To create a named one explicitly:
     )
     ```
 
-    1. `true` registers the book in the user's **private** type index, so only they can discover
-       it. `false` registers it publicly — the book becomes listable by anyone who reads their
-       profile. Private is almost always what you want.
+    1. With `true`, the address book goes into the **private** type index, and only the user can find it. With `false`, it
+       goes into the public type index, and each person can find it. `true` is nearly always correct.
 
 === "Direct to the pod"
 
@@ -117,11 +115,10 @@ To create a named one explicitly:
     ).getOrThrow()
     ```
 
-    1. `true` registers the book in the user's **private** type index, so only they can discover
-       it. `false` registers it publicly — the book becomes listable by anyone who reads their
-       profile. Private is almost always what you want.
+    1. With `true`, the address book goes into the **private** type index, and only the user can find it. With `false`, it
+       goes into the public type index, and each person can find it. `true` is nearly always correct.
 
-### List the books a user already has
+### List the address books of a user
 
 === "Through Solid Share"
 
@@ -137,12 +134,12 @@ To create a named one explicitly:
     val allUris = books.privateAddressBookUris + books.publicAddressBookUris
     ```
 
-An unreadable or missing type index reads as **empty**, not as an error — a pod that has never
-stored contacts is not a failure case.
+When the pod has no type index, or when nobody can read it, the lists are **empty**. This is not an error: a new pod has no
+contacts.
 
 ### Add a contact
 
-Contact data is one immutable snapshot built with the `contactData { }` DSL:
+Write the data of the contact in a `contactData { }` block:
 
 ```{ .kotlin .annotate }
 import com.erfangholami.solidservices.contacts.model.AddressType
@@ -175,11 +172,11 @@ val jane = contactData {
 }
 ```
 
-1. The structured name is optional — `fullName` alone is enough. Supply both when you have them;
-   vCard consumers use the parts for sorting.
-2. Recording someone's WebID is what makes `findByWebId` and person-to-person sharing work later.
+1. The parts of the name are optional: `fullName` alone is enough. Write both when you have them, because other apps sort by
+   the parts.
+2. With the WebID, `findByWebId` finds this contact later, and your app can share resources with this person.
 
-Then write it:
+Then write it to the pod:
 
 === "Through Solid Share"
 
@@ -205,19 +202,18 @@ Then write it:
     val contactUri = created.uri
     ```
 
-The data must resolve to *some* display name. If you set no `fullName` and no name parts, the
-module falls back through nickname, first email, then first phone — and fails only if all of them
-are empty.
+A contact needs a name. Without a `fullName` and without parts of a name, the module uses the nickname, the first email address
+or the first phone number. The call fails only when there is nothing of this.
 
 ### List and read contacts
 
 === "Through Solid Share"
 
     ```kotlin
-    // Lightweight summaries, straight from the book's cached index — one request.
-    val summaries = contacts.contacts.list(webId, bookUri)?.contacts.orEmpty()
+    // The address and the name of each contact, for a list on the screen.
+    val names = contacts.books.get(webId, bookUri)?.contacts.orEmpty()
 
-    // The full record for one person.
+    // All details of one contact.
     val full = contacts.contacts.get(webId, contactUri)
     val emails = full?.data?.emails.orEmpty()
     ```
@@ -225,21 +221,25 @@ are empty.
 === "Direct to the pod"
 
     ```kotlin
-    val summaries = contacts.contacts.list(webId, bookUri).getOrThrow().contacts
+    // The address and the name of each contact, for a list on the screen.
+    val names = contacts.books.get(webId, bookUri).getOrThrow().contacts
 
+    // All details of one contact.
     val full = contacts.contacts.get(webId, contactUri).getOrThrow()
     val emails = full.data.emails
     ```
 
-Listing does **not** fetch each contact document — the display names are cached in the book's
-index, so rendering a list is one request no matter how many contacts there are.
+An address book has a list with the address and the name of each contact. `books.get` reads this list with a few requests, and
+the number of contacts does not change this. Use it for the screen with all contacts.
+
+`contacts.list` returns the complete contacts. It thus sends one request for each contact. Use it only when you need all details,
+for example for an export.
 
 ### Update a contact
 
-!!! danger "`update` replaces, it does not merge"
-    Anything absent from the snapshot you pass is **removed** from the contact. Always derive the
-    new snapshot from the stored one with `buildUpon { }` rather than constructing a fresh
-    `contactData { }`, or you will silently delete the fields you did not mention.
+!!! danger "`update` replaces the complete contact"
+    A field that is not in the new data goes away from the pod. Thus always start with the data that is there, and change it
+    with `buildUpon { }`. With a new `contactData { }`, you delete each field that you do not name.
 
 === "Through Solid Share"
 
@@ -269,11 +269,12 @@ index, so rendering a list is one request no matter how many contacts there are.
     contacts.contacts.update(webId, bookUri, contactUri, updated).getOrThrow()
     ```
 
-Two things the library manages for you and `update` will not clear: the photo link (use
-`setPhoto`/`removePhoto`) and the UID (passing `null` carries the stored one forward).
+Two things stay, although they are not in the new data:
 
-Renaming ripples automatically — the cached display name is rewritten in the book index and in
-every group the contact belongs to.
+- **The photo.** Use `setPhoto` and `removePhoto` for it.
+- **The UID.** With `null`, the contact keeps the UID that it has.
+
+A new name also goes into the list of the address book, and into each group of this contact.
 
 ### Attach a photo
 
@@ -305,12 +306,11 @@ every group the contact belongs to.
     ```
 
 !!! warning "Through Solid Share, a photo has a limit of 1 MB"
-    The bytes go from your app to Solid Share through Binder, and Android has a limit of approximately 1 MB for
-    this. A call with a larger picture fails. Make the picture smaller first. Direct to the pod, there is no
-    such limit.
+    Android permits approximately 1 MB for a call between two apps. A call with a larger picture fails. Thus make the
+    picture smaller first. Direct to the pod, there is no such limit.
 
-The upload happens before the link is written, so an interrupted call leaves at worst an orphaned
-image, never a contact pointing at a photo that is not there.
+The library first uploads the picture, and then it writes the link. When the call stops between the two steps, the contact has
+no link to a picture that is not there.
 
 ### Group contacts
 
@@ -333,12 +333,11 @@ image, never a contact pointing at a photo that is not there.
     contacts.groups.removeMember(webId, group.uri, contactUri).getOrThrow()
     ```
 
-Groups are `vcard:Group` documents inside the book, so they travel with it — deleting the book
-deletes its groups.
+A group is a `vcard:Group` document in the address book. When you delete the address book, its groups go away too.
 
 ### Find someone by WebID
 
-The duplicate check before adding a scanned profile:
+Use this before you add a person from a QR code, to find duplicates:
 
 === "Through Solid Share"
 
@@ -359,10 +358,9 @@ The duplicate check before adding a scanned profile:
     }
     ```
 
-!!! warning "This one is expensive"
-    It scans every book and fetches every contact — O(books × contacts) requests. It exists for
-    a one-off duplicate check on a scanned profile, not for a search box. An unreadable book is
-    skipped rather than failing the whole lookup.
+!!! warning "This call reads each contact"
+    It sends one request for each contact in each address book. Use it one time for one person, and not for a search field. It
+    skips an address book that it cannot read.
 
 ### Delete a contact
 
@@ -378,12 +376,10 @@ The duplicate check before adding a scanned profile:
     contacts.contacts.delete(webId, bookUri, contactUri).getOrThrow()
     ```
 
-This removes the contact's document, its photo, its row in the book index, and its membership in
-every group — in that order, so a failure part-way leaves the contact findable rather than
-stranded.
+The call first removes the document with its photo. Then it removes the entry in the list of the address book, and the entry in
+each group. If the first step fails, your app can thus still find the contact.
 
-Deleting the whole book (`contacts.books.delete`) removes everything in it and deregisters it from
-the type index.
+`contacts.books.delete` removes an address book with everything in it, and its entry in the type index.
 
 ## How it flows
 
@@ -415,60 +411,50 @@ pod are the same.
 
 | What you see | Why | What to do |
 |---|---|---|
-| `SolidNotLoggedInException` | no account signed in for that WebID | send the user back through sign-in |
+| `SolidNotLoggedInException` | nobody is signed in with this WebID | let the user sign in again |
 | `SolidAppNotFoundException` | Solid Share is not installed | offer to [install it](../start/install-app.md) |
-| `NotPermissionException` | no grant on the Contacts module, or not at the level this verb needs | ask again with an `AccessRequest` for the module — see [App access](app-access.md) |
-| `403` on a write | signed in, but no write access to that container | the pod owner has to grant it — see [Sharing](sharing.md) |
-| Empty list where you expected contacts | the book or its index does not exist yet | this is normal on a fresh pod; call `books.ensureDefault` |
-| Fields silently disappearing after `update` | replace semantics | derive from the stored snapshot with `buildUpon { }` |
+| `NotPermissionException` | your app has no grant for the contacts, or its level is too low | ask again with an `AccessRequest`: see [App access](app-access.md) |
+| `403` when you write | the user has no access to this container | the owner of the pod must give it: see [Sharing](sharing.md) |
+| The list is empty | the pod has no address book | this is normal for a new pod. Call `books.ensureDefault` |
+| `update` removes fields | the call replaces the complete contact | start with the data that is there: `buildUpon { }` |
 | A call with a large photo fails | the limit of 1 MB through Solid Share | make the picture smaller first |
-| `findByWebId` is slow | it scans every contact | use it once, on demand — never in a list or a search box |
+| `findByWebId` is slow | it reads each contact | call it one time, and not for a list or a search field |
 
 ## Under the hood
 
-Everything below describes how the module behaves on the pod. You do not need it to use the API,
-but you will want it when something surprises you.
+This part describes what the module does on the pod. You do not need it for the functions above.
 
 <details class="info" markdown id="pod-shape-and-rdf">
 <summary>Pod shape and RDF</summary>
 
-The contacts data module reads and writes a pod user's address books, contacts and contact
-groups in the W3C vCard ontology, laid out the way SolidOS lays them out so other Solid contact
-apps find the same data. It is a [data module](../project/adding-a-data-module.md), but the **nested** one: where
-tickets are a flat collection — one index, one entity type, one container per row — an address
-book is itself a container of containers (contacts under `Person/`, groups under `Group/`), with
-three interlinked documents at its root.
+The module has the vCard ontology of the W3C and the layout of SolidOS. It is a
+[data module](../project/adding-a-data-module.md) with more than one level. Tickets are one flat list, but an address book is a
+container with containers in it, and it has three documents of its own:
 
 ```
 {storage}datamodule/contacts/
 └── {bookUuid}/                     ← one address book
-    ├── index.ttl#this              ← vcard:AddressBook: owner, title, links to both indexes
-    ├── people.ttl                  ← name-email index: one row per contact, cached vcard:fn
-    ├── groups.ttl                  ← groups index: one row per group, cached vcard:fn
+    ├── index.ttl#this              ← vcard:AddressBook: owner, title, links to the two lists
+    ├── people.ttl                  ← the list of contacts: address and name
+    ├── groups.ttl                  ← the list of groups: address and name
     ├── Person/
-    │   └── {uuid}/                 ← one container per contact
-    │       ├── index.ttl#this      ← the vcard:Individual document
-    │       └── photo.jpg           ← vcard:hasPhoto target, role-named attachment
+    │   └── {uuid}/                 ← one container for each contact
+    │       ├── index.ttl#this      ← vcard:Individual: the contact
+    │       └── photo.jpg           ← the photo
     └── Group/
-        └── {uuid}.ttl              ← one vcard:Group document (no per-group container)
+        └── {uuid}.ttl              ← vcard:Group: one document for each group
 ```
 
-New books are allocated under the framework root: `CONTACTS_DIRECTORY_SUFFIX` is
-`DATA_MODULE_ROOT + "contacts/"`.
-Books are found through the type index, never through the path, so pods that registered a book
-under the older `{storage}contacts/` root keep working untouched — the same
-[no-relocation decision](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision)
-the toolkit makes for every module.
+New address books are in `datamodule/contacts/`. The library finds an address book through the type index, and not through its
+path. Thus an address book in the older place `{storage}contacts/` stays where it is, and it continues to work. See
+[the reason for this](../project/adding-a-data-module.md#existing-pods-are-not-relocated-and-that-is-a-decision).
 
-The document names keep SolidOS's `.ttl` convention because the layout is SolidOS's, but the
-module creates its documents as `application/ld+json` and lets the server negotiate the
-representation. An update keeps the syntax of the read. The excerpts below render the exact quads
-the codecs write, as Turtle for readability. The tests `ContactRDFDataTest` and `ContactEngineTest` pin them.
+The names end with `.ttl`, as in SolidOS. But the module writes the documents as JSON-LD, and the server gives each reader the
+format that it asks for. An update keeps the format of the document. The examples below show the triples as Turtle.
 
 #### The book root
 
-From the fixture in `ContactEngineTest` (identical to what `AddressBookEngine.createBook`
-writes):
+`AddressBookEngine.createBook` writes this document:
 
 ```turtle
 @prefix vcard:   <http://www.w3.org/2006/vcard/ns#> .
@@ -483,24 +469,25 @@ writes):
     vcard:groupIndex     <https://alice.pod/datamodule/contacts/b1/groups.ttl> .
 ```
 
-`people.ttl` holds one row per contact — the membership triple plus a cached type and display
-name, so a list renders without fetching every contact document. Note the direction the module writes:
-the *book* is the subject of `vcard:inAddressBook`. `groups.ttl` is the same pattern with
-`vcard:includesGroup`.
+`people.ttl` has a small entry for each contact, with its name. Your app can thus show the list before it reads the contacts.
+`groups.ttl` has the same for the groups, with `vcard:includesGroup`.
+
+The relation `vcard:inAddressBook` is there in both directions. SolidOS and other apps read the first one, from the contact to the
+address book. Older versions of this library know only the opposite one. The library reads both.
 
 ```turtle
-<https://alice.pod/datamodule/contacts/b1/index.ttl#this>
-    vcard:inAddressBook <https://alice.pod/datamodule/contacts/b1/Person/p1/index.ttl#this> .
-
 <https://alice.pod/datamodule/contacts/b1/Person/p1/index.ttl#this>
     a vcard:Individual ;
-    vcard:fn "Jane" .
+    vcard:fn "Jane" ;
+    vcard:inAddressBook <https://alice.pod/datamodule/contacts/b1/index.ttl#this> .
+
+<https://alice.pod/datamodule/contacts/b1/index.ttl#this>
+    vcard:inAddressBook <https://alice.pod/datamodule/contacts/b1/Person/p1/index.ttl#this> .
 ```
 
 #### A contact
 
-The maximal contact from `ContactRDFDataTest` (a fixture that predates the `datamodule/`
-root — discovery does not care), exactly as `ContactRDF.setContactData` writes it:
+This is a contact with all fields. The test `ContactRDFDataTest` has the same data, in the older folder:
 
 ```turtle
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
@@ -560,72 +547,59 @@ _:addr1 a vcard:Address, vcard:Work ;
 _:lang0 vcard:language "nl" .
 _:lang1 vcard:language "en-GB" .
 
-_:url0 a vcard:WebId ;    vcard:value <https://jane.solidcommunity.net/profile/card#me> .
-_:url1 a vcard:Homepage ; vcard:value <https://jane.example> .
+_:url0 a vcard:WebId, vcard:WebID ; vcard:value <https://jane.solidcommunity.net/profile/card#me> .
+_:url1 a vcard:Homepage ;           vcard:value <https://jane.example> .
 ```
 
-That is the full coverage the model round-trips — `ContactRDFDataTest` asserts this snapshot
-survives both an in-memory rewrite and a serialize-parse wire trip. The write forms worth
-knowing, all in `ContactRDF`:
+`ContactRDFDataTest` checks that all these fields stay the same when the library writes and reads them. `ContactRDF` writes them
+in this form:
 
-| Property | Stored form |
+| Property | How the library writes it |
 |---|---|
-| Structured name | Fragment node `{document}#name`, not a blank node |
-| Phones | `_:phone{n}` typed `Cell/Home/Work/Fax/Pager/Voice/Text/Video/TextPhone`; value normalized to a real `tel:` IRI — RFC 3966 visual separators stripped, the rest percent-encoded |
-| Emails | `_:email{n}` typed `Home/Work`; value a `mailto:` IRI |
-| Instant messaging | `_:im{n}` typed `Home/Work`; handle kept verbatim — schemes vary too much to normalize |
-| Addresses | `_:addr{n}`, always `vcard:Address` plus `Home/Work` when classified; six postal parts |
-| URLs | `_:url{n}` typed `Home/Work/Homepage/WebId/PublicId`; the value is an IRI object, unlike the literal `vcard:value` of phones and emails |
-| Dates | `bday`/`anniversary` verbatim, typed `xsd:dateTime` when the value contains a `T`, `xsd:date` otherwise |
-| Gender | One of the five ontology classes as an IRI, never a literal |
-| Geo | Direct IRI object per the TR; a bare `lat,lng` gains the `geo:` scheme on write; a foreign entry on a value node still reads |
-| Languages | `_:lang{n}` carrying `vcard:language` BCP-47 tags; list order carries vCard `PREF` order |
-| UID | An IRI: absolute IRIs verbatim, anything else wrapped `urn:uid:{percent-encoded}` so the object is always valid; unwrapped on read |
+| The parts of the name | A node with the address `{document}#name`. |
+| Phone numbers | `_:phone{n}` with a class, for example `Cell` or `Work`. The value is a `tel:` address without spaces, hyphens and brackets. |
+| Email addresses | `_:email{n}` with the class `Home` or `Work`. The value is a `mailto:` address. |
+| Instant messages | `_:im{n}` with the class `Home` or `Work`. The value stays exactly as you give it. |
+| Postal addresses | `_:addr{n}` with the class `vcard:Address`, and `Home` or `Work`. It has six parts. |
+| Web addresses | `_:url{n}` with the class `Home`, `Work`, `Homepage` or `PublicId`. The value is an address, and not a text. |
+| The WebID | As a web address, with two classes: `WebId`, and `WebID` for SolidOS. |
+| Dates | The text as you give it. Its type is `xsd:dateTime` when there is a `T` in it, and `xsd:date` without it. |
+| Gender | One of the five classes of the ontology. |
+| Location | A `geo:` address. When you give only `lat,lng`, the library adds `geo:`. |
+| Languages | `_:lang{n}` with a BCP 47 tag. The order is the preference of the person. |
+| UID | An address. The library writes a different text as `urn:uid:…`, and reads it back as your text. |
 
-Two compatibility rules run through all of it: entries of type `OTHER` are written **without** a
-type triple, byte-compatible with older writers, and untyped or unrecognized foreign nodes read
-back as `OTHER` instead of being dropped. Blank-node labels are counter-based (`_:phone0`,
-`_:addr1`) because values like URLs and phone numbers are not safe labels.
+A phone number or an address without a class has the type `OTHER`. The library reads a class that it does not know in the same
+way, thus no entry of a different app gets lost. The names of the nodes are only numbers, for example `_:phone0`.
 
 </details>
 
 <details class="info" markdown id="the-public-surface-in-full">
 <summary>The public surface in full</summary>
 
-`SolidContactsDataModule`
-is a facade over three role interfaces, obtained via `getInstance(authenticator)` or
-`getInstance(resourceManager)`:
+`SolidContactsDataModule` has three parts. `getInstance(session)` or `getInstance(resourceManager)` gives it to you:
 
-| Role | Verbs |
+| Part | Functions |
 |---|---|
 | `books: AddressBookStore` | `list`, `ensureContainer`, `get`, `create`, `rename`, `delete`, `ensureDefault` |
-| `contacts: ContactStore` | `get`, `list`, `create`, `update`, `delete`, `setPhoto`, `removePhoto`, `getPhoto`, `findByWebId`, plus the `ShareableEntityStore` verbs |
+| `contacts: ContactStore` | `get`, `list`, `create`, `update`, `delete`, `setPhoto`, `removePhoto`, `getPhoto`, `findByWebId`, and the functions for a share |
 | `groups: GroupStore` | `create`, `get`, `delete`, `addMember`, `removeMember` |
 
-Everything returns `SolidResult<T>`. The writable state of a contact is one immutable snapshot,
-`ContactData`, built with the `contactData {}` DSL and derived with `buildUpon {}`
-— typed phones, emails, IMs, addresses
-and URLs, plus every scalar in the coverage table. Reads return `SolidContact` (uri, etag,
-modified, photoUri, data); listings carry lightweight `Contact(uri, name)` summaries straight
-from the cached index names, and `AddressBook` bundles the root's title with both summary lists.
-`ContactStore.update` has **replace semantics** — properties absent from the snapshot are removed
-— with two library-managed exceptions: the photo link is preserved (managed only through
-`setPhoto`/`removePhoto`) and a `null` uid carries the stored UID forward rather than clearing it.
-`create` requires the data to resolve to *some* display name — `effectiveFullName()` falls back
-through name parts, nickname, first email, first phone — and assigns
-`urn:uuid:{contactId}` when no uid is supplied. `findByWebId` scans every book for a
-WebId-typed URL at a cost of one fetch per contact; its KDoc says O(books × contacts) and means
-it — it exists for duplicate-checking a scanned profile, not for hot paths.
+Each function returns a `SolidResult<T>`. These are the types:
 
-`ContactStore` is also the module's `ShareableEntityStore<SolidContact>` implementation:
-`entityTypeIri` is `vcard:Individual`, and `shareTarget` maps a contact URI to its `Person/{uuid}/`
-container so one grant covers the document and its photo.
-`publicShareTarget` returns `null` unconditionally: **contacts are never
-shared publicly, and that is a decision**, made at the contract level rather than left to UI
-policy. An anyone-with-the-link grant would disclose a document about a third person to an
-unbounded audience, and unlike a ticket — whose public form is its self-contained `.pkpass`
-artifact — a contact has no single representation that makes sense to a receiver without pod
-access. Shares of contacts are always person-to-person grants.
+- **`ContactData`** has all fields that you can write. You make it with `contactData { }`, and you change it with `buildUpon { }`.
+- **`SolidContact`** is a contact on the pod. It has its address, its ETag, the time of the last change, the address of its
+  photo, and its `ContactData`.
+- **`Contact`** has only the address and the name. It comes from the list of the address book.
+- **`AddressBook`** has the title, the list of its contacts and the list of its groups.
+
+`create` gives a contact the UID `urn:uuid:{contactId}` when you give none.
+
+`ContactStore` is also a `ShareableEntityStore<SolidContact>`, for the module [Sharing](sharing.md). The class of the entity is
+`vcard:Individual`. A share is for the container `Person/{uuid}/`, thus the receiver gets the document and the photo.
+
+**A contact cannot be public.** `publicShareTarget` always returns `null`, because the contact has the data of a different
+person. With a public share, each person with the link could read it.
 
 </details>
 
@@ -634,171 +608,119 @@ access. Shares of contacts are always person-to-person grants.
 
 #### Bootstrapping a book
 
-`AddressBookEngine.createBook`
-is the part the toolkit
-does not do for contacts, because a book is three documents, not one:
+`AddressBookEngine.createBook` makes the three documents of an address book:
 
-1. `ensureContainer` creates `{storage}datamodule/contacts/{uuid}/` bottom-up (the storage root
-   resolved by the toolkit's `requireStorage` when the caller passes none).
-2. The two indexes are created first — an empty `people.ttl` and `groups.ttl` — and the
-   `index.ttl#this` root **last**, carrying `acl:owner`, `dcterms:title` and the two index links.
-   The root is never published pointing at documents that do not exist yet, the same
-   attachments-before-document ordering the toolkit's ticket flow uses.
-3. `TypeIndexResolver.addInstance` registers the root in the private (default) or public type
-   index for `vcard:AddressBook`.
+1. It makes the container `{storage}datamodule/contacts/{uuid}/`. When you give no storage, it finds the storage in the profile.
+2. It writes the empty documents `people.ttl` and `groups.ttl`.
+3. It writes `index.ttl#this` with the owner, the title and the links to the two lists. This is the last document, thus no link
+   leads to a document that is not there.
+4. It writes the address book into the private type index, or into the public one, for the class `vcard:AddressBook`.
 
-`ensureDefault` returns the first private-index book or creates one
-titled "Contacts"; `ensureContainer` just provisions
-`{storage}datamodule/contacts/` and returns the (possibly empty) book list, so a consumer can call
-it on every read of an unprovisioned pod without failing.
+`ensureDefault` returns the first address book of the private type index. If there is none, it makes one with the title
+"Contacts". `ensureContainer` only makes the container `datamodule/contacts/`, and returns the address books. It never fails
+because a pod is new.
 
 #### Creating a contact with a photo
 
-`ContactEngine.create` then `setPhoto`:
+`ContactEngine.create` and then `setPhoto` do these steps:
 
-1. A UUID is minted and `{book}Person/{uuid}/` created (`ensureContainer`, which also provisions
-   the intermediate `Person/` on servers that do not auto-create parents).
-2. The `ContactRDF` is written at `{container}index.ttl#this`, uid defaulted to `urn:uuid:{uuid}`.
-3. The people index gains its row under compare-and-set (`ContactsPodAccess.updatePeopleIndex`
-   delegates to `casUpdate`), and any requested group memberships are added.
-4. `setPhoto` stores the binary through the toolkit's `putAttachment` with role `photo` — so a
-   replacement overwrites `photo.jpg` in place — **before** CAS-linking `vcard:hasPhoto` in the
-   document; the document never links a binary that is not there. If the link previously pointed
-   at a different URI (a content-type change renames the file), the stale binary is deleted
-   tolerantly afterwards.
+1. The library makes a new UUID and the container `{book}Person/{uuid}/`.
+2. It writes the contact to `index.ttl#this`.
+3. It adds an entry to `people.ttl`, and to the groups that you name.
+4. `setPhoto` uploads the picture as `photo.jpg`, or with the ending of its type. Then it writes the link `vcard:hasPhoto`.
+5. When the old picture has a different name, the library deletes it at the end.
 
-Renames ripple: when an `update` changes the display name, `ContactsPodAccess.refreshCachedName`
-rewrites the cached `vcard:fn` in the people index and in every group
-document of the book, each under CAS.
+When `update` changes the name, the library also changes it in `people.ttl` and in each group. Each of these updates has the
+condition `If-Match`.
 
 #### Deleting a contact and its group memberships
 
-`ContactEngine.delete` runs strictly in this order:
+`ContactEngine.delete` does these steps:
 
-1. Read the contact once, best-effort, so the removed entity can be returned.
-2. `deleteTolerant` the whole `Person/{uuid}/` container — document and photo in one stroke. When the
-   container also has the files of other contacts, only the document and the photo of this contact go.
-   If this fails, the call fails **here**, and the index row survives to keep the contact
-   discoverable (pinned by `ContactEngineTest`).
-3. Remove the people-index row under CAS.
-4. Only when a row was actually removed, walk the book's groups index and strip the membership
-   (and its cached name) from each group document.
+1. It reads the contact, because the call returns it.
+2. It deletes the container `Person/{uuid}/` with the document and the photo. When the container also has the files of other
+   contacts, only the document and the photo of this contact go. If this step fails, the call fails here, and the entry in the
+   list stays.
+3. It removes the entry in `people.ttl`.
+4. It removes the contact from each group.
 
-`AddressBookStore.delete` is the cascade one level up: the whole book container first, the
-type-index deregistration second — so a failed container delete leaves the registration intact
-and the data still findable.
+`AddressBookStore.delete` does the same for an address book: first the container, and then the entry in the type index. If the first
+step fails, the user can still find the address book.
 
 #### Finding a contact inside a shared container
 
-A receiver granted someone's `Person/{uuid}/` container calls
-`contacts.findInContainer(ownerWebId, containerUri)`, which is the
-toolkit's `findEntityInContainer` parameterized with document name `index.ttl`, fragment `#this`
-and type `vcard:Individual`: membership is listed, the conventional name wins when present
-(followed by a typed re-read), otherwise every member document is scanned for a subject typed
-`vcard:Individual`. Every hop is a followed link against the foreign pod; nothing is a guessed
-path.
+When a different person shares a contact, the receiver gets the container `Person/{uuid}/`. `contacts.findInContainer(ownerWebId,
+containerUri)` finds the contact in it. It first looks for `index.ttl`. If this document is not there, it reads each document in the
+container, and looks for the class `vcard:Individual`.
 
 </details>
 
 <details class="info" markdown id="failure-behaviour">
 <summary>Failure behaviour</summary>
 
-- **A partially written or foreign book root does not crash.** `AddressBookRDF.getOwner`,
-  `getTitle`, `getNameEmailIndex` and `getGroupsIndex` all return `null` when the triple is
-  absent, and every caller treats absence
-  as empty: `readBook` substitutes empty index codecs, `fetchAll`
-  returns an empty list, and the index-update helpers silently skip a
-  book that declares no index. These reads used to be non-null and a
-  book root missing its links crashed the listing; the null path is now pinned explicitly by
-  `AddressBookRDFTest`.
-- **A missing people index means "no contacts", not an error.** `contacts.list` returns empty
-  when the book or its people index reads `NOT_FOUND` (`ContactsPodAccess.dataOrNullIfMissing`) — only genuinely other errors surface. Likewise `books.list`
-  returns empty lists when a type index is unreadable, and `findByWebId` skips an unreadable book
-  instead of sinking the whole lookup, returning a clean `ContactMatch()` miss.
-- **A photo that will not load fails only the photo.** `vcard:hasPhoto` is just a link, so the
-  contact document reads fine with a dangling target; `getPhoto` returns the pod's error as a
-  `SolidResult.Failure` for that call alone. The upload-before-link ordering in `setPhoto` and
-  the unlink-before-delete ordering in `removePhoto` mean a crash between steps leaves at worst
-  an orphaned binary, never a document pointing at nothing.
-- **Index rewrites are compare-and-set** through `casUpdate`, so two devices adding contacts to
-  the same book do not lose each other's rows — the toolkit's rule, inherited unchanged.
-- **Cascade order protects discoverability.** Both delete flows destroy data before bookkeeping
-  (container before index row, container before type-index registration), so any failure leaves
-  the entity findable rather than leaking an unreachable container.
+- **A list that is not there is empty.** This is not an error. It is the same for a type index that nobody can read, and for an
+  address book that a different app wrote only in part.
+- **A photo that does not load is only a problem of the photo.** The contact opens nevertheless, and only `getPhoto` fails.
+- **`findByWebId` skips an address book that it cannot read.** When it finds nobody, the result is an empty `ContactMatch`.
+- **Two devices can write at the same time.** Each update of a list has the condition `If-Match`. After a `412`, the library reads
+  the list again. Thus no device removes the entry of the other one.
+- **A delete that stops leaves the entry.** The library first deletes the data, and then the entry. Thus nothing stays on the pod
+  that the user cannot find.
 
 </details>
 
 <details class="info" markdown id="extension-points">
 <summary>Extension points</summary>
 
-What contacts takes from the [toolkit](../project/adding-a-data-module.md) versus what it keeps, precisely:
+The module uses these parts of the [toolkit for data modules](../project/adding-a-data-module.md):
 
-- **Used from the toolkit**: the type-index registry verbs (`TypeIndexResolver.addInstance` /
-  `removeResource` — books register as `vcard:AddressBook` instances), storage resolution
-  (`requireStorage`), attachment storage for photos (`putAttachment` / `readAttachment` with the
-  shared content-type table), `deleteTolerant`, `findEntityInContainer`, `containerOf`, and
-  `casUpdate` for every index and document rewrite.
-- **Kept module-specific**: the three-document book bootstrap, the people/groups index row
-  formats with their cached names, the rename ripple, the two-level cascade deletes, and the
-  `Person/` / `Group/` nesting itself. `EntityCollection` assumes one index document with rows of
-  one entity type per collection container; a book root that *links* two sibling indexes and
-  parents two entity families does not reduce to that, so contacts does not instantiate a
-  `CollectionSpec` at all.
+- the type index: `TypeIndexResolver.addInstance` and `removeResource`
+- the storage of the user: `requireStorage`
+- the pictures: `putAttachment`, `readAttachment` and `deleteTolerant`
+- the search in a shared container: `findEntityInContainer`
+- the safe update of a document: `casUpdate`
 
-The seams a consumer plugs into: `ShareableEntityStore` makes contacts first-class in typed
-entity sharing (the sharing engine threads `vcard:Individual` and the display name as opaque
-strings); the `ContactData` DSL is the write model for every source an app builds (device import,
-`.vcf`, scanned profiles); and the module `client` has a `SolidContactsDataModule` with the same three stores
-for apps that go through Solid Share.
+It does not use `EntityCollection`, because this type has one list for one class of entities. An address book has two lists, and
+two kinds of entities.
+
+Your app can use these parts:
+
+- **`ShareableEntityStore`** for a share of a contact, with its type and its name.
+- **`contactData { }`** for each source of contacts, for example the phone, a `.vcf` file or a QR code.
+- **The module `client`** has the same three parts, for an app that goes through Solid Share.
 
 </details>
 
 <details class="info" markdown id="tests">
 <summary>Tests</summary>
 
-`ContactEngineTest` runs all three engines against the shared `inMemoryPod` fixture and pins the decisions: that
-`create` registers the row in the people index and assigns a `urn:uuid:` uid; that `update`
-refreshes the cached name in the people index *and* in group documents while preserving the photo
-link and a `null`-uid carry-forward; that `delete` cleans index, memberships and the whole
-`Person/` container — and that a failed container delete surfaces and keeps the index row; that
-`findByWebId` hits with its book and misses cleanly; that `ensureDefault` reuses before creating;
-that a missing people index, book root or type index reads as empty rather than failing; that
-`ensureContainer` and `create` provision the nested container chain; that a book delete removes
-container plus registration, keeping the registration when the container delete fails; and that
-`findInContainer` and the `shareTarget` mapping honor the shareable-entity contract.
+`ContactEngineTest`, in `contacts`, uses a pod in memory. It checks each function, a new pod without address books, and the order of
+the steps in a delete.
 
-`AddressBookRDFTest`, in `contacts-model`, pins the codec's failure posture: a book that declares nothing reads as all-null rather than
-throwing, a fully described book reads every link back, and the legacy `https`
-`dcterms:title` variant still reads.
+These tests are in `contacts-model`:
 
-The full-fidelity round-trip itself — the maximal snapshot surviving rewrite and wire trip, OTHER
-entries written untyped, legacy untyped nodes reading as OTHER, counter-based blank-node labels,
-date datatypes by value shape — is pinned by `ContactRDFDataTest` beside the codec.
+| File | What it checks |
+|---|---|
+| `ContactRDFDataTest` | Each field stays the same when the library writes and reads it. |
+| `SolidOsFormatTest` | The library reads and writes the documents of SolidOS. |
+| `AddressBookRDFTest` | An address book with missing parts does not stop the app. |
+| `ContactForeignTypeTest` | A class that a different app wrote stays. |
+| `ContactRDFEncodingTest` | Special characters in a phone number, an email address or a UID. |
+
+The tests of the client, `ContactsIpcTest` in `client`, check the way through Solid Share.
 
 </details>
 
 <details class="info" markdown id="specifications-implemented">
 <summary>Specifications implemented</summary>
 
-- [vCard Ontology (W3C)](https://www.w3.org/TR/vcard-rdf/) — the vocabulary for everything on a
-  contact. Deliberate deviations: multi-valued entries live on blank nodes carrying a
-  `vcard:value` and a classifying `rdf:type` (the SolidOS convention this module must read and
-  write to coexist with SolidOS contacts) rather than the TR's direct-object forms; and the book
-  layout terms — `vcard:AddressBook`, `nameEmailIndex`, `groupIndex`, `inAddressBook`,
-  `includesGroup` — are SolidOS extensions in the vCard namespace, not defined by the TR at all.
-  One module-internal quirk to know: the people index writes the *book* as the subject of
-  `vcard:inAddressBook`, and reads only its own form.
-- [RFC 6350 (vCard 4.0)](https://www.rfc-editor.org/rfc/rfc6350) — the property semantics the
-  model mirrors: typed TEL/EMAIL/ADR/IMPP, `GEO` as a `geo:` URI, `LANG` preference order,
-  `GENDER` reduced to the ontology's five classes (the RFC's free-text identity component is not
-  modeled), `UID` always an IRI. Not implemented: `RELATED` (the vocabulary constant exists at
-  `VCARD.kt`, no codec support), `TZ`, `KEY`, `LOGO`, `SOUND` — none
-  of the module's sources (device contacts, `.vcf` files in the wild, scanned profiles) produce
-  them and no consumer renders them. Because updates mutate the fetched quad set in place,
-  foreign triples using those properties survive a rewrite untouched; they are invisible to
-  `ContactData`, not destroyed by it.
-- [Solid type index](https://github.com/solid/type-indexes) — book discovery and registration,
-  private by default, public on request; the module follows registrations, never paths, which is
-  what lets pre-`datamodule/` books stay where they are.
+- [vCard Ontology](https://www.w3.org/TR/vcard-rdf/) of the W3C: the terms for a contact. There are two differences. Phone numbers
+  and similar entries are nodes with a class and a value, as in SolidOS. The terms for the address book, for example
+  `vcard:AddressBook` and `vcard:inAddressBook`, come from SolidOS and not from the ontology.
+- [Address book convention](https://pdsinterop.org/conventions/addressbook/): the documents of an address book, as SolidOS writes
+  them.
+- [RFC 6350](https://www.rfc-editor.org/rfc/rfc6350), vCard 4.0: the meaning of the fields. The module has no `RELATED`, `TZ`, `KEY`,
+  `LOGO` and `SOUND`. When a contact on the pod has them, an update does not remove them.
+- [Solid type index](https://github.com/solid/type-indexes): where the address books are.
 
 </details>
