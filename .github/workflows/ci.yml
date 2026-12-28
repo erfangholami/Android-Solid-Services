@@ -134,6 +134,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads the classes of Android itself, and not through Gradle. Maven Central sometimes
+      # refuses this download with the status 429, because many runners share one address.
+      - name: Robolectric cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       # Each module has a task `test`, thus this file needs no list of the modules. The tests of the RDF
       # modules hold the W3C test suites. The common tests also run on iOS in the job below.
       - name: Run unit tests

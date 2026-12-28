@@ -536,7 +536,7 @@ These checks are open, because they need your accounts or your domain:
 
 | Check | Result |
 |---|---|
-| CI | a job on a Mac runs the tests on the iOS simulator and builds the sample. Each Gradle command of the three workflows starts on this Mac. Nobody has run the workflows on GitHub yet |
+| CI | a job on a Mac runs the tests on the iOS simulator and builds the sample. Section 12 has the result of the first run on GitHub |
 | API guard | `checkKotlinAbi` compares the five KMP modules with the dumps in `<module>/api` |
 | Publication | a dry run into a local folder makes all artifacts of the eight modules |
 | Documentation | the site builds without a warning about a link; new page "Use it on iOS" |
@@ -584,7 +584,9 @@ of names would stay in the library forever.
 | The sample for `client`, a copy | the script, `client` and `compose`; the release builds |
 | A new KMP project with the BOM, `auth` and `resources` | Android and iOS compile. It gets seven modules, and no code for sharing or contacts |
 | The examples on the site | 139 compile for Android, and 51 for iOS |
-| iOS | all modules and their tests compile, and the framework of the sample links. No iOS test ran after this phase |
+| Instrumented tests, on GitHub | the 152 tests of `client` pass on an emulator, through a real binder |
+| iOS, on GitHub | the 805 tests of 15 modules pass on the simulator, and the sample builds |
+| iOS, on a phone | no test ran on a phone after this phase. The last one was in phase 5 |
 
 ## 13. Releases
 
