@@ -192,11 +192,12 @@ public suspend fun readAttachment(
  * index. The library changes and deletes only such a resource together with the entity.
  *
  * A document can name each address as a part, and other people or apps can write the document. An address
- * outside the container is not a part of the entity, and a document with access rules is never one.
+ * outside the container is not a part of the entity. An address with a `.` or `..` segment is never one,
+ * because a server can read it as a place outside. A document with access rules is also never one.
  */
 @InternalSolidApi
 public fun isPartOfEntity(container: String, uri: String): Boolean =
-    pathInside(container, uri) != null && !IriUtils.isAccessRules(uri)
+    pathInside(container, uri) != null && !IriUtils.hasDotSegment(uri) && !IriUtils.isAccessRules(uri)
 
 /**
  * Deletes [attachment] when it [is a part of the entity][isPartOfEntity] in [container]. The library leaves

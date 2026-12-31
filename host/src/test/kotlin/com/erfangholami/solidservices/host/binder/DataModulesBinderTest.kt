@@ -281,8 +281,10 @@ class DataModulesBinderTest {
     @Test
     fun `an app does not get a contact in a place that its grant does not cover`() {
         val inTheBook = SolidContact(contact, data = data)
+        val otherSpelling = SolidContact("http://ALICE.pod/datamodule/contacts/b1/Person/p%32/index.ttl#this", data = data)
         val granted = SolidContact(GRANTED_FILE, data = data)
         val secret = SolidContact(SECRET, data = data)
+        val rules = SolidContact("$contactContainer.acl", data = data)
         val moduleRoots = FakeModuleRoots(mapOf(DataModuleId.CONTACTS to listOf(bookContainer)))
         val grants = InMemoryGrantStore(
             listOf(
@@ -295,7 +297,7 @@ class DataModulesBinderTest {
         val guarded = AccessGuard(session, ScopedAccessPolicy(grants, moduleRoots)) { CALLER }
 
         fun answers(found: SolidContact): Pair<List<SolidContact>, ContactMatch> {
-            val module = contactsModule(listOf(inTheBook, secret, granted), ContactMatch(found, book))
+            val module = contactsModule(listOf(inTheBook, otherSpelling, secret, rules, granted), ContactMatch(found, book))
             val books = DataModulesBinder(module, ticketsModule, guarded, moduleRoots, scope, Dispatchers.Default)
                 .contactsDataModuleInterface
             val list = single { books.listContacts(ALICE, book, it) } as Outcome.Result
@@ -304,9 +306,9 @@ class DataModulesBinderTest {
                 match.bundle.parcelable(ContactMatch::class.java)!!
         }
 
-        assertEquals(listOf(inTheBook, granted) to ContactMatch(inTheBook, book), answers(found = inTheBook))
-        assertEquals(listOf(inTheBook, granted) to ContactMatch(granted, book), answers(found = granted))
-        assertEquals(listOf(inTheBook, granted) to ContactMatch(), answers(found = secret))
+        val listed = listOf(inTheBook, otherSpelling, granted)
+        listed.forEach { assertEquals(listed to ContactMatch(it, book), answers(found = it)) }
+        listOf(secret, rules).forEach { assertEquals(listed to ContactMatch(), answers(found = it)) }
     }
 
     @Test

@@ -20,7 +20,7 @@ the [changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main
 
 ## v1.0.0 — unreleased
 
-**Android Solid Services is now Solid Services.** The library has a new name, it works on Android and on iOS, and it
+**Android Solid Services is now Solid Services.** The library has a new name. It works on Android and on iOS, and it
 comes in small modules.
 
 !!! warning "Update your app and Solid Share together"
@@ -33,17 +33,17 @@ comes in small modules.
   versions. See [Choose your modules](../start/modules.md).
 - **iOS.** The sign-in, resources, sharing, notifications, contacts and tickets work on iOS 15 and newer. See
   [Use it on iOS](../start/ios.md).
-- **RDF in pure Kotlin.** Turtle, N-Triples, N-Quads and JSON-LD 1.1 have readers and writers of the project, and they
-  pass the test suites of the W3C. You can [replace each of them](../build/rdf.md#replace-or-add-a-syntax).
+- **RDF in pure Kotlin.** The project has its own readers and writers for Turtle, N-Triples, N-Quads and JSON-LD 1.1.
+  They pass the test suites of the W3C. You can [replace each of them](../build/rdf.md#replace-or-add-a-syntax).
 - **Your own data module.** The engine of contacts and tickets is there for [a kind of data of your
   own](adding-a-data-module.md).
 - **A smaller app.** The library does not bring Titanium, `jakarta.json` and JJWT any more.
 
-This version also corrects security faults. In 0.8.2 and older, a download and the live updates could send the
-credentials of the user to another server, when the first server asked for it. Through Solid Share, an app with the level
-Edit on a folder could change who can read this folder. **Update each app that uses `api`, and each host app.** The
-[changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main/CHANGELOG.md) has the details, and all
-other corrections.
+This version also corrects security faults. In 0.8.2 and older, a server could name a different server for a download or
+for the live updates. The library then sent the credentials of the user also to this server. Through Solid Share, an app
+with the level Edit on a folder could change who can read this folder. **Update each app that uses `api`, and each host
+app.** The [changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main/CHANGELOG.md) has the details,
+and all other corrections.
 
 ## v0.8.2 — unreleased
 
