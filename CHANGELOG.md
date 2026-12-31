@@ -65,6 +65,12 @@ the pod, and an app with `resources` does not get contacts, tickets or sharing.
   folder could write the document with the rules of this folder, for example `.acl`. It could thus open the folder
   for other people. `host` now needs Full access for each call on such a document. An attachment of a ticket or a
   contact is also never such a document.
+- **The links of an address book do not lead a change to another place.** Another person or app can write these links.
+  The library changed the document that a link named, also outside the address book. It now changes only the lists and
+  the groups in the container of the address book. When the book names a list in another place, a change fails with
+  `SolidError.Malformed`.
+- **An app gets only the contacts that its grant covers.** An address book can list a contact in another place. `host`
+  gave such a contact to the app, also when the grant did not cover its address.
 
 Each app that uses `api` 0.8.2 or older has these faults, also a host app.
 

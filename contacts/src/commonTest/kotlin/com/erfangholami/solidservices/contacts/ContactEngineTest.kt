@@ -145,6 +145,50 @@ class ContactEngineTest {
     }
 
     @Test
+    fun `nothing changes when the book names its lists outside its container`() = runBlocking<Unit> {
+        val outside = "https://alice.pod/private/diary.ttl"
+        val jane = createJane()
+        val friends = groupEngine.create(webId, bookUri, "Friends", listOf(jane.uri)).getOrThrow()
+        fake.put(NameEmailIndexRDF(outside))
+        (fake.store[bookUri] as AddressBookRDF).apply {
+            setNameEmailIndex(outside)
+            setGroupsIndex(outside)
+        }
+        val resources = fake.store.keys.toSet()
+
+        val results = listOf(
+            contactEngine.create(webId, bookUri, contactData { fullName = "Bob" }),
+            contactEngine.update(webId, bookUri, jane.uri, jane.data.copy(fullName = "Jane Renamed")),
+            contactEngine.delete(webId, bookUri, jane.uri),
+            groupEngine.create(webId, bookUri, "Family", emptyList()),
+            groupEngine.delete(webId, bookUri, friends.uri),
+        )
+
+        assertEquals(List(results.size) { SolidErrorCode.MALFORMED }, results.map { it.errorOrNull()?.code })
+        assertEquals(resources, fake.store.keys.toSet())
+        assertEquals(emptyList(), fake.deletedUris)
+        assertEquals(emptyList(), (fake.store[outside] as NameEmailIndexRDF).getContacts(bookUri))
+    }
+
+    @Test
+    fun `a group outside the container of the book stays as it is`() = runBlocking<Unit> {
+        val teamUri = "https://alice.pod/private/team.ttl"
+        val jane = createJane()
+        val team = GroupRDF(teamUri).apply {
+            setTitle("Team")
+            setIncludesInAddressBook(bookUri)
+            addMember(fake.store[jane.uri] as ContactRDF)
+        }
+        fake.put(team)
+        (fake.store[groupsUri] as GroupsIndexRDF).addGroup(bookUri, team)
+
+        contactEngine.update(webId, bookUri, jane.uri, jane.data.copy(fullName = "Jane Renamed")).getOrThrow()
+        contactEngine.delete(webId, bookUri, jane.uri).getOrThrow()
+
+        assertEquals(listOf("Jane"), (fake.store[teamUri] as GroupRDF).getContacts().map { it.name })
+    }
+
+    @Test
     fun `update refreshes cached names and preserves the photo link`() = runBlocking<Unit> {
         val created = createJane()
         groupEngine.create(webId, bookUri, "Friends", listOf(created.uri)).getOrThrow()

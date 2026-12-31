@@ -75,6 +75,7 @@ internal class ContactEngine(
         require(data.effectiveFullName().isNotBlank()) {
             "A contact needs at least a name, phone number, or email address"
         }
+        pod.requireOwnLists(ownerWebId, addressBookUri)
         val contactId = Uuid.random().toString()
         val bookContainer = containerOf(addressBookUri)
         val contactContainer = "${bookContainer}${PEOPLE_DIRECTORY_SUFFIX}${contactId}/"
@@ -130,6 +131,7 @@ internal class ContactEngine(
         addressBookUri: String,
         contactUri: String,
     ): SolidResult<SolidContact> = solidCatching {
+        pod.requireOwnLists(ownerWebId, addressBookUri)
         val contact = solidCatching {
             SolidContact.createFromRdf(pod.contact(ownerWebId, contactUri))
         }.getOrNullIfMissing()
@@ -148,11 +150,9 @@ internal class ContactEngine(
             removed = it.removeContact(contactUri)
             removed
         }
-        val groupsIndexUri = pod.addressBook(ownerWebId, addressBookUri).getGroupsIndex()
-        if (removed && groupsIndexUri != null) {
-            pod.groupsIndex(ownerWebId, groupsIndexUri)
-                .getGroups(addressBookUri)
-                .forEach { groupEngine.removeMemberInternal(ownerWebId, it.uri, contactUri) }
+        if (removed) {
+            pod.ownGroups(ownerWebId, addressBookUri)
+                .forEach { groupEngine.removeMemberInternal(ownerWebId, it, contactUri) }
         }
         contact ?: SolidContact(uri = contactUri, data = ContactData())
     }
@@ -163,7 +163,7 @@ internal class ContactEngine(
         photo: ByteArray,
         contentType: String,
     ): SolidResult<SolidContact> = solidCatching {
-        val container = containerOf(contactUri.substringBefore('#'))
+        val container = containerOf(contactUri)
         val photoUri = putAttachment(
             resourceManager = pod.solidResourceManager,
             ownerWebId = ownerWebId,
@@ -209,7 +209,7 @@ internal class ContactEngine(
             },
         ).getOrThrow()
         removedPhoto?.let { photoUri ->
-            deleteOwnAttachment(pod.solidResourceManager, ownerWebId, containerOf(contactUri.substringBefore('#')), photoUri)
+            deleteOwnAttachment(pod.solidResourceManager, ownerWebId, containerOf(contactUri), photoUri)
         }
         SolidContact.createFromRdf(updated)
     }

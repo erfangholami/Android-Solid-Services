@@ -165,9 +165,10 @@ Solid Share checks each call. The names in these tables are the names of the fun
     A grant on a module covers the containers of the module, and nothing else. Thus Solid Share also checks each address in the
     call:
 
-    - A read needs the level on the address.
+    - A read needs the level on the address. For an address book, it needs the level on the container of the book.
     - A change needs the level on the container of the address.
-    - For a photo in another place, your app also needs a grant on that resource.
+    - For a photo or a contact in another place, your app also needs a grant on that resource. Without this grant, a list
+      does not have the contact.
 
     When your app gives a `container` for a new address book or a new ticket, the check is only on this container.
 

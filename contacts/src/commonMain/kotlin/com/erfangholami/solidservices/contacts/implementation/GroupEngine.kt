@@ -7,6 +7,7 @@ import com.erfangholami.solidservices.contacts.model.rdf.ContactRDF
 import com.erfangholami.solidservices.contacts.model.rdf.GroupRDF
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.result.solidCatching
+import com.erfangholami.solidservices.datamodule.implementation.containerOf
 import kotlin.uuid.Uuid
 
 internal class GroupEngine(
@@ -19,8 +20,8 @@ internal class GroupEngine(
         title: String,
         contactUris: List<String>,
     ): SolidResult<FullGroup> = solidCatching {
-        val bookContainer =
-            addressBookUri.substring(0, addressBookUri.lastIndexOf("/") + 1)
+        pod.requireOwnLists(ownerWebId, addressBookUri)
+        val bookContainer = containerOf(addressBookUri)
         pod.ensureContainer(ownerWebId, "${bookContainer}${GROUP_DIRECTORY_SUFFIX}")
         val groupUri = "${bookContainer}${GROUP_DIRECTORY_SUFFIX}${Uuid.random()}.ttl"
         val groupRdf = GroupRDF(

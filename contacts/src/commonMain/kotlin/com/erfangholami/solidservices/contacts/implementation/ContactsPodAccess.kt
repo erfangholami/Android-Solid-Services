@@ -7,10 +7,13 @@ import com.erfangholami.solidservices.contacts.model.rdf.GroupsIndexRDF
 import com.erfangholami.solidservices.contacts.model.rdf.NameEmailIndexRDF
 import com.erfangholami.solidservices.contacts.model.rdf.registerContacts
 import com.erfangholami.solidservices.core.resource.SolidResourceTypes
+import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidErrorCode
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.typeindex.PrivateTypeIndex
 import com.erfangholami.solidservices.core.vocab.VCARD
+import com.erfangholami.solidservices.datamodule.implementation.containerOf
+import com.erfangholami.solidservices.datamodule.implementation.isPartOfEntity
 import com.erfangholami.solidservices.datamodule.implementation.readableInstances
 import com.erfangholami.solidservices.resources.SolidResourceManager
 import com.erfangholami.solidservices.resources.implementation.TypeIndexResolver
@@ -68,16 +71,23 @@ internal class ContactsPodAccess(
         updatePeopleIndex(ownerWebId, addressBookUri) {
             it.updateContactName(contactUri, newName)
         }
-        val groupsIndexUri = addressBook(ownerWebId, addressBookUri).getGroupsIndex() ?: return
-        val groupsIndexRDF = groupsIndex(ownerWebId, groupsIndexUri)
-        groupsIndexRDF.getGroups(addressBookUri).forEach { groupSummary ->
-            val groupUri = groupSummary.uri
-            solidResourceManager.casUpdate(
-                ownerWebId,
-                read = { solidResourceManager.read<GroupRDF>(ownerWebId, groupUri) },
-                mutate = { it.updateMemberName(contactUri, newName) },
-            ).getOrThrow()
+        ownGroups(ownerWebId, addressBookUri).forEach { groupUri ->
+            updateGroup(ownerWebId, groupUri) { it.updateMemberName(contactUri, newName) }
         }
+    }
+
+    suspend fun requireOwnLists(ownerWebId: String, addressBookUri: String) {
+        val book = addressBookOrNull(ownerWebId, addressBookUri) ?: return
+        listOfNotNull(book.getNameEmailIndex(), book.getGroupsIndex())
+            .forEach { requirePartOfBook(addressBookUri, it) }
+    }
+
+    suspend fun ownGroups(ownerWebId: String, addressBookUri: String): List<String> {
+        val groupsUri = addressBook(ownerWebId, addressBookUri).getGroupsIndex() ?: return emptyList()
+        return groupsIndex(ownerWebId, groupsUri)
+            .getGroups(addressBookUri)
+            .map { it.uri }
+            .filter { isPartOfEntity(containerOf(addressBookUri), it) }
     }
 
     suspend fun updatePeopleIndex(
@@ -86,6 +96,7 @@ internal class ContactsPodAccess(
         mutate: (NameEmailIndexRDF) -> Boolean,
     ) {
         val peopleUri = addressBook(ownerWebId, addressBookUri).getNameEmailIndex() ?: return
+        requirePartOfBook(addressBookUri, peopleUri)
         solidResourceManager.casUpdate(
             ownerWebId,
             read = { solidResourceManager.read<NameEmailIndexRDF>(ownerWebId, peopleUri) },
@@ -99,6 +110,7 @@ internal class ContactsPodAccess(
         mutate: (GroupsIndexRDF) -> Boolean,
     ) {
         val groupsUri = addressBook(ownerWebId, addressBookUri).getGroupsIndex() ?: return
+        requirePartOfBook(addressBookUri, groupsUri)
         solidResourceManager.casUpdate(
             ownerWebId,
             read = { solidResourceManager.read<GroupsIndexRDF>(ownerWebId, groupsUri) },
@@ -117,6 +129,12 @@ internal class ContactsPodAccess(
             read = { solidResourceManager.read<GroupRDF>(ownerWebId, uri) },
             mutate = mutate,
         ).getOrThrow()
+    }
+
+    private fun requirePartOfBook(addressBookUri: String, listUri: String) {
+        if (!isPartOfEntity(containerOf(addressBookUri), listUri)) {
+            throw SolidError.Malformed("The address book $addressBookUri names a list outside its container: $listUri").asException()
+        }
     }
 
     private fun <T> SolidResult<T>.dataOrNullIfMissing(): T? = when (this) {

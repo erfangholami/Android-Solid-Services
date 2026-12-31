@@ -4,8 +4,12 @@ import android.os.Parcelable
 import com.erfangholami.solidservices.contacts.CONTACTS_DIRECTORY_SUFFIX
 import com.erfangholami.solidservices.contacts.SolidContactsDataModule
 import com.erfangholami.solidservices.contacts.model.ContactData
+import com.erfangholami.solidservices.contacts.model.ContactMatch
+import com.erfangholami.solidservices.contacts.model.SolidContactList
 import com.erfangholami.solidservices.core.result.SolidResult
 import com.erfangholami.solidservices.core.util.IriUtils
+import com.erfangholami.solidservices.datamodule.implementation.containerOf
+import com.erfangholami.solidservices.datamodule.implementation.isPartOfEntity
 import com.erfangholami.solidservices.host.access.AccessCheck
 import com.erfangholami.solidservices.host.access.AccessGuard
 import com.erfangholami.solidservices.host.access.ModuleRootResolver
@@ -32,8 +36,12 @@ import kotlinx.coroutines.Dispatchers
  *
  * Each verb is checked on its module at [VerbAccess.READ], [VerbAccess.APPEND] or
  * [VerbAccess.WRITE], and then on each address in the call: a read on the address, a change on the
- * container of the address, because an entity owns its container. A grant on a module covers the
+ * container of the address, because an entity owns its container. A read of an address book is a read
+ * of its container, because its lists and its contacts are there. A grant on a module covers the
  * containers of the module, thus an app with such a grant cannot name a resource in another place.
+ *
+ * An address book can also list a contact in another place. The app gets such a contact only when its
+ * grant covers the address of the contact.
  *
  * A verb that takes an explicit container is checked on that container instead of the module. A verb
  * that can add a container tells [moduleRoots] to forget the account, so the next check sees it.
@@ -89,6 +97,10 @@ public class DataModulesBinder(
 
         private fun newBook(webId: String, place: Place) = newCollection(webId, DataModuleId.CONTACTS, place)
 
+        private suspend fun isInGrant(caller: String?, webId: String, addressBookUri: String?, contactUri: String): Boolean =
+            (addressBookUri != null && isPartOfEntity(containerOf(addressBookUri), contactUri)) ||
+                guard.check(caller, webId, read(contactUri)) is AccessCheck.Allowed
+
         override fun listAddressBooks(webId: String, callback: ISolidParcelableCallback) =
             dispatch(callback, contacts(webId, VerbAccess.READ)) {
                 contactsDataModule.books.list(webId)
@@ -107,7 +119,7 @@ public class DataModulesBinder(
         }
 
         override fun getAddressBook(webId: String, addressBookUri: String, callback: ISolidParcelableCallback) =
-            dispatch(callback, contacts(webId, VerbAccess.READ, read(addressBookUri))) {
+            dispatch(callback, contacts(webId, VerbAccess.READ, readAll(addressBookUri))) {
                 contactsDataModule.books.get(webId, addressBookUri)
             }
 
@@ -156,10 +168,14 @@ public class DataModulesBinder(
                 contactsDataModule.contacts.get(webId, contactUri)
             }
 
-        override fun listContacts(webId: String, addressBookUri: String, callback: ISolidParcelableCallback) =
-            dispatch(callback, contacts(webId, VerbAccess.READ, read(addressBookUri))) {
-                contactsDataModule.contacts.list(webId, addressBookUri)
+        override fun listContacts(webId: String, addressBookUri: String, callback: ISolidParcelableCallback) {
+            val caller = guard.caller()
+            dispatch(callback, contacts(webId, VerbAccess.READ, readAll(addressBookUri))) {
+                contactsDataModule.contacts.list(webId, addressBookUri).map { list ->
+                    SolidContactList(list.contacts.filter { isInGrant(caller, webId, addressBookUri, it.uri) })
+                }
             }
+        }
 
         override fun createContact(
             webId: String,
@@ -213,10 +229,16 @@ public class DataModulesBinder(
                 contactsDataModule.contacts.getPhoto(webId, photoUri)
             }
 
-        override fun findContactByWebId(webId: String, targetWebId: String, callback: ISolidParcelableCallback) =
+        override fun findContactByWebId(webId: String, targetWebId: String, callback: ISolidParcelableCallback) {
+            val caller = guard.caller()
             dispatch(callback, contacts(webId, VerbAccess.READ)) {
-                contactsDataModule.contacts.findByWebId(webId, targetWebId)
+                contactsDataModule.contacts.findByWebId(webId, targetWebId).map { match ->
+                    val contactUri = match.contact?.uri
+                    val isReadable = contactUri == null || isInGrant(caller, webId, match.addressBookUri, contactUri)
+                    if (isReadable) match else ContactMatch()
+                }
             }
+        }
 
         override fun createGroup(
             webId: String,
@@ -344,11 +366,11 @@ private class Place(storage: String?, container: String?, val rootSuffix: String
 
 private fun read(uri: String) = Requirement(VerbTarget.Resource(uri), VerbAccess.READ)
 
-private fun append(uri: String) = change(uri, VerbAccess.APPEND)
+private fun readAll(uri: String) = onContainerOf(uri, VerbAccess.READ)
 
-private fun write(uri: String) = change(uri, VerbAccess.WRITE)
+private fun append(uri: String) = onContainerOf(uri, VerbAccess.APPEND)
 
-private fun change(uri: String, level: AccessLevel) =
+private fun write(uri: String) = onContainerOf(uri, VerbAccess.WRITE)
+
+private fun onContainerOf(uri: String, level: AccessLevel) =
     Requirement(VerbTarget.Resource(if (IriUtils.isAccessRules(uri)) uri else containerOf(uri)), level)
-
-private fun containerOf(uri: String): String = uri.substring(0, uri.lastIndexOf('/') + 1)

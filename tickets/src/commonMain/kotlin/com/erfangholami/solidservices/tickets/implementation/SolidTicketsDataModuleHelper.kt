@@ -11,7 +11,7 @@ import com.erfangholami.solidservices.datamodule.implementation.EntityCollection
 import com.erfangholami.solidservices.datamodule.implementation.deleteOwnAttachment
 import com.erfangholami.solidservices.datamodule.implementation.deleteTolerant
 import com.erfangholami.solidservices.datamodule.implementation.extensionForContentType
-import com.erfangholami.solidservices.datamodule.implementation.isOwnAttachment
+import com.erfangholami.solidservices.datamodule.implementation.isPartOfEntity
 import com.erfangholami.solidservices.datamodule.implementation.putAttachment
 import com.erfangholami.solidservices.datamodule.implementation.putBinary
 import com.erfangholami.solidservices.datamodule.implementation.readAttachment
@@ -154,7 +154,7 @@ internal class SolidTicketsDataModuleHelper(
         val hasOwnContainer = collection.indexBeside(ownerWebId, documentUri) == null
         val existing = getTicket(ownerWebId, ticketUri)
         val artifactName = if (hasOwnContainer) "$holder$ARTIFACT_ROLE" else documentUri.withoutExtension()
-        val artifactUri = existing.getArtifactUri()?.takeIf { isOwnAttachment(holder, it) }
+        val artifactUri = existing.getArtifactUri()?.takeIf { isPartOfEntity(holder, it) }
             ?: "$artifactName${extensionForContentType(artifactContentType)}"
         putBinary(solidResourceManager, ownerWebId, artifactUri, artifactContentType, artifact)
         val storedImages = images

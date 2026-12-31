@@ -4,6 +4,9 @@ import com.erfangholami.solidservices.contacts.AddressBookStore
 import com.erfangholami.solidservices.contacts.ContactStore
 import com.erfangholami.solidservices.contacts.GroupStore
 import com.erfangholami.solidservices.contacts.SolidContactsDataModule
+import com.erfangholami.solidservices.contacts.model.ContactMatch
+import com.erfangholami.solidservices.contacts.model.SolidContact
+import com.erfangholami.solidservices.contacts.model.SolidContactList
 import com.erfangholami.solidservices.contacts.model.contactData
 import com.erfangholami.solidservices.core.result.SolidError
 import com.erfangholami.solidservices.core.result.SolidResult
@@ -29,6 +32,7 @@ import com.erfangholami.solidservices.ipc.ExceptionsErrorCode
 import com.erfangholami.solidservices.ipc.grant.AccessLevel
 import com.erfangholami.solidservices.ipc.grant.DataModuleId
 import com.erfangholami.solidservices.ipc.grant.GrantTarget
+import com.erfangholami.solidservices.ipc.parcelable
 import com.erfangholami.solidservices.tickets.SolidTicketsDataModule
 import com.erfangholami.solidservices.tickets.TicketStore
 import com.erfangholami.solidservices.tickets.model.NewTicket
@@ -59,9 +63,14 @@ class DataModulesBinderTest {
     private val roots = FakeModuleRoots()
     private val scope = CoroutineScope(SupervisorJob())
 
-    private val contactsModule = object : SolidContactsDataModule {
+    private val contactsModule = contactsModule(listed = emptyList(), found = ContactMatch())
+
+    private fun contactsModule(listed: List<SolidContact>, found: ContactMatch) = object : SolidContactsDataModule {
         override val books: AddressBookStore = recording(recorder)
-        override val contacts: ContactStore = recording(recorder)
+        override val contacts: ContactStore = recording(
+            recorder,
+            mapOf("list" to SolidResult.Success(SolidContactList(listed)), "findByWebId" to SolidResult.Success(found)),
+        )
         override val groups: GroupStore = recording(recorder)
         override suspend fun rootContainers(ownerWebId: String): SolidResult<List<String>> = SolidResult.Success(emptyList())
     }
@@ -107,7 +116,7 @@ class DataModulesBinderTest {
         verb("ensureAddressBookContainer", contactsAt(AccessLevel.ADD), managerVerb = "ensureContainer") {
             single { contacts.ensureAddressBookContainer(ALICE, null, null, it) }
         },
-        verb("getAddressBook", contactsAt(AccessLevel.VIEW), viewOf(book), managerVerb = "get") { single { contacts.getAddressBook(ALICE, book, it) } },
+        verb("getAddressBook", contactsAt(AccessLevel.VIEW), viewOf(bookContainer), managerVerb = "get") { single { contacts.getAddressBook(ALICE, book, it) } },
         verb("createAddressBook", contactsAt(AccessLevel.ADD), managerVerb = "create") {
             single { contacts.createAddressBook(ALICE, "Friends", true, null, null, it) }
         },
@@ -121,7 +130,7 @@ class DataModulesBinderTest {
             single { contacts.ensureDefaultAddressBook(ALICE, null, "Contacts", it) }
         },
         verb("getContact", contactsAt(AccessLevel.VIEW), viewOf(contact), managerVerb = "get") { single { contacts.getContact(ALICE, contact, it) } },
-        verb("listContacts", contactsAt(AccessLevel.VIEW), viewOf(book), managerVerb = "list") { single { contacts.listContacts(ALICE, book, it) } },
+        verb("listContacts", contactsAt(AccessLevel.VIEW), viewOf(bookContainer), managerVerb = "list") { single { contacts.listContacts(ALICE, book, it) } },
         verb("createContact", contactsAt(AccessLevel.ADD), addTo(bookContainer), addTo(groupContainer), managerVerb = "create") {
             single { contacts.createContact(ALICE, book, data, mutableListOf(group), it) }
         },
@@ -267,6 +276,37 @@ class DataModulesBinderTest {
         assertTrue(single { books.deleteContact(ALICE, book, contact, it) } is Outcome.Result)
         assertTrue(single { wallet.getTicketArtifact(ALICE, artifact, it) } is Outcome.Result)
         assertTrue(single { books.getContactPhoto(ALICE, GRANTED_FILE, it) } is Outcome.Result)
+    }
+
+    @Test
+    fun `an app does not get a contact in a place that its grant does not cover`() {
+        val inTheBook = SolidContact(contact, data = data)
+        val granted = SolidContact(GRANTED_FILE, data = data)
+        val secret = SolidContact(SECRET, data = data)
+        val moduleRoots = FakeModuleRoots(mapOf(DataModuleId.CONTACTS to listOf(bookContainer)))
+        val grants = InMemoryGrantStore(
+            listOf(
+                grant(
+                    entry(GrantTarget.Module(DataModuleId.CONTACTS), AccessLevel.VIEW),
+                    entry(GrantTarget.Resource(GRANTED_FILE), AccessLevel.VIEW),
+                ),
+            ),
+        )
+        val guarded = AccessGuard(session, ScopedAccessPolicy(grants, moduleRoots)) { CALLER }
+
+        fun answers(found: SolidContact): Pair<List<SolidContact>, ContactMatch> {
+            val module = contactsModule(listOf(inTheBook, secret, granted), ContactMatch(found, book))
+            val books = DataModulesBinder(module, ticketsModule, guarded, moduleRoots, scope, Dispatchers.Default)
+                .contactsDataModuleInterface
+            val list = single { books.listContacts(ALICE, book, it) } as Outcome.Result
+            val match = single { books.findContactByWebId(ALICE, "https://bob.pod/profile/card#me", it) } as Outcome.Result
+            return list.bundle.parcelable(SolidContactList::class.java)!!.contacts to
+                match.bundle.parcelable(ContactMatch::class.java)!!
+        }
+
+        assertEquals(listOf(inTheBook, granted) to ContactMatch(inTheBook, book), answers(found = inTheBook))
+        assertEquals(listOf(inTheBook, granted) to ContactMatch(granted, book), answers(found = granted))
+        assertEquals(listOf(inTheBook, granted) to ContactMatch(), answers(found = secret))
     }
 
     @Test

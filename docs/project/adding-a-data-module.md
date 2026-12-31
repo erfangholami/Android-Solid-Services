@@ -146,6 +146,7 @@ Add an entry to `DataModuleId` too. The user then sees your module on the consen
 | `findEntity` | finds the entry in a container that another person shared |
 | `putAttachment`, `readAttachment` | writes or reads a file of an entry. The file has the name of its role, for example `photo.jpg`, thus a new photo replaces the old one. |
 | `deleteTolerant` | deletes, and accepts that the resource is already gone |
+| `isPartOfEntity` | says whether an address is in the container of an entry. Ask it before you change or delete a resource that a document names. |
 | `requireStorage` | gives the storage that the caller selected, or the one of the profile |
 
 ## Pod shape
@@ -201,6 +202,8 @@ For this reason, a module never makes an address from a path. It asks the
 - **A change of the list is conditional.** `updateIndex` reads the list, changes it, and writes it with
   `If-Match`. If another device was faster, it starts again.
 - **Without a storage, nothing is written.** `requireStorage` fails, and the message has the WebID.
+- **A link can name each address.** Another person or app can write a document of your module. Change or delete a linked
+  resource only when `isPartOfEntity` gives `true`.
 
 ## Tests
 

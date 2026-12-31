@@ -117,7 +117,7 @@ public suspend fun moduleContainers(
     val registered = BOTH_INDEXES.flatMap { isPrivate -> readableInstances(resourceManager, ownerWebId, classIri, isPrivate) }
     val newCollections = StorageDiscovery.discoverAll(resourceManager, ownerWebId)
         .map { storage -> storage.ensureTrailingSlash() + rootSuffix }
-    return (registered.map { containerOf(it.substringBefore('#')) } + newCollections).distinct()
+    return (registered.map { containerOf(it) } + newCollections).distinct()
 }
 
 internal val BOTH_INDEXES: List<Boolean> = listOf(true, false)
@@ -188,18 +188,18 @@ public suspend fun readAttachment(
 }
 
 /**
- * Says whether [attachment] is a file of the entity in [container]. Only such a file can be replaced or
- * deleted together with the entity.
+ * Says whether [uri] is a part of the entity in [container], for example its photo, its artifact or its
+ * index. The library changes and deletes only such a resource together with the entity.
  *
- * A document can name each address as its photo or its artifact. An address outside the container is not
- * a part of the entity, and a document with access rules is never an attachment.
+ * A document can name each address as a part, and other people or apps can write the document. An address
+ * outside the container is not a part of the entity, and a document with access rules is never one.
  */
 @InternalSolidApi
-public fun isOwnAttachment(container: String, attachment: String): Boolean =
-    pathInside(container, attachment) != null && !IriUtils.isAccessRules(attachment)
+public fun isPartOfEntity(container: String, uri: String): Boolean =
+    pathInside(container, uri) != null && !IriUtils.isAccessRules(uri)
 
 /**
- * Deletes [attachment] when it [is a file of the entity][isOwnAttachment] in [container]. The library leaves
+ * Deletes [attachment] when it [is a part of the entity][isPartOfEntity] in [container]. The library leaves
  * each other resource as it is.
  */
 @InternalSolidApi
@@ -209,7 +209,7 @@ public suspend fun deleteOwnAttachment(
     container: String,
     attachment: String,
 ) {
-    if (isOwnAttachment(container, attachment)) deleteTolerant(resourceManager, ownerWebId, attachment)
+    if (isPartOfEntity(container, attachment)) deleteTolerant(resourceManager, ownerWebId, attachment)
 }
 
 /** Deletes [uri], treating "already gone" as success — deletion is idempotent by intent. */
@@ -259,7 +259,7 @@ public fun extensionForContentType(contentType: String, fallback: String = ".bin
 
 internal fun String.ensureTrailingSlash(): String = if (endsWith("/")) this else "$this/"
 
-/** The container a document lives in, i.e. everything up to and including its last slash. */
+/** The container a document lives in, i.e. everything up to and including its last slash. A fragment does not count. */
 @InternalSolidApi
 public fun containerOf(documentUri: String): String =
-    documentUri.substring(0, documentUri.lastIndexOf('/') + 1)
+    documentUri.substringBefore('#').let { it.substring(0, it.lastIndexOf('/') + 1) }

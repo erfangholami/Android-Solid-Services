@@ -162,6 +162,10 @@ These names are on the phones of users, or go from one app to another app:
 - **Results.** The direct way returns `SolidResult<T>` with a typed `SolidError`. `client` throws a `SolidException`.
 - **Writes are safe.** `ConditionalUpdate` reads, changes and writes with `If-Match`, and starts again when another app
   changed the document.
+- **A list does not hide a failure that can pass.** An app takes "empty" for "deleted", and then it deletes its copy. Use
+  `getOrNullIfMissing` or `isFinalAnswer`, and not `getOrNull`. Only one message of the inbox can fail alone.
+- **A link in a document is not a reason to change a resource.** Another person or app can write the link. Before a change or a
+  delete, use `isPartOfEntity` in a data module, and `pathInside` for the members of a container.
 - **Versions.** `minSdk` 26, `compileSdk` 37, JVM 17, iOS 15, Kotlin 2.4.
 
 ## Tests

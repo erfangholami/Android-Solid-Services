@@ -422,6 +422,7 @@ pod are the same.
 | `update` removes fields | the call replaces the complete contact | start with the data that is there: `buildUpon { }` |
 | A call with a large photo fails | the limit of 1 MB through Solid Share | make the picture smaller first |
 | `findByWebId` is slow | it reads each contact | call it one time, and not for a list or a search field |
+| A change fails with `Malformed` | the address book names its lists outside its container | correct the links of the book. A read works also without this |
 
 ## Under the hood
 
@@ -474,6 +475,9 @@ format that it asks for. An update keeps the format of the document. The example
 
 `people.ttl` has a small entry for each contact, with its name. Your app can thus show the list before it reads the contacts.
 `groups.ttl` has the same for the groups, with `vcard:includesGroup`.
+
+The library changes only the lists and the groups in the container of the book. In a shared address book, another person can
+write the links. Thus a link to another place must not lead a change of the user to a document outside the book.
 
 The relation `vcard:inAddressBook` is there in both directions. SolidOS and other apps read the first one, from the contact to the
 address book. Older versions of this library know only the opposite one. The library reads both.
