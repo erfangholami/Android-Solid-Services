@@ -244,6 +244,9 @@ Each app that uses `api` 0.8.2 or older has these faults, also a host app.
   app, can be next to other tickets in one container. The library then wrote the original files and the
   pictures of all of them to the same addresses. The original file now has the name of its ticket, and such
   a ticket gets no pictures.
+- **A change of a ticket that another person shared no longer fails.** The library saved the change, but then it
+  also tried to change the list of the owner. Without the right to this list, the call failed. The library now
+  changes a list only when the type index of the user names this list.
 - **`listContainer` is one request, as its documentation says.** Before, it also sent a `HEAD` for each
   member, thus a folder with 500 files needed 501 requests. If your app needs `headMetadata`, use
   `enrichWithHead = true`.

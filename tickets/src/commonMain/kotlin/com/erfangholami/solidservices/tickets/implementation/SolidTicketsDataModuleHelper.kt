@@ -189,8 +189,8 @@ internal class SolidTicketsDataModuleHelper(
             old?.getArtifactUri()?.let { deleteOwnAttachment(solidResourceManager, ownerWebId, container, it) }
         }
 
-        collection.updateIndex(ownerWebId, collection.indexFor(ownerWebId, ticketUri)) {
-            it.removeTicket(ticketUri)
+        collection.indexFor(ownerWebId, ticketUri)?.let { indexUri ->
+            collection.updateIndex(ownerWebId, indexUri) { it.removeTicket(ticketUri) }
         }
         return old ?: TicketRDF(identifier = ticketUri).apply { setTitle("") }
     }
@@ -204,7 +204,8 @@ internal class SolidTicketsDataModuleHelper(
     }
 
     private suspend fun reindex(ownerWebId: String, ticketUri: String, fresh: TicketRDF) {
-        collection.updateIndex(ownerWebId, collection.indexFor(ownerWebId, ticketUri)) {
+        val indexUri = collection.indexFor(ownerWebId, ticketUri) ?: return
+        collection.updateIndex(ownerWebId, indexUri) {
             if (!it.updateTicket(fresh)) it.addTicket(fresh)
             true
         }

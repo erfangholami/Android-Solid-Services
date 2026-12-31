@@ -142,7 +142,7 @@ Add an entry to `DataModuleId` too. The user then sees your module on the consen
 | `readIndexes` | reads all these lists, for a function that shows the entries. It fails when the pod does not answer. |
 | `allocateEntity` | makes a container with a new name for an entry |
 | `readIndex`, `updateIndex` | reads the list, or changes it without losing the change of another device |
-| `indexFor` | finds the list that has an entry |
+| `indexFor` | finds the list that has an entry. The result is `null` when the entry is in no list of the user, for example a shared entry. |
 | `findEntity` | finds the entry in a container that another person shared |
 | `putAttachment`, `readAttachment` | writes or reads a file of an entry. The file has the name of its role, for example `photo.jpg`, thus a new photo replaces the old one. |
 | `deleteTolerant` | deletes, and accepts that the resource is already gone |

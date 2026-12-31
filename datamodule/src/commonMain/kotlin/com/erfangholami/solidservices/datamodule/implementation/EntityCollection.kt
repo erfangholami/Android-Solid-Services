@@ -73,15 +73,16 @@ public class EntityCollection<I : SolidRDFResource>(
     }
 
     /**
-     * The index holding [entityUri], resolved by matching containers rather than by guessing a
-     * name, falling back to the conventional name so a first write can still land.
+     * The registered index that has [entityUri], or `null` when this entity is in no index of the user.
+     *
+     * The index is in the container of the entity, or one level above it. An entity that another person
+     * shared is in the index of that person. The user has nothing to update then.
      */
-    public suspend fun indexFor(ownerWebId: String, entityUri: String): String {
+    public suspend fun indexFor(ownerWebId: String, entityUri: String): String? {
         val documentUri = entityUri.substringBefore('#')
         val collection = collectionContainerOf(documentUri)
         return indexBeside(ownerWebId, documentUri)
             ?: indexes(ownerWebId).firstOrNull { containerOf(it) == collection }
-            ?: "$collection${spec.indexDocumentName}"
     }
 
     /**

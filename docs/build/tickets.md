@@ -494,7 +494,8 @@ links to the pictures.
 version stays too. If the link leads out of the container of the ticket, the library does not write there. It makes a new
 file in the container.
 
-Both functions then replace the row in the list. When the row is missing, they add it.
+Both functions then replace the row in the list. When the row is missing, they add it. A ticket that another person shared
+is in the list of that person. The library leaves this list as it is.
 
 #### Deleting a ticket
 

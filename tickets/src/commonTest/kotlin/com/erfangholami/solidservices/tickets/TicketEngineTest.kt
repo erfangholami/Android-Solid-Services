@@ -156,6 +156,23 @@ class TicketEngineTest {
     }
 
     @Test
+    fun `a change of a ticket that another person shared does not touch a list`() = runBlocking<Unit> {
+        val own = create()
+        val shared = "https://bob.pod/datamodule/tickets/t1/ticket#this"
+        val listOfBob = "https://bob.pod/datamodule/tickets/index"
+        fake.put(TicketRDF(shared).apply { setTitle("Concert of Bob") })
+        fake.failures[listOfBob] = SolidError.fromHttp(403)
+
+        val updated = engine.update(webId, shared, NewTicket(title = "Concert (moved)")).getOrThrow()
+        engine.putArtifact(webId, shared, byteArrayOf(9), "application/pdf").getOrThrow()
+        engine.delete(webId, shared).getOrThrow()
+
+        assertEquals("Concert (moved)", updated.title)
+        assertEquals(listOf("https://bob.pod/datamodule/tickets/t1/"), fake.deletedUris)
+        assertEquals(listOf(own.uri), (fake.store[indexUri] as TicketsIndexRDF).getTickets().map { it.uri })
+    }
+
+    @Test
     fun `copiedFrom provenance survives the create round trip`() = runBlocking<Unit> {
         val original = "https://bob.pod/tickets/u9/ticket#this"
         val created = create(NewTicket(title = "Copied concert", copiedFrom = original))

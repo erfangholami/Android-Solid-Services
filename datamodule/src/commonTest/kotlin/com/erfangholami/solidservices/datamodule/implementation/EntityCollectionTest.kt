@@ -15,6 +15,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EntityCollectionTest {
@@ -90,6 +91,14 @@ class EntityCollectionTest {
         val entity = collection.allocateEntity(webId, indexUri)
 
         assertEquals(indexUri, collection.indexFor(webId, entity.subjectUri))
+    }
+
+    @Test
+    fun `an entity outside the registered collections is in no index`() = runBlocking<Unit> {
+        collection.ensureIndex(webId, storage, isPrivate = true, container = null)
+
+        assertNull(collection.indexFor(webId, "https://bob.pod/datamodule/widgets/w1/widget#this"))
+        assertNull(collection.indexFor(webId, "https://alice.pod/pictures/w1/widget#this"))
     }
 
     @Test

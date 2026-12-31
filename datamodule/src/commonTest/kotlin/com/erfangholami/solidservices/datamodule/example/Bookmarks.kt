@@ -126,7 +126,8 @@ class BookmarkStore(private val resources: SolidResourceManager) : ShareableEnti
 
     suspend fun delete(webId: String, uri: String): SolidResult<Unit> = solidCatching {
         deleteTolerant(resources, webId, shareTarget(uri))
-        collection.updateIndex(webId, collection.indexFor(webId, uri)) { it.remove(uri) }
+        val index = collection.indexFor(webId, uri)
+        if (index != null) collection.updateIndex(webId, index) { it.remove(uri) }
     }
 
     // --8<-- [start:sharing]
