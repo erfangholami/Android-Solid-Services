@@ -33,6 +33,9 @@ env:
   # Maven Central sometimes refuses a download with the status 429, because many runners share one address. Gradle
   # waits 1, 2, 4 … seconds and tries again. Its default of three attempts is not enough for this.
   GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
+  # The action for Gradle writes its cache only on the default branch. Most runs are on dev, and without a cache each
+  # job downloads each artifact again.
+  GRADLE_CACHE_READ_ONLY: ${{ github.ref_name != 'main' && github.ref_name != 'dev' }}
 
 jobs:
   # A push to main that carries a release tag is handled by the Release workflow, which runs
@@ -83,6 +86,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       - name: ktlint (Spotless)
         run: ./gradlew spotlessCheck $GRADLE_ARGS
@@ -91,22 +96,17 @@ jobs:
         if: always()
         run: ./gradlew detekt $GRADLE_ARGS
 
-      - name: Collect detekt SARIF
+      - name: Merge the detekt SARIF of all modules
         if: always()
-        run: |
-          mkdir -p sarif
-          for f in $(find . -path '*/build/reports/detekt/detekt.sarif'); do
-            cp "$f" "sarif/$(echo "${f#./}" | tr '/' '_')"
-          done
-          ls -l sarif/ || true
+        run: .github/merge-sarif.sh detekt.sarif */build/reports/detekt/detekt.sarif
 
       # Fails for PRs from forks, which are not granted security-events: write.
       - name: Upload detekt SARIF
         if: always()
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: sarif
+          sarif_file: detekt.sarif
           category: detekt
 
       - name: Upload detekt reports
@@ -136,6 +136,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       # Robolectric downloads the classes of Android itself, and not through Gradle. It does not try again after the
       # status 429.
@@ -183,6 +185,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       - name: Kotlin/Native cache
         uses: actions/cache@v4
@@ -240,26 +244,23 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       - name: Lint
         run: ./gradlew lint $GRADLE_ARGS
 
-      - name: Collect Lint SARIF
+      - name: Merge the Lint SARIF of all modules
         if: always()
-        run: |
-          mkdir -p sarif
-          for f in $(find . -path '*/build/reports/lint-results-*.sarif'); do
-            cp "$f" "sarif/$(echo "${f#./}" | tr '/' '_')"
-          done
-          ls -l sarif/ || true
+        run: .github/merge-sarif.sh lint.sarif */build/reports/lint-results-*.sarif
 
       # Fails for PRs from forks, which are not granted security-events: write.
       - name: Upload Lint SARIF
         if: always()
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: sarif
+          sarif_file: lint.sarif
           category: android-lint
 
       - name: Upload Lint reports
@@ -289,6 +290,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       # The release workflow publishes these files, so without this a packaging break would
       # only surface at publish time.
@@ -336,6 +339,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
       - name: AVD cache
         id: avd-cache
