@@ -22,3 +22,8 @@ kotlin {
         }
     }
 }
+
+// ConstructorFactoryTest compares the rules for R8 with the constructors that the library looks up.
+tasks.withType<Test>().configureEach {
+    inputs.file("consumer-rules.pro").withPropertyName("rulesForR8").withPathSensitivity(PathSensitivity.RELATIVE)
+}

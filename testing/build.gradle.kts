@@ -16,3 +16,11 @@ kotlin {
         }
     }
 }
+
+// LayeringTest reads the sources of all modules. Without this line, Gradle does not run it again after a
+// change in another module.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree(rootDir) { include("settings.gradle.kts", "*/src/**/*.kt") })
+        .withPropertyName("sourcesOfAllModules")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

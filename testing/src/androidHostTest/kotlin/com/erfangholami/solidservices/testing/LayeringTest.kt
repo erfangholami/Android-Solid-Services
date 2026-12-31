@@ -157,6 +157,7 @@ class LayeringTest {
                 "contacts",
                 "contacts-model",
                 "core",
+                "datamodule",
                 "ipc",
                 "resources",
                 "sharing",

@@ -15,6 +15,9 @@ dependencies {
     api(project(":tickets"))
     api(project(":ipc"))
 
+    // The binders ask the engine whether a contact is in the container of its address book.
+    implementation(project(":datamodule"))
+
     // Flow is in the public API of the grant store.
     api(libs.jetbrains.kotlinx.coroutines.core)
     implementation(libs.jetbrains.kotlinx.coroutines.android)
