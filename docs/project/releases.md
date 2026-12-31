@@ -40,7 +40,8 @@ comes in small modules.
 - **A smaller app.** The library does not bring Titanium, `jakarta.json` and JJWT any more.
 
 This version also corrects security faults. In 0.8.2 and older, a download and the live updates could send the
-credentials of the user to another server, when the first server asked for it. **Update each app that uses `api`.** The
+credentials of the user to another server, when the first server asked for it. Through Solid Share, an app with the level
+Edit on a folder could change who can read this folder. **Update each app that uses `api`, and each host app.** The
 [changelog](https://github.com/erfangholami/Android-Solid-Services/blob/main/CHANGELOG.md) has the details, and all
 other corrections.
 

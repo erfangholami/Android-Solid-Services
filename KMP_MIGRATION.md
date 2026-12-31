@@ -273,8 +273,8 @@ These rules came from the work. A new format must obey them, and `RdfFormatContr
 a relative address in a context resolves against the first address and not against the last one.
 
 The live tests are in `SolidServerTest`. They run only when a server is named. See
-`docs/project/contributing.md`. They also found three old defects, and the changelog has them: the
-type index address with two slashes, the choice between WAC and ACP, and the order of the first writes.
+`docs/project/contributing.md`. They also found three old defects. These are the type
+index address with two slashes, the choice between WAC and ACP, and the order of the first writes. The changelog has them.
 
 One old limit stays open. `InboxReader` must know the owner of the document before it accepts a share notification.
 The server can name the owner, or the profile of the sender can have a `pim:storage` link. A pod with the default

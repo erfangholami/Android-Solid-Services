@@ -30,6 +30,9 @@ env:
   GRADLE_ARGS: >-
     -Dorg.gradle.java.installations.auto-detect=false
     -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
+  # Maven Central sometimes refuses a download with the status 429, because many runners share one address. Gradle
+  # waits 1, 2, 4 … seconds and tries again. Its default of three attempts is not enough for this.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
 
 jobs:
   # A push to main that carries a release tag is handled by the Release workflow, which runs
@@ -134,8 +137,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Robolectric downloads the classes of Android itself, and not through Gradle. Maven Central sometimes
-      # refuses this download with the status 429, because many runners share one address.
+      # Robolectric downloads the classes of Android itself, and not through Gradle. It does not try again after the
+      # status 429.
       - name: Robolectric cache
         uses: actions/cache@v4
         with:
